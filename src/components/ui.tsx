@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Icon } from "./art";
 
 type Variant = "primary" | "secondary" | "quiet";
 
@@ -71,11 +72,14 @@ export const HOTLINES = [
 export function HotlineBanner({ urgent }: { urgent?: boolean }) {
   if (!urgent) {
     return (
-      <p className="rounded-btn bg-accent-soft px-4 pt-2 text-sm">
-        Need to talk to someone now?{" "}
-        <a href="tel:1553" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
-          Call NCMH 1553
-        </a>
+      <p className="flex items-center gap-3 rounded-btn bg-danger-soft px-4 py-1 text-sm text-danger">
+        <Icon name="phone" className="size-5 shrink-0" />
+        <span>
+          Need to talk to someone now?{" "}
+          <a href="tel:1553" className="inline-flex min-h-11 items-center whitespace-nowrap font-semibold underline">
+            Call NCMH 1553
+          </a>
+        </span>
       </p>
     );
   }

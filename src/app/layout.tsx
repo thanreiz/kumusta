@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "A check-in that gets to know you. Demo with synthetic data only.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#fafafa" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f3f8f7" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

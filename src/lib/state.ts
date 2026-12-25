@@ -32,6 +32,10 @@ export type AppState = {
   removed: string[];
   topicId: string | null;
   approval: Approval | null;
+  /** What to do when the patient is quiet. null: not asked yet. */
+  quiet: "nothing" | "hello" | null;
+  /** The last check-in time that a gentle hello was already shown for. */
+  greetedFor: string | null;
   phqForm: Form;
   phqSnoozedAt: string | null;
   scores: Score[];
@@ -54,6 +58,8 @@ export function initialState(): AppState {
     removed: [],
     topicId: null,
     approval: null,
+    quiet: null,
+    greetedFor: null,
     phqForm: 2,
     phqSnoozedAt: null,
     scores: phq as Score[],

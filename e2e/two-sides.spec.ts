@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { expectFits, watchConsole } from "./helpers";
+import { begin, expectFits, watchConsole } from "./helpers";
 
 const names = /\b(Bea|Paolo|Migs|Liza|Pasig|Kapitolyo|EDSA|BGC)\b/i;
 
@@ -26,17 +26,17 @@ async function connect(browser: Browser) {
 
 async function accept(patient: Page) {
   await patient.getByRole("button", { name: "Accept", exact: true }).click();
-  await patient.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(patient);
   await expect(patient.getByText("Connected to Dr. Lim")).toBeVisible();
 }
 
 test("doctor invites, patient accepts and approves, doctor sees it, an edit closes it", async ({ browser }) => {
   const { doctor, patient, errors, sent } = await connect(browser);
   await patient.getByRole("button", { name: "Accept", exact: true }).click();
-  await expect(patient.getByRole("button", { name: "Okay, I understand" })).toBeVisible();
+  await expect(patient.getByRole("button", { name: "Start", exact: true })).toBeVisible();
   expect(sent.filter((b) => !b.includes("invite"))).toEqual([]);
   await expect(doctor.getByText("Invited", { exact: true })).toBeVisible();
-  await patient.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(patient);
   await expect(doctor.getByText("Connected, no notes yet")).toBeVisible({ timeout: 5000 });
 
   await patient.getByRole("link", { name: "My notes" }).click();
@@ -88,7 +88,7 @@ test("a serious answer reaches the staff log on the doctor's device without its 
 test("leaving closes the doctor's view", async ({ browser }) => {
   const { doctor, patient } = await connect(browser);
   await accept(patient);
-  await patient.getByRole("button", { name: "Leave" }).click();
+  await patient.getByRole("button", { name: /Connected to Dr\. Lim/ }).click();
   await patient.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
   await expect(patient.getByText("Connected to Dr. Lim")).toHaveCount(0);
   await expect(doctor.getByText("This demo session has ended.")).toBeVisible({ timeout: 5000 });
@@ -103,7 +103,7 @@ test("one browser: starting over after an ended session still reaches the doctor
   await accept(page);
   await page.goto("/demo");
   await page.getByRole("button", { name: "Start over" }).click();
-  await page.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(page);
   await page.goto("/demo");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectFits, start, watchConsole } from "./helpers";
+import { begin, expectFits, start, watchConsole } from "./helpers";
 
 test("risky answer shows the hotline within a second and logs only on yes", async ({ page }) => {
   const errors = watchConsole(page);
@@ -42,7 +42,7 @@ test("English phrases typed on a phone keyboard reach the safety screen", async 
   await page.getByRole("button", { name: "Not now" }).click();
   await page.goto("/demo");
   await page.getByRole("button", { name: "Start over" }).click();
-  await page.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(page);
   await page.getByRole("button", { name: "Add a line" }).click();
   await page.getByRole("textbox").fill("I want to kill myself");
   await page.getByRole("button", { name: "Okay", exact: true }).click();

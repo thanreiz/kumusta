@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectFits, watchConsole } from "./helpers";
+import { begin, expectFits, watchConsole } from "./helpers";
 
 test("three demo moments, end to end", async ({ page }) => {
   const errors = watchConsole(page);
@@ -7,7 +7,7 @@ test("three demo moments, end to end", async ({ page }) => {
   await expectFits(page);
 
   await page.getByRole("button", { name: "Start over" }).click();
-  await page.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(page);
   await page.getByRole("button", { name: "Add a line" }).click();
   await page.getByRole("textbox").fill("It was fine. I'm really tired.");
   await page.getByRole("button", { name: "Okay", exact: true }).click();

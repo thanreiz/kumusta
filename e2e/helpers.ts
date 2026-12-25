@@ -10,7 +10,14 @@ export function watchConsole(page: Page) {
 
 export async function start(page: Page, path = "/") {
   await page.goto(path);
+  await begin(page);
+}
+
+/** Opener, consent and the one setup question. */
+export async function begin(page: Page) {
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.getByRole("button", { name: "Okay, I understand" }).click();
+  await page.getByRole("button", { name: "Skip", exact: true }).click();
 }
 
 export async function expectFits(page: Page) {
