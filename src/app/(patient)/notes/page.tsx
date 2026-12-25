@@ -33,11 +33,11 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
 
   return (
     <Card label={title} tone={isTopic ? "marked" : "plain"}>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
           <Icon name={eventIcon(title)} />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-32">
           <h3 className="text-lg font-semibold">{title}</h3>
           <p className="text-xs text-muted">{formatWhen(entry.at)}</p>
         </div>
@@ -47,7 +47,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
         </div>
       </div>
       {draft === null ? (
-        <p className="mt-2">{entry.line ?? <span className="text-muted">Nothing written.</span>}</p>
+        <p className="mt-2 wrap-anywhere">{entry.line ?? <span className="text-muted">Nothing written.</span>}</p>
       ) : (
         <div>
           <label htmlFor={`edit-${entry.eventId}`} className="sr-only">
@@ -60,7 +60,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
             maxLength={MAX_LINE}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="w-full rounded-btn border border-line bg-surface p-2 text-base"
+            className="w-full rounded-btn border border-field bg-surface p-2 text-base"
           />
           <Button
             className="mr-2"
@@ -114,7 +114,7 @@ function About({ text }: { text: string }) {
       <h2 className="font-semibold">In your own words</h2>
       {draft === null ? (
         <>
-          {text ? <p className="mt-1">{text}</p> : null}
+          {text ? <p className="mt-1 wrap-anywhere">{text}</p> : null}
           <Button variant="quiet" className="px-0!" onClick={() => setDraft(text)}>
             {text ? "Edit" : "Add something"}
           </Button>
@@ -131,7 +131,7 @@ function About({ text }: { text: string }) {
             maxLength={MAX_LINE}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="mt-1 w-full rounded-btn border border-line bg-surface p-2 text-base"
+            className="mt-1 w-full rounded-btn border border-field bg-surface p-2 text-base"
           />
           <Button
             className="mr-2"
@@ -190,7 +190,7 @@ function NotesList({ state }: { state: AppState }) {
       <Card label="Draft talking points">
         <h2 className="font-semibold">Draft talking points</h2>
         {starters.length ? (
-          <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm">
+          <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm wrap-anywhere">
             {starters.map((s) => (
               <li key={s.text}>{s.text}</li>
             ))}
@@ -279,7 +279,7 @@ function NotesList({ state }: { state: AppState }) {
           </>
         )}
       </Card>
-      {open && !state.approval && !pending ? <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10">{approveButton}</div> : null}
+      {open && !state.approval && !pending ? <div className="sticky bottom-[calc(var(--nav-h,4.0625rem)+0.4375rem)] z-10">{approveButton}</div> : null}
       <p className="text-center text-sm">
         <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
           Demo: open the doctor page

@@ -25,6 +25,10 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
   const topic = approval.topicId ? byId.get(approval.topicId) : undefined;
   const mismatches = byTime.filter(isMismatch);
   const scores = approval.scores ?? [];
+  // Too long for the side column on paper: print one column, with these words in two.
+  // Each row also takes room for its face and date, counted as 60 characters.
+  const sideText = (approval.about?.length ?? 0) + (topic?.line.length ?? 0) + mismatches.reduce((sum, e) => sum + e.line.length + 60, 0);
+  const long = sideText > 700;
   const range = byTime.length ? ` Check-ins ${formatDay(byTime[0].at)} to ${formatDay(byTime.at(-1)!.at)}.` : "";
 
   return (
@@ -45,7 +49,10 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
         </p>
       </Header>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px] print:grid-cols-[minmax(0,1fr)_15rem] print:gap-2">
+      <div
+        data-long-print={long || undefined}
+        className={`grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_330px] print:gap-2 ${long ? "print:block print:*:mb-2" : "print:grid-cols-[minmax(0,1fr)_15rem]"}`}
+      >
         <Card label="Conversation starters">
           <h2 className="font-semibold">Conversation starters</h2>
           <ol className="mt-2 flex flex-col divide-y divide-line">
@@ -98,9 +105,9 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
           {mismatches.length ? (
             <Card label="Tap and words">
               <h2 className={h2}>Tap and words</h2>
-              <ul className="mt-2 flex flex-col gap-3 print:gap-1">
+              <ul className={`mt-2 flex flex-col gap-3 print:gap-1 ${long ? "print:block print:columns-2" : ""}`}>
                 {mismatches.map((e) => (
-                  <li key={e.id} className="flex gap-3">
+                  <li key={e.id} className={`flex gap-3 ${long ? "print:mb-1" : ""}`}>
                     <span className="flex w-10 shrink-0 flex-col items-center text-xs font-semibold">
                       <MoodFace tap={e.tap} className="size-9 print:size-6" />
                       {word(e.tap)}

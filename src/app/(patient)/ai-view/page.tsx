@@ -28,7 +28,7 @@ export default function AiView() {
               <MoodFace tap={e.tap} className="size-7" />
               <span className="capitalize">{e.tap}</span>
             </div>
-            <div className="mt-2 grid gap-3 text-sm sm:grid-cols-2">
+            <div className="mt-2 grid gap-3 text-sm wrap-anywhere sm:grid-cols-2">
               <div>
                 <h2 className="text-xs font-semibold text-muted">You wrote</h2>
                 <p className="font-medium">

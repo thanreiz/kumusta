@@ -6,6 +6,8 @@
   --color-ink: #17302f;
   --color-muted: #4d6361;
   --color-line: #d9e6e4;
+  /* Field borders need 3:1; --color-line is for decorative edges. */
+  --color-field: #6f8a87;
   --color-accent: #1f6f6a;
   --color-accent-strong: #154f4b;
   --color-accent-soft: #dcefec;
@@ -46,6 +48,11 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Headings are focused only to say where you are. */
+:is(h1, h2, h3)[tabindex="-1"]:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -62,5 +69,21 @@ h3 {
   }
   .no-print {
     display: none !important;
+  }
+  /* An item stays on one page, and a heading stays with what follows it. */
+  li,
+  blockquote,
+  section[aria-label="What the patient wants to talk about"],
+  section[aria-label="Depression questionnaire"] {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* Only for very long notes. */
+  html:has([data-long-print]) {
+    font-size: 13px;
   }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { answerReachOut } from "@/lib/safety";
 import { update, useAppState } from "@/lib/store";
+import { focusOn } from "./focus";
 import { Button, Card, HotlineBanner, Screen } from "./ui";
 
 /** Takes over the patient screens whenever an answer looks risky. */
@@ -12,7 +13,10 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
   const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (crisis) top.current?.focus();
+    if (!crisis) return;
+    // Also after a reload: the safety screen is the one thing to read.
+    focusOn(top.current!.querySelector("h1")!);
+    window.scrollTo(0, 0);
   }, [crisis]);
 
   if (!crisis) {
@@ -34,7 +38,7 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div ref={top} tabIndex={-1} className="outline-none">
+    <div ref={top}>
       <Screen title="I'm here. You are not alone." intro="It sounds like you are carrying something heavy. You can talk to someone now.">
         <HotlineBanner urgent />
         {crisis.tier === "serious" ? (
