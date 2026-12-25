@@ -4,6 +4,7 @@ import Link from "next/link";
 import { events } from "@/lib/events";
 import { initialState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
+import { leave } from "@/lib/sync";
 import { atHour, dayKey, formatWhen } from "@/lib/time";
 import { Button } from "./ui";
 
@@ -37,7 +38,11 @@ export function DemoBar() {
         <Button variant="secondary" onClick={() => jump(atHour(dayKey(state.now), 20))}>
           Set to 8 PM (end of day)
         </Button>
-        <Button variant="secondary" onClick={() => update(() => initialState())}>
+        <Button variant="secondary" onClick={() => {
+            leave();
+            update(() => initialState());
+          }}
+        >
           Reset the demo
         </Button>
         <Link href="/demo" className="inline-flex min-h-11 items-center text-sm text-muted underline">

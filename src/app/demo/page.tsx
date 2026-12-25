@@ -6,6 +6,7 @@ import { Button, Card, Screen } from "@/components/ui";
 import { reviewFrom } from "@/lib/notes";
 import { initialState } from "@/lib/state";
 import { update } from "@/lib/store";
+import { leave } from "@/lib/sync";
 
 export default function Demo() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function Demo() {
       about: "Starts over with Ana’s made-up data. Consent first, then one tap.",
       action: "Start over",
       go: () => {
+        leave();
         update(() => initialState());
         router.push("/");
       },
@@ -36,7 +38,7 @@ export default function Demo() {
     },
   ];
   return (
-    <Screen title="Kumusta demo" intro="Three moments. All data is made up and stays in this browser.">
+    <Screen title="Kumusta demo" intro="Three moments. All data is made up. What the patient approves is kept for up to 24 hours so your doctor can open it on another device.">
       {steps.map((s) => (
         <Card key={s.title} label={s.title}>
           <h2 className="font-semibold">{s.title}</h2>
