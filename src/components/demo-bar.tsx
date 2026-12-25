@@ -3,7 +3,7 @@
 import { events } from "@/lib/events";
 import { initialState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
-import { formatWhen } from "@/lib/time";
+import { atHour, dayKey, formatWhen } from "@/lib/time";
 import { Button } from "./ui";
 
 /** Demo-only controls: move the clock and start over. */
@@ -33,6 +33,9 @@ export function DemoBar() {
             </option>
           ))}
         </select>
+        <Button variant="secondary" onClick={() => jump(atHour(dayKey(state.now), 20))}>
+          Gawing 8 PM (end of day)
+        </Button>
         <Button variant="secondary" onClick={() => update(() => initialState())}>
           I-reset ang demo
         </Button>
