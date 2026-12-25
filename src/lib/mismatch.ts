@@ -1,0 +1,8 @@
+// A tap that sounds fine next to words that sound heavy. Shown side by side, never labelled.
+// Kept apart from the risk phrases in safety.ts so it can never start the safety flow.
+import type { Shared } from "./payload";
+
+const heavy =
+  /\b(pagod|napapagod|puyat|di(?:\s+ako)?\s+(?:na)?katulog|hindi\s+(?:ako\s+)?makatulog|walang\s+tulog|mag-?isa|lungkot|malungkot|iyak|umiyak|naiyak|umiiyak|stress(?:ed)?|bigat|mabigat|kaba|kinakabahan|takot|galit|sawa|nakakasawa|hirap|nahihirapan|wala\s+sa\s+sarili|wala(?:ng)?\s+gana|gusto\s+ko\s+na\s+umuwi|tired|exhausted|alone|lonely|sad|cried|crying|anxious|overwhelmed|numb|empty|can'?t\s+sleep)\b/i;
+
+export const isMismatch = (e: Pick<Shared, "tap" | "line">) => e.tap !== "hard" && heavy.test(e.line);

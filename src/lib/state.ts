@@ -1,4 +1,6 @@
 import checkins from "../../data/checkins.json";
+import type { Shared } from "./payload";
+import type { Starter } from "./starters";
 import consult from "../../data/consult.json";
 
 export type Tap = "good" | "okay" | "hard";
@@ -12,6 +14,8 @@ export type Entry = {
 
 export type Log = { at: string; eventId: string };
 
+export type Approval = { at: string; entries: Shared[]; starters: Starter[]; topicId: string | null; removedCount: number };
+
 export type AppState = {
   v: 1;
   now: string;
@@ -21,6 +25,9 @@ export type AppState = {
   crisis: { tier: "risky" | "serious"; eventId: string } | null;
   alerts: Log[];
   requests: Log[];
+  removed: string[];
+  topicId: string | null;
+  approval: Approval | null;
 };
 
 export function initialState(): AppState {
@@ -33,6 +40,9 @@ export function initialState(): AppState {
     crisis: null,
     alerts: [],
     requests: [],
+    removed: [],
+    topicId: null,
+    approval: null,
   };
 }
 

@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
+import { MAX_LINE } from "@/lib/checkin";
+import { eventById } from "@/lib/events";
+import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, setTopic, shareable } from "@/lib/notes";
+import { toShared } from "@/lib/payload";
+import { makeStarters } from "@/lib/starters";
+import type { Entry } from "@/lib/state";
+import { update, useAppState } from "@/lib/store";
+import { formatWhen } from "@/lib/time";
+
+function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isTopic: boolean }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const title = eventById(entry.eventId)?.title ?? "Check-in";
+
+  if (removed) {
+    return (
+      <Card label={title} className="border-dashed">
+        <p className="text-sm text-muted">Tinanggal: {title}. Hindi ito makikita ng doktor o ng AI.</p>
+        <Button variant="quiet" className="px-0" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
+          Ibalik
+        </Button>
+      </Card>
+    );
+  }
+
+  return (
+    <Card label={title} className={isTopic ? "border-2 border-accent bg-accent-soft" : ""}>
+      <p className="text-xs text-muted">
+        {formatWhen(entry.at)} · {entry.tap}
+      </p>
+      <h3 className="font-semibold">{title}</h3>
+      {draft === null ? (
+        <p className="text-sm">{entry.line ?? <span className="text-muted">Walang sinulat.</span>}</p>
+      ) : (
+        <div>
+          <label htmlFor={`edit-${entry.eventId}`} className="sr-only">
+            Baguhin ang linya
+          </label>
+          <textarea
+            id={`edit-${entry.eventId}`}
+            autoFocus
+            rows={3}
+            maxLength={MAX_LINE}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            className="w-full rounded-btn border border-line bg-surface p-2 text-base"
+          />
+          <Button
+            className="mr-2"
+            onClick={() => {
+              update((s) => editLine(s, entry.eventId, draft));
+              setDraft(null);
+            }}
+          >
+            I-save
+          </Button>
+          <Button variant="quiet" onClick={() => setDraft(null)}>
+            Huwag na
+          </Button>
+        </div>
+      )}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Button
+          variant={isTopic ? "primary" : "secondary"}
+          aria-pressed={isTopic}
+          onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}
+        >
+          {isTopic ? "★ Gusto kong pag-usapan" : "☆ Pag-usapan natin"}
+        </Button>
+        {draft === null ? (
+          <Button variant="quiet" onClick={() => setDraft(entry.line ?? "")}>
+            Baguhin
+          </Button>
+        ) : null}
+        <Button variant="quiet" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
+          Tanggalin
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+export default function Notes() {
+  const state = useAppState();
+  if (!state) return null;
+  const notes = allNotes(state);
+  const starters = makeStarters(toShared(shareable(state)), state.topicId);
+  const open = reviewOpen(state);
+
+  return (
+    <Screen title="Mga note mo para sa consult" intro={`Consult mo: ${formatWhen(consultAt)}. Ikaw ang may huling salita: basahin, baguhin o tanggalin.`}>
+      <Card label="Draft na pwedeng pag-usapan">
+        <h2 className="font-semibold">Draft na pwedeng pag-usapan</h2>
+        {starters.length ? (
+          <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm">
+            {starters.map((s) => (
+              <li key={s.text}>{s.text}</li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-1 text-sm text-muted">Wala pang maishe-share na check-in.</p>
+        )}
+        <p className="mt-2 text-xs text-muted">
+          Walang pangalan at lugar ang version na ito. <Link href="/ai-view" className="underline">Tingnan kung ano ang pinalitan.</Link>
+        </p>
+      </Card>
+
+      <h2 className="font-semibold">Mga check-in ({notes.length})</h2>
+      {notes.length === 0 ? <Card>Wala ka pang check-in.</Card> : null}
+      {notes.map((e) => (
+        <Note key={e.eventId} entry={e} removed={state.removed.includes(e.eventId)} isTopic={state.topicId === e.eventId} />
+      ))}
+
+      <Card label="Ipadala sa doktor">
+        {state.approval ? (
+          <p role="status" className="font-medium text-accent">
+            Naipadala na kay Doc ang version na in-approve mo. Kapag may binago ka, babawiin ito hanggang i-send mo ulit.
+          </p>
+        ) : (
+          <>
+            <p className="text-sm">
+              Wala pang nakikita ang doktor mo. {state.removed.length ? `Tinanggal mo: ${state.removed.length}. Makikita ng doktor ang bilang, hindi ang laman.` : ""}
+            </p>
+            <Button className="mt-2 w-full" disabled={!open || starters.length === 0} onClick={() => update((s) => approve(s, starters))}>
+              Okay na, ipakita kay Doc
+            </Button>
+            {!open ? (
+              <>
+                <p className="mt-2 text-xs text-muted">Pwede itong i-send simula {formatWhen(reviewFrom())}.</p>
+                <Button variant="secondary" className="mt-2 w-full" onClick={() => update((s) => ({ ...s, now: reviewFrom() }))}>
+                  Demo: tumalon sa gabi bago ang consult
+                </Button>
+              </>
+            ) : null}
+          </>
+        )}
+      </Card>
+      <HotlineBanner />
+    </Screen>
+  );
+}
