@@ -35,6 +35,8 @@ export type AppState = {
   phqForm: Form;
   phqSnoozedAt: string | null;
   scores: Score[];
+  /** Patient changes to learned patterns: new text, or null when forgotten. */
+  learned: Record<string, string | null>;
 };
 
 export function initialState(): AppState {
@@ -55,6 +57,7 @@ export function initialState(): AppState {
     phqForm: 2,
     phqSnoozedAt: null,
     scores: phq as Score[],
+    learned: {},
   };
 }
 
