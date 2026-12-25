@@ -7,10 +7,10 @@ import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
 import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, setTopic, shareable } from "@/lib/notes";
 import { toShared } from "@/lib/payload";
-import { makeStarters } from "@/lib/starters";
-import type { Entry } from "@/lib/state";
+import type { AppState, Entry } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
+import { useStarters } from "@/lib/use-starters";
 
 function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isTopic: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -86,16 +86,21 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
 
 export default function Notes() {
   const state = useAppState();
-  if (!state) return null;
+  return state ? <NotesList state={state} /> : null;
+}
+
+function NotesList({ state }: { state: AppState }) {
   const notes = allNotes(state);
-  const starters = makeStarters(toShared(shareable(state)), state.topicId);
+  const starters = useStarters(toShared(shareable(state)), state.topicId);
   const open = reviewOpen(state);
 
   return (
     <Screen title="Mga note mo para sa consult" intro={`Consult mo: ${formatWhen(consultAt)}. Ikaw ang may huling salita: basahin, baguhin o tanggalin.`}>
       <Card label="Draft na pwedeng pag-usapan">
         <h2 className="font-semibold">Draft na pwedeng pag-usapan</h2>
-        {starters.length ? (
+        {starters === null ? (
+          <p role="status" className="mt-1 text-sm text-muted">Ginagawa ang draft…</p>
+        ) : starters.length ? (
           <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm">
             {starters.map((s) => (
               <li key={s.text}>{s.text}</li>
@@ -125,7 +130,7 @@ export default function Notes() {
             <p className="text-sm">
               Wala pang nakikita ang doktor mo. {state.removed.length ? `Tinanggal mo: ${state.removed.length}. Makikita ng doktor ang bilang, hindi ang laman.` : ""}
             </p>
-            <Button className="mt-2 w-full" disabled={!open || starters.length === 0} onClick={() => update((s) => approve(s, starters))}>
+            <Button className="mt-2 w-full" disabled={!open || !starters?.length} onClick={() => starters && update((s) => approve(s, starters))}>
               Okay na, ipakita kay Doc
             </Button>
             {!open ? (
@@ -139,6 +144,11 @@ export default function Notes() {
           </>
         )}
       </Card>
+      <p className="text-center text-sm">
+        <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
+          Demo: buksan ang page ni Doc
+        </Link>
+      </p>
       <HotlineBanner />
     </Screen>
   );

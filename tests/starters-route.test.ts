@@ -1,0 +1,88 @@
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { POST } from "@/app/api/starters/route";
+import { shareable } from "@/lib/notes";
+import { toShared } from "@/lib/payload";
+import { initialState } from "@/lib/state";
+
+const secrets = /\b(Bea|Paolo|Migs|Liza|Pasig|Kapitolyo|EDSA|BGC)\b/i;
+const entries = toShared(shareable(initialState()));
+const post = (body: unknown) =>
+  POST(new Request("http://localhost/api/starters", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }));
+
+const reply = (starters: unknown, stop_reason = "end_turn") =>
+  new Response(
+    JSON.stringify({
+      id: "msg_1",
+      type: "message",
+      role: "assistant",
+      model: "test",
+      stop_reason,
+      content: [{ type: "text", text: JSON.stringify({ starters }) }],
+      usage: { input_tokens: 1, output_tokens: 1 },
+    }),
+    { headers: { "content-type": "application/json" } },
+  );
+
+const three = [1, 2, 3].map((n) => ({ text: `From the model ${n}`, source_ids: [entries[0].id] }));
+
+function fakeAi(response: () => Response) {
+  vi.stubEnv("ANTHROPIC_API_KEY", "test-key-not-real");
+  const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+    void init;
+    return response();
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("POST /api/starters", () => {
+  test("no key: three fixed-rule starters", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    const res = await post({ entries, topicId: null });
+    const body = await res.json();
+    expect(res.status).toBe(200);
+    expect(body.mode).toBe("mock");
+    expect(body.starters).toHaveLength(3);
+  });
+
+  test("bad input gets 400", async () => {
+    for (const bad of ["{", { entries: "x" }, { entries: [{ id: 1 }] }, { entries: Array(101).fill(entries[0]) }, { entries, topicId: 5 }]) {
+      expect((await post(bad)).status).toBe(400);
+    }
+  });
+
+  test("no entries: no AI call", async () => {
+    const fetch = fakeAi(() => reply(three));
+    expect((await (await post({ entries: [], topicId: null })).json()).starters).toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("what leaves the server carries no names or places, even from raw input", async () => {
+    const fetch = fakeAi(() => reply(three));
+    const raw = [{ ...entries[0], title: "Lunch with Bea", line: "kasama si Zyrelle sa Kapitolyo" }, ...entries.slice(1)];
+    const body = await (await post({ entries: raw, topicId: null })).json();
+    const sent = String(fetch.mock.calls[0][1]?.body);
+    expect(sent).not.toMatch(secrets);
+    expect(sent).not.toContain("Zyrelle");
+    expect(body).toMatchObject({ mode: "ai" });
+    expect(body.starters[0]).toEqual({ text: "From the model 1", sourceIds: [entries[0].id] });
+  });
+
+  test.each([
+    ["two starters", () => reply(three.slice(0, 2))],
+    ["an unknown source id", () => reply([three[0], three[1], { text: "x", source_ids: ["nope"] }])],
+    ["no source id", () => reply([three[0], three[1], { text: "x", source_ids: [] }])],
+    ["a refusal", () => reply(three, "refusal")],
+    ["a server error", () => new Response("{}", { status: 500 })],
+  ])("%s falls back to fixed rules", async (_name, response) => {
+    fakeAi(response);
+    const body = await (await post({ entries, topicId: null })).json();
+    expect(body.mode).toBe("mock");
+    expect(body.starters).toHaveLength(3);
+  });
+});

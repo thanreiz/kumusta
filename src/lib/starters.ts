@@ -4,7 +4,7 @@ import type { Shared } from "./payload";
 
 export type Starter = { text: string; sourceIds: string[] };
 
-const quote = (e: Shared) => (e.line ? `“${e.line}”` : "no note");
+const quote = (e: Shared) => (e.line ? `“${e.line.replace(/\.+$/, "")}”` : "no note");
 const ids = (list: Shared[]) => list.slice(0, 4).map((e) => e.id);
 
 export function makeStarters(entries: Shared[], topicId: string | null): Starter[] {
