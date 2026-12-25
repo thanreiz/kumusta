@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "Check-in" },
   { href: "/notes", label: "Mga note ko" },
   { href: "/ai-view", label: "Nakikita ng AI" },
+  { href: "/learned", label: "Natutunan" },
 ];
 
 export function Nav() {
@@ -18,7 +19,7 @@ export function Nav() {
           key={l.href}
           href={l.href}
           aria-current={path === l.href ? "page" : undefined}
-          className={`flex min-h-11 flex-1 items-center justify-center rounded-btn px-2 text-center text-sm font-medium ${
+          className={`flex min-h-11 flex-auto items-center justify-center whitespace-nowrap rounded-btn px-1 text-center text-xs font-medium ${
             path === l.href ? "bg-accent-soft text-accent-strong" : "text-muted"
           }`}
         >
