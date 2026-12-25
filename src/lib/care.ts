@@ -1,0 +1,146 @@
+"use client";
+
+// The doctor's client: one session in browser storage, the replies only in memory.
+import { useSyncExternalStore } from "react";
+import { DOCTOR_KEY, INBOX_KEY, POLL_MS, TOKEN, type CareReply, type Gone, type InviteReply } from "./session-types";
+
+export type Session = { doctorToken: string; inviteToken: string; expiresAt: string };
+export type Seen = Extract<CareReply, { expiresAt: string }>;
+/** `stale`: the last request failed, so `reply` (if any) is the last good one. */
+export type Care = { session: Session | null; reply: Seen | null; ended: boolean; stale: boolean };
+
+const fresh = { reply: null, ended: false, stale: false };
+const listeners = new Set<() => void>();
+let care: Care | null = null;
+let inflight = false;
+let unsaved = false; // storage refused the session, so memory is the only copy
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function load(): Session | null {
+  try {
+    const s = JSON.parse(window.localStorage.getItem(DOCTOR_KEY) ?? "null");
+    return s && TOKEN.test(s.doctorToken) && TOKEN.test(s.inviteToken) && typeof s.expiresAt === "string" ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+function keep(fn: (storage: Storage) => void) {
+  try {
+    fn(window.localStorage);
+    return true;
+  } catch {
+    return false; // storage full or blocked: the session stays for this visit
+  }
+}
+
+export function getCare(): Care {
+  return (care ??= { session: load(), ...fresh });
+}
+
+function set(next: Partial<Care>) {
+  const merged = { ...getCare(), ...next };
+  if (JSON.stringify(merged) === JSON.stringify(care)) return;
+  care = merged;
+  listeners.forEach((l) => l());
+}
+
+const api = async <T>(path: string, method: string, token?: string): Promise<T> => {
+  const res = await fetch(path, {
+    method,
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  return res.json();
+};
+
+export async function poll() {
+  const { session, ended } = getCare();
+  if (!session || ended || inflight) return;
+  inflight = true;
+  let next: Partial<Care>;
+  try {
+    const data = await api<CareReply>("/api/care", "GET", session.doctorToken);
+    if (data.status === "ended") next = { reply: null, ended: true, stale: false };
+    else if (data.status === "invited" || data.status === "connected" || data.status === "ready") next = { reply: data, stale: false };
+    else next = { stale: true };
+  } catch {
+    next = { stale: true };
+  }
+  inflight = false;
+  // The invite may have been cancelled or replaced while we waited.
+  if (getCare().session?.doctorToken === session.doctorToken) set(next);
+}
+
+async function tick() {
+  clearTimeout(timer);
+  if (document.visibilityState !== "visible") return;
+  await poll();
+  clearTimeout(timer);
+  if (listeners.size) timer = setTimeout(tick, POLL_MS);
+}
+
+function reread() {
+  const session = load();
+  if (session?.doctorToken !== getCare().session?.doctorToken) set({ session, ...fresh });
+}
+
+function onStorage(e: StorageEvent) {
+  if (e.key === DOCTOR_KEY || e.key === null) reread();
+}
+
+export function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    if (!unsaved) reread();
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", tick);
+    void tick();
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size) return;
+    clearTimeout(timer);
+    window.removeEventListener("storage", onStorage);
+    document.removeEventListener("visibilitychange", tick);
+  };
+}
+
+/** null while the page is loading, before browser storage can be read. */
+export function useCare(): Care | null {
+  return useSyncExternalStore(subscribe, getCare, () => null);
+}
+
+export async function createInvite(): Promise<InviteReply["status"]> {
+  try {
+    const data = await api<InviteReply>("/api/invite", "POST");
+    if (data.status !== "ok") return data.status === "busy" ? "busy" : "unavailable";
+    const { doctorToken, inviteToken, expiresAt } = data;
+    const session = { doctorToken, inviteToken, expiresAt };
+    unsaved = !keep((s) => s.setItem(DOCTOR_KEY, JSON.stringify(session)));
+    keep((s) => s.setItem(INBOX_KEY, inviteToken));
+    set({ session, reply: { status: "invited", expiresAt, approval: null, alerts: [], requests: [] }, ended: false, stale: false });
+    return "ok";
+  } catch {
+    return "unavailable";
+  }
+}
+
+export async function cancelInvite(): Promise<boolean> {
+  const { session } = getCare();
+  if (!session) return true;
+  try {
+    const data = await api<Gone>("/api/invite", "DELETE", session.doctorToken);
+    if (data.status !== "ended") return false;
+  } catch {
+    return false;
+  }
+  keep((s) => s.removeItem(DOCTOR_KEY));
+  keep((s) => {
+    if (s.getItem(INBOX_KEY) === session.inviteToken) s.removeItem(INBOX_KEY);
+  });
+  unsaved = false;
+  set({ session: null, ...fresh });
+  return true;
+}

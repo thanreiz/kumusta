@@ -1,134 +1,125 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Card, Screen } from "@/components/ui";
+import { Approved } from "@/components/doctor/approved";
+import { InviteForm, InviteOpen } from "@/components/doctor/invite";
+import { Notice } from "@/components/doctor/notice";
+import { Card } from "@/components/ui";
+import { useCare, type Care } from "@/lib/care";
 import { consultAt } from "@/lib/notes";
-import { isMismatch } from "@/lib/mismatch";
-import { total } from "@/lib/phq";
-import type { Shared } from "@/lib/payload";
+import { DOCTOR, PATIENT } from "@/lib/session-types";
+import type { Approval, AppState } from "@/lib/state";
 import { useAppState } from "@/lib/store";
-import { formatDay, formatWhen } from "@/lib/time";
-import consult from "../../../data/consult.json";
+import { formatWhen } from "@/lib/time";
 
-const Source = ({ e }: { e: Shared }) => (
-  <li>
-    <span className="text-muted">
-      {formatDay(e.at)}, {e.title}, tapped “{e.tap}”:
-    </span>{" "}
-    {e.line || "no note"}
-  </li>
-);
+const labels = { invited: "Invited", connected: "Connected, no notes yet", ready: "Notes ready" };
 
-export default function Doctor() {
-  const state = useAppState();
-  if (!state) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
-  const approval = state.approval;
-  const back = (
+function status({ session, reply, ended, stale }: Care, local: AppState) {
+  if (!session) return local.approval ? labels.ready : "Not invited yet";
+  if (ended) return "Session ended";
+  if (reply) return labels[reply.status];
+  return stale ? "Status unknown" : "Checking…";
+}
+
+const Page = ({ approval }: { approval: Approval | null }) =>
+  approval ? (
+    <Approved approval={approval} />
+  ) : (
+    <Card label="Waiting">
+      <h2 className="font-semibold">Waiting for the patient</h2>
+      <p className="mt-1 text-sm text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
+    </Card>
+  );
+
+/** This browser's own patient, when there is no doctor session or the server cannot be reached. */
+const SameDevice = ({ state }: { state: AppState }) => (
+  <>
+    <Page approval={state.approval} />
     <p className="no-print text-sm">
       <Link href="/notes" className="inline-flex min-h-11 items-center text-muted underline">
         Back to the patient view (demo)
       </Link>
     </p>
-  );
+  </>
+);
 
-  if (!approval) {
-    return (
-      <Screen wide title="Before the consult" intro={`${consult.patient} (made-up patient) · ${formatWhen(consultAt)}`}>
-        <Card label="Waiting">
-          <h2 className="font-semibold">Waiting for the patient</h2>
-          <p className="mt-1 text-sm text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
-        </Card>
-        {back}
-      </Screen>
+function Detail({ care, state }: { care: Care; state: AppState }) {
+  const { session, reply, ended, stale } = care;
+
+  if (!session) {
+    return state.consentAt ? (
+      <>
+        <SameDevice state={state} />
+        <InviteForm />
+      </>
+    ) : (
+      <Card label="No patient yet">
+        <p className="mb-3 text-sm">No patient yet. Invite your patient to connect.</p>
+        <InviteForm />
+      </Card>
     );
   }
+  if (ended) {
+    return (
+      <Card label="Session ended">
+        <p role="status" className="mb-3 text-sm">
+          This demo session has ended. Invite your patient again.
+        </p>
+        <InviteForm />
+      </Card>
+    );
+  }
+  if (!reply) {
+    if (!stale) return <p role="status" className="text-muted">Loading…</p>;
+    return (
+      <>
+        <Notice last={false} />
+        {state.consentAt ? <SameDevice state={state} /> : null}
+      </>
+    );
+  }
+  return (
+    <>
+      <Notice show={stale} last />
+      {reply.status === "invited" ? <InviteOpen key={session.inviteToken} inviteToken={session.inviteToken} /> : <Page approval={reply.approval} />}
+    </>
+  );
+}
 
-  const byTime = [...approval.entries].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-  const byId = new Map(byTime.map((e) => [e.id, e]));
-  const topic = approval.topicId ? byId.get(approval.topicId) : undefined;
-  const mismatches = byTime.filter(isMismatch);
-  const scores = approval.scores ?? [];
+export default function Doctor() {
+  const state = useAppState();
+  const care = useCare();
+  if (!state || !care) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
 
   return (
-    <Screen
-      wide
-      title="Before the consult"
-      intro={`${consult.patient} (made-up patient) · consult ${formatWhen(consultAt)} · check-ins ${formatDay(byTime[0].at)} to ${formatDay(byTime.at(-1)!.at)}`}
-    >
-      <p className="text-sm text-muted">
-        Approved by the patient {formatWhen(approval.at)}. {byTime.length} check-ins shared, {approval.removedCount} withheld by the patient.
-      </p>
-
-      {topic ? (
-        <Card label="What the patient wants to talk about" tone="marked">
-          <h2 className="font-semibold">What the patient wants to talk about</h2>
-          <ul className="mt-1 text-sm">
-            <Source e={topic} />
-          </ul>
-        </Card>
-      ) : null}
-
-      <Card label="Conversation starters">
-        <h2 className="font-semibold">Conversation starters</h2>
-        <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm">
-          {approval.starters.map((s) => (
-            <li key={s.text}>
-              {s.text}
-              <details className="no-print">
-                <summary className="min-h-11 cursor-pointer py-2 text-accent underline">Why this?</summary>
-                <ul className="flex flex-col gap-1 border-l-2 border-line pl-3">
-                  {s.sourceIds.map((id) => {
-                    const e = byId.get(id);
-                    return e ? <Source key={id} e={e} /> : null;
-                  })}
-                </ul>
-              </details>
+    <>
+      <header className="no-print flex items-center justify-between border-b border-line bg-surface px-4 py-3">
+        <span className="font-bold text-accent">Kumusta</span>
+        <span className="text-sm">{DOCTOR}</span>
+      </header>
+      <main className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-4 px-4 py-6 md:grid-cols-[16rem_minmax(0,1fr)] print:block print:p-0">
+        <nav aria-label="Patients" className="no-print">
+          <h2 className="mb-2 text-sm font-semibold text-muted">Patients</h2>
+          <ul>
+            <li className="rounded-card border border-accent bg-accent-soft p-3">
+              <p className="font-semibold">{PATIENT}</p>
+              <p className="text-xs text-muted">Made-up patient</p>
+              <p role="status" className="mt-1 text-sm">
+                {status(care, state)}
+              </p>
             </li>
-          ))}
-        </ol>
-      </Card>
-
-      {mismatches.length ? (
-        <Card label="Tap and words">
-          <h2 className="font-semibold">Tap and words</h2>
-          <table className="mt-2 w-full text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr>
-                <th className="py-1 pr-3 font-medium">When</th>
-                <th className="py-1 pr-3 font-medium">Tapped</th>
-                <th className="py-1 font-medium">Wrote</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mismatches.map((e) => (
-                <tr key={e.id} className="border-t border-line align-top">
-                  <td className="py-1 pr-3">
-                    {formatDay(e.at)}
-                    <span className="block text-xs text-muted">{e.title}</span>
-                  </td>
-                  <td className="py-1 pr-3">{e.tap}</td>
-                  <td className="py-1">{e.line}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      ) : null}
-
-      {scores.length ? (
-        <Card label="Depression questionnaire">
-          <h2 className="font-semibold">PHQ-{scores[0].form}</h2>
-          <p className="mt-1 text-sm">
-            {scores.map((x, i) => `${i ? "Before that" : "Latest"}, ${formatDay(x.at)}: ${total(x)} of ${x.form * 3}`).join(". ")}.
-          </p>
-        </Card>
-      ) : null}
-
-      <p className="text-xs text-muted">Written from the patient’s own check-ins. Not a diagnosis. Names and places are replaced.</p>
-      <Button variant="secondary" className="no-print self-start" onClick={() => window.print()}>
-        Print
-      </Button>
-      {back}
-    </Screen>
+          </ul>
+        </nav>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">Before the consult</h1>
+            <p className="mt-1 text-sm text-muted">
+              {PATIENT} (made-up patient) · consult {formatWhen(consultAt)}
+            </p>
+          </div>
+          <Detail care={care} state={state} />
+        </div>
+      </main>
+    </>
   );
 }
