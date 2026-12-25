@@ -14,6 +14,6 @@ export default defineConfig({
     url: "http://localhost:3123",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { ANTHROPIC_API_KEY: "" },
+    env: { ANTHROPIC_API_KEY: "", KUMUSTA_STORE: "memory" },
   },
 });
