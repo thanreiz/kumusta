@@ -46,3 +46,27 @@ describe("chained markers", () => {
     }
   });
 });
+
+describe("ordinary words survive", () => {
+  const expected: Record<string, string> = {
+    e02: "Siksikan sa MRT, dalawang oras bago nakauwi.",
+    e03: "Natapos naman. Pagod na talaga ako, halos di ako nakatulog kagabi.",
+    e04: "Ang saya kausap si a friend, matagal na kaming di nagkikita.",
+    e05: "Ako na naman gumawa ng report ni a friend.",
+    e06: "Ngiti ngiti lang ako pero gusto ko na umuwi sa a place.",
+    e09: "Okay lang. Traffic sa a place tapos mag-isa na naman ako pag-uwi.",
+    e11: "Nag-coffee kami ni a friend sa a place, gumaan loob ko.",
+    e12: "Masaya naman sila. Ako parang wala sa sarili.",
+    e14: "Tinanong na naman ni Tita kung kailan ako mag-aasawa. Naiyak ako sa CR.",
+  };
+
+  it("swaps only names and places in every seed line", () => {
+    const got = Object.fromEntries(checkins.flatMap((c) => (c.line ? [[c.eventId, swapped(c.line)]] : [])));
+    expect(got).toEqual(expected);
+  });
+
+  it("leaves the word after a kinship title alone when it is not a name", () => {
+    for (const text of ["Tinanong ni Tita kung kailan", "kasama ni kuya kanina"]) expect(swapped(text)).toBe(text);
+    expect(swapped("si tita jenrose")).not.toContain("jenrose");
+  });
+});
