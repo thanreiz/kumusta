@@ -6,7 +6,7 @@ Built for E-Konsulta Medical Clinic's Christmas Hackathon '26.
 
 **All data in this repo and demo is synthetic.** Ana, their calendar and their check-ins are made up. This is a prototype, not a medical device, and it does not diagnose.
 
-**Demo link:** not deployed yet (see [Deploy](#deploy)).
+**Demo:** <https://kumusta-eight.vercel.app/demo> (mock mode, synthetic data only).
 
 ## What it does
 
@@ -63,7 +63,7 @@ More in [BACKLOG.md](BACKLOG.md), [DECISIONS.md](DECISIONS.md), [QA-REPORT.md](Q
 
 ## Deploy
 
-Vercel detects Next.js with no settings. Sign in once, then deploy:
+The demo runs on Vercel, deployed by hand. Sign in once, then deploy:
 
 ```bash
 npx vercel login

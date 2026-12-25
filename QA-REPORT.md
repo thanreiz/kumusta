@@ -45,3 +45,5 @@ Blockers: the AI route was called before the patient approved; a name behind two
 Should-fix: highlighted cards lost their highlight; "what the AI sees" listed removed entries; muted entries were not counted as withheld; a new check-in did not withdraw an approval; two questionnaires at the same demo time were deleted together; consent did not mention the PHQ.
 
 Leftovers are in BACKLOG.md.
+
+After deploying to https://kumusta-eight.vercel.app, the three demo moments ran there in an emulated 360 px Chrome with no console errors.
