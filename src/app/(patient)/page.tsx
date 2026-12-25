@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CheckinCard } from "@/components/checkin-card";
 import { Card, HotlineBanner, Screen } from "@/components/ui";
 import { duePrompt, nextEvent } from "@/lib/checkin";
+import { reviewOpen } from "@/lib/notes";
 import { useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
 
@@ -19,6 +21,14 @@ export default function Home() {
       <p role="status" className="text-sm font-medium text-accent empty:hidden">
         {message}
       </p>
+      {reviewOpen(state) && !state.approval ? (
+        <Card label="Consult bukas" className="border-accent">
+          <p className="font-medium">May consult ka bukas.</p>
+          <Link href="/notes" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
+            Tingnan ang mga note mo bago ipadala
+          </Link>
+        </Card>
+      ) : null}
       {due ? (
         <CheckinCard key={due.id} event={due} onDone={setMessage} />
       ) : (

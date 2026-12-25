@@ -1,0 +1,49 @@
+import { MAX_LINE } from "./checkin";
+import { toShared } from "./payload";
+import { classify, raise } from "./safety";
+import type { Starter } from "./starters";
+import type { AppState, Entry } from "./state";
+import { atHour, dayKey } from "./time";
+import consult from "../../data/consult.json";
+
+export const consultAt = consult.consultAt;
+
+/** 5 PM on the day before the consult, Manila time. */
+export const reviewFrom = () => atHour(dayKey(new Date(Date.parse(consultAt) - 24 * 60 * 60 * 1000).toISOString()), 17);
+
+export const reviewOpen = (s: AppState) => Date.parse(s.now) >= Date.parse(reviewFrom()) && Date.parse(s.now) < Date.parse(consultAt);
+
+const newestFirst = (a: Entry, b: Entry) => Date.parse(b.at) - Date.parse(a.at);
+
+export const allNotes = (s: AppState) => [...s.entries].sort(newestFirst);
+
+/** What may be sent onward: nothing the patient removed. */
+export const shareable = (s: AppState) => allNotes(s).filter((e) => !s.removed.includes(e.eventId));
+
+export function removeEntry(s: AppState, id: string): AppState {
+  if (s.removed.includes(id) || !s.entries.some((e) => e.eventId === id)) return s;
+  return { ...s, removed: [...s.removed, id], topicId: s.topicId === id ? null : s.topicId, approval: null };
+}
+
+export function restoreEntry(s: AppState, id: string): AppState {
+  return { ...s, removed: s.removed.filter((x) => x !== id), approval: null };
+}
+
+export function setTopic(s: AppState, id: string | null): AppState {
+  if (id !== null && !shareable(s).some((e) => e.eventId === id)) return s;
+  return { ...s, topicId: id, approval: null };
+}
+
+export function editLine(s: AppState, id: string, line: string): AppState {
+  const text = line.trim().slice(0, MAX_LINE);
+  const entries = s.entries.map((e) => (e.eventId === id ? { ...e, line: text || undefined } : e));
+  return raise({ ...s, entries, approval: null }, classify(text), id);
+}
+
+/** The patient's OK: a de-identified snapshot that is all the doctor page can ever show. */
+export function approve(s: AppState, starters: Starter[]): AppState {
+  const entries = toShared(shareable(s));
+  const allowed = new Set(entries.map((e) => e.id));
+  if (starters.some((x) => x.sourceIds.some((id) => !allowed.has(id)))) return s;
+  return { ...s, approval: { at: s.now, entries, starters, topicId: s.topicId, removedCount: s.removed.length } };
+}
