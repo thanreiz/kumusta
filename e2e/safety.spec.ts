@@ -24,7 +24,7 @@ test("most serious answer alerts the clinic even on no, and survives reload", as
   await page.getByRole("button", { name: "Add a line" }).click();
   await page.getByRole("textbox").fill("gusto ko nang magpakamatay");
   await page.getByRole("button", { name: "Okay", exact: true }).click();
-  await expect(page.getByText("have been alerted")).toBeVisible();
+  await expect(page.getByText("also goes to the clinic staff log")).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Not now" }).click();
   await page.goto("/staff");
@@ -38,7 +38,7 @@ test("English phrases typed on a phone keyboard reach the safety screen", async 
   await page.getByRole("textbox").fill("I don’t want to live anymore");
   await page.getByRole("button", { name: "Hard" }).click();
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible({ timeout: 1000 });
-  await expect(page.getByText("have been alerted")).toHaveCount(0);
+  await expect(page.getByText("also goes to the clinic staff log")).toHaveCount(0);
   await page.getByRole("button", { name: "Not now" }).click();
   await page.goto("/demo");
   await page.getByRole("button", { name: "Start over" }).click();
@@ -46,5 +46,5 @@ test("English phrases typed on a phone keyboard reach the safety screen", async 
   await page.getByRole("button", { name: "Add a line" }).click();
   await page.getByRole("textbox").fill("I want to kill myself");
   await page.getByRole("button", { name: "Okay", exact: true }).click();
-  await expect(page.getByText("have been alerted")).toBeVisible();
+  await expect(page.getByText("also goes to the clinic staff log")).toBeVisible();
 });

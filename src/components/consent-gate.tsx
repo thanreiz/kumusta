@@ -11,11 +11,15 @@ const promises = [
   },
   {
     title: "What reaches your doctor",
-    body: "Only what you approve. You can remove anything before it is sent. Other people's names and places are replaced before any AI is used.",
+    body: "Only what you approve. You can remove anything before it is sent. Other people's names and places are replaced first.",
   },
   {
     title: "When the clinic is alerted",
     body: "If an answer shows a serious risk to your life, on-duty clinic staff are alerted and the crisis hotline is shown, even if you don't ask.",
+  },
+  {
+    title: "This is a demo",
+    body: "Please don't enter real names, health details or feelings you want kept private. What you approve, plus the time of any safety alert, is copied to our server. It can be opened for up to 24 hours and is deleted within a day after that. Nobody is watching it.",
   },
 ];
 
@@ -30,7 +34,7 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
   }
   if (state.consentAt) return <>{children}</>;
   return (
-    <Screen title="How are you?" intro="Before we start, here are three things to agree on.">
+    <Screen title="How are you?" intro="Before we start, here is what to agree on.">
       {promises.map((p) => (
         <Card key={p.title}>
           <h2 className="font-semibold">{p.title}</h2>
@@ -38,7 +42,7 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
         </Card>
       ))}
       <p className="text-sm text-muted">
-        I&apos;m not a doctor and I don&apos;t diagnose. This is a demo: all data is made up, and no real clinic is alerted.
+        I&apos;m not a doctor and I don&apos;t diagnose. This is a demo: no real clinic is alerted.
       </p>
       <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
       <HotlineBanner />

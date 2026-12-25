@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { Notice } from "@/components/doctor/notice";
 import { Card, Screen } from "@/components/ui";
+import { useCare, type Care } from "@/lib/care";
 import { swapped } from "@/lib/deidentify";
 import { eventById } from "@/lib/events";
-import type { Log } from "@/lib/state";
+import type { AppState, Log } from "@/lib/state";
 import { useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
 
@@ -11,28 +14,73 @@ function List({ title, items, empty }: { title: string; items: Log[]; empty: str
   return (
     <Card label={title}>
       <h2 className="font-semibold">{title}</h2>
-      {items.length === 0 ? (
-        <p className="mt-1 text-sm text-muted">{empty}</p>
-      ) : (
-        <ul className="mt-2 flex flex-col gap-2 text-sm">
-          {items.map((l, i) => (
-            <li key={i} className="rounded-btn border border-line p-2">
-              Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : l.eventId === "phq" ? "depression questionnaire" : "an edit to a learned pattern"}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div aria-live="polite">
+        {items.length === 0 ? (
+          <p className="mt-1 text-sm text-muted">{empty}</p>
+        ) : (
+          <ul className="mt-2 flex flex-col gap-2 text-sm">
+            {items.map((l, i) => (
+              <li key={i} className="rounded-btn border border-line p-2">
+                Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : l.eventId === "phq" ? "depression questionnaire" : "an edit to a learned pattern"}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Card>
+  );
+}
+
+const Logs = ({ alerts, requests }: { alerts: Log[]; requests: Log[] }) => (
+  <>
+    <List title="Clinic alerts (most serious)" items={alerts} empty="No alerts." />
+    <List title="Reach-out requests (patient said yes)" items={requests} empty="No requests." />
+  </>
+);
+
+function Body({ care, state }: { care: Care; state: AppState }) {
+  const { session, reply, ended, stale } = care;
+  const local = state.consentAt ? <Logs alerts={state.alerts} requests={state.requests} /> : null;
+  if (!session) return <Logs alerts={state.alerts} requests={state.requests} />;
+  if (ended) {
+    return (
+      <>
+        <Card label="Session ended">
+          <p role="status" className="text-sm">
+            This demo session has ended. Invite your patient again.
+          </p>
+          <Link href="/doctor" className="inline-flex min-h-11 items-center text-sm text-accent underline">
+            Go to the doctor page
+          </Link>
+        </Card>
+        {local}
+      </>
+    );
+  }
+  if (reply) {
+    return (
+      <>
+        <Notice show={stale} last />
+        {reply.status === "invited" && local ? local : <Logs alerts={reply.alerts} requests={reply.requests} />}
+      </>
+    );
+  }
+  if (!stale) return <p role="status" className="text-muted">Loading…</p>;
+  return (
+    <>
+      <Notice last={false} />
+      {local}
+    </>
   );
 }
 
 export default function Staff() {
   const state = useAppState();
-  if (!state) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
+  const care = useCare();
+  if (!state || !care) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
   return (
-    <Screen title="Clinic staff log" intro="Demo view. Ana is made up; nothing here is sent anywhere." wide>
-      <List title="Clinic alerts (most serious)" items={state.alerts} empty="No alerts." />
-      <List title="Reach-out requests (patient said yes)" items={state.requests} empty="No requests." />
+    <Screen title="Clinic staff log" intro="Demo view. Ana is made up, and nobody is contacted." wide>
+      <Body care={care} state={state} />
     </Screen>
   );
 }

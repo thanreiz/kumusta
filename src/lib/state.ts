@@ -3,7 +3,7 @@ import type { Shared } from "./payload";
 import type { Starter } from "./starters";
 import consult from "../../data/consult.json";
 import phq from "../../data/phq.json";
-import type { Form, Score } from "./phq";
+import type { Form, Score, Total } from "./phq";
 
 export type Tap = "good" | "okay" | "hard";
 
@@ -16,7 +16,7 @@ export type Entry = {
 
 export type Log = { at: string; eventId: string };
 
-export type Approval = { at: string; entries: Shared[]; starters: Starter[]; scores: Score[]; topicId: string | null; removedCount: number };
+export type Approval = { at: string; entries: Shared[]; starters: Starter[]; scores: Total[]; topicId: string | null; removedCount: number };
 
 export type AppState = {
   v: 1;

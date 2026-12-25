@@ -28,7 +28,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000/demo> to walk the three demo moments. Data stays in your browser. `/doctor` is the doctor page and `/staff` the clinic log.
+Open <http://localhost:3000/demo> to walk the three demo moments. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
 
 ## Tests
 
@@ -57,7 +57,7 @@ To use Claude, set `ANTHROPIC_API_KEY` in `.env.local` (`KUMUSTA_MODEL` override
 - The AI account needs a zero data retention setting.
 - Clinic alerts need a real server, staff sign-in and agreed response hours.
 - The AI route needs sign-in and rate limits.
-- There are no patient or doctor accounts: all views share one browser.
+- There are no accounts. The doctor opens `/doctor` and invites the patient, whose invitation appears in a demo inbox at `/inbox`. Without `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server (or `KUMUSTA_STORE=memory` for local use), all views share one browser.
 
 More in [BACKLOG.md](BACKLOG.md), [DECISIONS.md](DECISIONS.md), [QA-REPORT.md](QA-REPORT.md) and [data/RESEARCH.md](data/RESEARCH.md).
 

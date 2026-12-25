@@ -4,6 +4,8 @@ import type { AppState } from "./state";
 
 export type Form = 2 | 9;
 export type Score = { id: string; at: string; form: Form; answers: number[] };
+/** All the doctor gets: never the single answers. */
+export type Total = { id: string; at: string; form: Form; total: number };
 
 export const ITEMS = [
   "Little interest or pleasure in doing things",

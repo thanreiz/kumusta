@@ -13,3 +13,7 @@
 - Doctor page does not flag that a safety screen was shown; a risky line appears only as an ordinary check-in. Ask a clinician what they need.
 - The 404 page is the framework default.
 - Muting matches the exact event title only ("Commute pauwi" and "Commute to work" are separate).
+
+## Two sides
+- nice-to-have: if the reply to an accepted invite is lost, the patient sees "didn't work" while the doctor sees "Connected". A new invite fixes it.
+- nice-to-have: rate limits are kept per server instance.

@@ -39,7 +39,7 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
         <HotlineBanner urgent />
         {crisis.tier === "serious" ? (
           <p className="rounded-btn bg-danger-soft p-3 text-sm">
-            As I said at the start, the clinic&apos;s on-duty staff have been alerted. (This is only a demo: nobody was really contacted, so please call the hotline.)
+            As I said at the start, this also goes to the clinic staff log. (This is only a demo: nobody is really contacted, so please call the hotline.)
           </p>
         ) : null}
         <Card label="Reach out">

@@ -35,7 +35,7 @@ describe("PHQ", () => {
   test("approval carries the latest and previous totals, and deleting withdraws it", () => {
     const s = saveScore(base, [3, 1]);
     const approved = approve(s, []);
-    expect(approved.approval?.scores.map(total)).toEqual([4, 3]);
+    expect(approved.approval?.scores.map((x) => x.total)).toEqual([4, 3]);
     expect(deleteScore(approved, approved.scores.at(-1)!.id).approval).toBeNull();
     expect(latestScores(deleteScore(s, s.scores.at(-1)!.id).scores).map(total)).toEqual([3, 2]);
   });
