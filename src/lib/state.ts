@@ -15,6 +15,7 @@ export type AppState = {
   now: string;
   consentAt: string | null;
   entries: Entry[];
+  skipped: string[];
 };
 
 export function initialState(): AppState {
@@ -23,6 +24,7 @@ export function initialState(): AppState {
     now: consult.demoNow,
     consentAt: null,
     entries: checkins as Entry[],
+    skipped: [],
   };
 }
 
