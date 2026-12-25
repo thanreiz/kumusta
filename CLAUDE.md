@@ -9,7 +9,7 @@
 ## The cycle for every feature
 
 1. Plan: start in plan mode. Claude Code reads the spec and the code, then proposes the files it will touch. You approve or correct.
-2. UI/UX design: before any code, Claude Code describes each screen: layout at 360 px, the states (empty, loading, error, done), the Taglish copy word for word and the tap path. You approve or correct.
+2. UI/UX design: before any code, Claude Code describes each screen: layout at 360 px, the states (empty, loading, error, done), the English copy word for word and the tap path. You approve or correct.
 3. Spec: it writes specs/<feature>.md with the PRD stories and FRs it covers, the approved design and checkable acceptance criteria.
 4. Tests first: it writes tests from the acceptance criteria and shows them failing.
 5. Build the backend: logic, data and server routes first, smallest change that passes the tests.
@@ -30,7 +30,7 @@
 
 - Works at 360 px wide with no sideways scroll; tap targets at least 44 px.
 - A check-in takes one tap and under 10 seconds (NF04).
-- Copy is Taglish, kind, and never judges or diagnoses (NF08). No streaks, scores or guilt.
+- Copy is English for now (see DECISIONS.md), kind, and never judges or diagnoses (NF08). No streaks, scores or guilt.
 - Every screen has its empty, loading and error state.
 - Text contrast is readable, buttons have labels a screen reader can read, and the safety hotline is easy to see.
 - The screens match the design approved in step 2 and use the tokens from your products.

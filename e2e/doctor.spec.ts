@@ -8,11 +8,11 @@ test("doctor sees nothing until approval, then one page", async ({ page, browser
   await expect(page.getByRole("heading", { name: "Waiting for the patient" })).toBeVisible();
 
   await page.getByRole("link", { name: /Back to the patient/ }).click();
-  await page.getByRole("button", { name: /tumalon sa gabi/ }).click();
-  await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: /Pag-usapan/ }).click();
-  await page.getByRole("region", { name: "Commute pauwi" }).last().getByRole("button", { name: "Tanggalin" }).click();
-  await page.getByRole("button", { name: "Okay na, ipakita kay Doc" }).click();
-  await page.getByRole("link", { name: /page ni Doc/ }).click();
+  await page.getByRole("button", { name: /jump to the evening before/ }).click();
+  await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: /talk about this/ }).click();
+  await page.getByRole("region", { name: "Commute home" }).last().getByRole("button", { name: "Remove" }).click();
+  await page.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await page.getByRole("link", { name: /open the doctor page/ }).click();
 
   const starters = page.getByRole("region", { name: "Conversation starters" });
   await expect(starters.getByRole("listitem").filter({ hasText: "Why this?" })).toHaveCount(3);

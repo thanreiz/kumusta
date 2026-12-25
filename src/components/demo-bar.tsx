@@ -19,7 +19,7 @@ export function DemoBar() {
       </summary>
       <div className="flex flex-col gap-2 rounded-card border border-dashed border-line bg-surface p-3">
         <label className="text-sm" htmlFor="jump">
-          Tumalon sa dulo ng event
+          Jump to the end of an event
         </label>
         <select
           id="jump"
@@ -27,7 +27,7 @@ export function DemoBar() {
           value=""
           onChange={(e) => e.target.value && jump(e.target.value)}
         >
-          <option value="">Pumili ng event</option>
+          <option value="">Choose an event</option>
           {events.map((e) => (
             <option key={e.id} value={e.end}>
               {formatWhen(e.end)}: {e.title}
@@ -35,10 +35,10 @@ export function DemoBar() {
           ))}
         </select>
         <Button variant="secondary" onClick={() => jump(atHour(dayKey(state.now), 20))}>
-          Gawing 8 PM (end of day)
+          Set to 8 PM (end of day)
         </Button>
         <Button variant="secondary" onClick={() => update(() => initialState())}>
-          I-reset ang demo
+          Reset the demo
         </Button>
         <Link href="/demo" className="inline-flex min-h-11 items-center text-sm text-muted underline">
           Demo walkthrough

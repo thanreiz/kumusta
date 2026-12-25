@@ -7,7 +7,7 @@
   },
   {
     "id": "e02",
-    "title": "Commute pauwi",
+    "title": "Commute home",
     "start": "2026-12-14T18:00:00+08:00",
     "end": "2026-12-14T19:30:00+08:00"
   },
@@ -25,13 +25,13 @@
   },
   {
     "id": "e05",
-    "title": "Overtime sa report",
+    "title": "Overtime on the report",
     "start": "2026-12-17T18:00:00+08:00",
     "end": "2026-12-17T21:00:00+08:00"
   },
   {
     "id": "e06",
-    "title": "Christmas party sa office",
+    "title": "Office Christmas party",
     "start": "2026-12-18T18:00:00+08:00",
     "end": "2026-12-18T22:00:00+08:00"
   },
@@ -49,7 +49,7 @@
   },
   {
     "id": "e09",
-    "title": "Commute pauwi",
+    "title": "Commute home",
     "start": "2026-12-21T18:00:00+08:00",
     "end": "2026-12-21T19:45:00+08:00"
   },
@@ -67,25 +67,25 @@
   },
   {
     "id": "e12",
-    "title": "Noche Buena",
+    "title": "Christmas Eve dinner",
     "start": "2026-12-24T21:00:00+08:00",
     "end": "2026-12-24T23:30:00+08:00"
   },
   {
     "id": "e13",
-    "title": "Simbang gabi",
+    "title": "Dawn mass",
     "start": "2026-12-25T04:30:00+08:00",
     "end": "2026-12-25T05:30:00+08:00"
   },
   {
     "id": "e14",
-    "title": "Lunch sa bahay ni Tita Liza",
+    "title": "Lunch with Tita Liza",
     "start": "2026-12-25T12:00:00+08:00",
     "end": "2026-12-25T15:00:00+08:00"
   },
   {
     "id": "e15",
-    "title": "Gala with friends sa BGC",
+    "title": "Get-together with friends in BGC",
     "start": "2026-12-26T15:00:00+08:00",
     "end": "2026-12-26T20:00:00+08:00"
   },

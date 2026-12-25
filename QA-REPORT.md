@@ -33,7 +33,7 @@ Checked with: 137 unit tests, 30 browser tests (Android Chrome and iOS Safari pr
 | NF05 one page, under 2 minutes | Pass for one page | Seed data prints on one A4 page; reading time not tested with a doctor |
 | NF06 360 px, no download | Pass | Emulated browsers |
 | NF07 hotline within 1 s | Pass | e2e/safety |
-| NF08 Taglish, no judging | Pass by review | Doctor page, staff log and PHQ items are in English on purpose; a Filipino speaker should proofread |
+| NF08 kind language, no judging | **Partly changed** | Kind and non-judging by review. The PRD asks for Taglish; the app is English for now by the owner's choice |
 | NF09 doctor page under 15 s | Pass in mock mode | Live call has a 12 s limit, then falls back |
 | NF10 demo three times in a row | Pass | |
 | NF11 public, MIT | Pass | |

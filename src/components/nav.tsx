@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/", label: "Check-in" },
-  { href: "/notes", label: "Mga note ko" },
-  { href: "/ai-view", label: "Nakikita ng AI" },
-  { href: "/learned", label: "Natutunan" },
+  { href: "/notes", label: "My notes" },
+  { href: "/ai-view", label: "AI view" },
+  { href: "/learned", label: "Learned" },
 ];
 
 export function Nav() {

@@ -21,11 +21,11 @@ export default function Phq() {
 
   if (done) {
     return (
-      <Screen title="Salamat">
+      <Screen title="Thank you">
         <Card>
-          <p role="status">Naka-save na. Kasama ito sa makikita ng doktor mo kapag in-approve mo ang notes mo.</p>
+          <p role="status">Saved. Your doctor sees it once you approve your notes.</p>
           <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
-            Balik sa check-in
+            Back to check-in
           </Link>
         </Card>
       </Screen>
@@ -47,7 +47,7 @@ export default function Phq() {
   };
 
   return (
-    <Screen title={form === 2 ? "Dalawang tanong" : "Siyam na tanong"} intro="Walang tama o maling sagot. Nasa English ang mga tanong para eksakto.">
+    <Screen title={form === 2 ? "Two questions" : "Nine questions"} intro="There are no right or wrong answers.">
       <Card label="Question">
         <p className="text-xs text-muted">
           {answers.length + 1} of {form}
@@ -63,13 +63,13 @@ export default function Phq() {
         </div>
         {answers.length ? (
           <Button variant="quiet" className="mt-2 px-0" onClick={() => setAnswers(answers.slice(0, -1))}>
-            Balik
+            Back
           </Button>
         ) : null}
       </Card>
       {answers.length === 0 ? (
         <Button variant="quiet" className="self-start px-0" onClick={() => setForm(form === 2 ? 9 : 2)}>
-          {form === 2 ? "Gamitin ang 9 na tanong (kada 2 linggo)" : "Gamitin ang 2 tanong (kada linggo)"}
+          {form === 2 ? "Use the 9 questions (every 2 weeks)" : "Use the 2 questions (weekly)"}
         </Button>
       ) : null}
     </Screen>

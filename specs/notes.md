@@ -10,4 +10,4 @@ Covers: US3.1, US3.4, FR03.01, FR03.02, FR03.05.
 - [ ] Entries can also be edited. Any change after sending withdraws the approval.
 
 ## Design
-Draft starters card, one card per entry (star, Baguhin, Tanggalin), removed entries shrink to a dashed card with "Ibalik", then the send card.
+Draft starters card, one card per entry (star, Baguhin, Tanggalin), removed entries shrink to a dashed card with "Undo", then the send card.

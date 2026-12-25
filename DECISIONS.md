@@ -24,3 +24,9 @@ The build plan asks for an owner approval before each design and merge. The firs
 
 - PHQ-2 weekly by default; PHQ-9 every two weeks as a setting.
 - PHQ-9 item 9: "Several days" opens the safety screen; "More than half the days" or "Nearly every day" also alerts the clinic. This split is our own and needs a clinician's review.
+
+## 2026-12-26: English for now
+
+- All screen text and the demo check-ins are in full English. This departs from the PRD's Taglish prompts (FR02.02, NF08) until decided otherwise.
+- The safety rules and name removal still read Taglish and English, since a patient may type either.
+- The browser storage key changed to `kumusta:v2` so returning visitors get the English demo data.

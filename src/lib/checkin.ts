@@ -37,7 +37,7 @@ const properStart = /^(Noche|Simbang|Sunday|Christmas)\b/;
 
 export function promptText(e: CalEvent) {
   const title = properStart.test(e.title) ? e.title : e.title[0].toLowerCase() + e.title.slice(1);
-  return `Kumusta yung ${title}?`;
+  return `How was ${title}?`;
 }
 
 export function saveCheckin(s: AppState, eventId: string, tap: Tap, line = ""): AppState {

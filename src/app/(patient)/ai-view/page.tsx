@@ -14,9 +14,9 @@ export default function AiView() {
   const withheld = state.entries.length - entries.length;
 
   return (
-    <Screen title="Nakikita ng AI" intro="Ito ang version na walang pangalan at lugar. Naka-highlight ang pinalitan. Kung may nakalusot, tanggalin mo ang entry sa mga note mo.">
-      {withheld ? <p className="text-sm text-muted">{withheld} check-in ang hindi ipapadala dahil tinanggal o itinago mo.</p> : null}
-      {entries.length === 0 ? <Card>Walang check-in na ipapadala.</Card> : null}
+    <Screen title="What the AI sees" intro="This is the version without names and places. Replaced parts are highlighted. If something slipped through, remove the entry in your notes.">
+      {withheld ? <p className="text-sm text-muted">{withheld} check-in(s) will not be sent because you removed or muted them.</p> : null}
+      {entries.length === 0 ? <Card>No check-ins to send.</Card> : null}
       {entries.map((e) => {
         const title = eventById(e.eventId)?.title ?? "Check-in";
         return (
@@ -26,7 +26,7 @@ export default function AiView() {
             </p>
             <div className="mt-2 grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <h2 className="text-xs font-semibold text-muted">Sinulat mo</h2>
+                <h2 className="text-xs font-semibold text-muted">You wrote</h2>
                 <p className="font-medium">
                   <Original text={title} />
                 </p>
@@ -37,7 +37,7 @@ export default function AiView() {
                 ) : null}
               </div>
               <div className="rounded-btn bg-bg p-2">
-                <h2 className="text-xs font-semibold text-muted">Ang nakikita ng AI</h2>
+                <h2 className="text-xs font-semibold text-muted">The AI sees</h2>
                 <p className="font-medium">
                   <Swapped text={title} />
                 </p>

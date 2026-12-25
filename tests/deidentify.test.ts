@@ -49,15 +49,15 @@ describe("chained markers", () => {
 
 describe("ordinary words survive", () => {
   const expected: Record<string, string> = {
-    e02: "Siksikan sa MRT, dalawang oras bago nakauwi.",
-    e03: "Natapos naman. Pagod na talaga ako, halos di ako nakatulog kagabi.",
-    e04: "Ang saya kausap si a friend, matagal na kaming di nagkikita.",
-    e05: "Ako na naman gumawa ng report ni a friend.",
-    e06: "Ngiti ngiti lang ako pero gusto ko na umuwi sa a place.",
-    e09: "Okay lang. Traffic sa a place tapos mag-isa na naman ako pag-uwi.",
-    e11: "Nag-coffee kami ni a friend sa a place, gumaan loob ko.",
-    e12: "Masaya naman sila. Ako parang wala sa sarili.",
-    e14: "Tinanong na naman ni Tita kung kailan ako mag-aasawa. Naiyak ako sa CR.",
+    e02: "Packed MRT, two hours before I got home.",
+    e03: "We got through it. I'm really tired, I barely slept last night.",
+    e04: "So nice talking with a friend, it had been a long time.",
+    e05: "I did the report for a friend again.",
+    e06: "Kept smiling, but I wanted to go home to a place.",
+    e09: "It was fine. Traffic on a place, then alone again when I got home.",
+    e11: "Had coffee with a friend in a place, I felt lighter.",
+    e12: "They all looked happy. I just felt not myself.",
+    e14: "Tita asked again when I am getting married. I cried in the restroom.",
   };
 
   it("swaps only names and places in every seed line", () => {
