@@ -30,7 +30,7 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
           aria-label="Laktawan itong check-in"
           className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-btn text-xl text-muted hover:bg-bg"
           onClick={() => {
-            update((s) => skipEvent(s, event.id));
+            update((s) => skipEvent(s, event.id, line));
             onDone("Sige, skip muna.");
           }}
         >
