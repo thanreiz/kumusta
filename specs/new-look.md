@@ -51,5 +51,18 @@ Invitations, never tasks ("do this today"). Never predicts or diagnoses. Mood is
 - [x] All earlier end-to-end tests pass with the new opening steps.
 - [x] Opener, then consent, then the setup question; a reload never repeats an answered step.
 - [x] Week strip and gentle hello follow the rules above (unit tests).
-- [x] No sideways scroll at 360 px on any screen; doctor page fits 1280 by 800 and prints one page.
+- [ ] No sideways scroll at 360 px on any screen; doctor page fits 1280 by 800 and prints one page. (True with the demo data; not yet with very long text, see below.)
 - [x] No console errors.
+
+## Front-end round: to fix before merging
+
+From a tester's pass on 2026-12-25. No blockers.
+
+- [ ] Keyboard focus is lost when a screen changes: setup steps, Accept, saved check-in, Done, Skip, Leave, Remove, Undo, Save, Cancel, questionnaire, and "Not now" on the hotline screen. Move it to the new heading or the nearest control.
+- [ ] A 280-character text without spaces makes My notes scroll sideways. Wrap it.
+- [ ] Very long notes print on 3 to 4 pages. Keep the doctor page to one, and say when text is shortened.
+- [ ] At 200% text size the home screen scrolls sideways, and the week strip and navigation labels collide.
+- [ ] Text field borders are too faint (1.28:1; 3:1 needed).
+- [ ] "Saved." may not be announced by screen readers. Keep its live region mounted.
+
+Not checked yet: a real screen reader, a real phone, Safari by hand, and the "still trying to send" line while offline.
