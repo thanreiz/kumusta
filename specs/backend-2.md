@@ -27,4 +27,4 @@ Sent to the model: at most 30 entries and 8,000 characters, the marked topic fir
 - [x] After `deleteMyData()` no patient key is left, the state is fresh and the doctor key is untouched.
 - [x] Offline, local data goes at once and the server delete is retried, also after a reload.
 
-Checked with the memory store and a stubbed model. Not yet checked: the database function on a real Postgres, and a real model call.
+Checked with the memory store and a stubbed model. The migration was applied to the hosted project on 2026-12-26, and the limits, expiry and access rules were tested there in a block that undid itself. Not yet checked: claims at the same moment on the real database, and a real model call.
