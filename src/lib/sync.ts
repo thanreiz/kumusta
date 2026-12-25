@@ -2,9 +2,9 @@
 
 // The only place where the patient side talks to the doctor side.
 import { useSyncExternalStore } from "react";
-import { LINK_KEY, MAX_LOGS, PENDING_KEY, type JoinReply, type SaveReply } from "./session-types";
+import { INBOX_KEY, LINK_KEY, MAX_LOGS, PENDING_KEY, type JoinReply, type SaveReply } from "./session-types";
 import type { AppState, Log } from "./state";
-import { getState, getStored, setStored, subscribe } from "./store";
+import { getState, getStored, resetState, setStored, subscribe } from "./store";
 
 export type Link = { token: string; doctor: string; expiresAt: string; rev: number };
 
@@ -75,7 +75,7 @@ function leaving(): string[] {
   }
 }
 
-const setLeaving = (list: string[]) => setStored(LEAVING_KEY, list.length ? JSON.stringify(list) : null);
+const setLeaving = (list: string[], quiet = false) => setStored(LEAVING_KEY, list.length ? JSON.stringify(list) : null, quiet);
 
 const removing = new Map<string, Promise<void>>();
 
@@ -223,4 +223,28 @@ export function leave() {
   sent = null;
   setStatus({ waiting: false, failed: false });
   if (link) void drop(link.token).catch(retryLater);
+}
+
+/**
+ * Deletes everything the patient has: at once in this browser, and on the server now or as soon as it can be reached.
+ * The doctor's own session in the same browser is left alone. Resolves to false while a server delete is still waiting.
+ */
+export async function deleteMyData(): Promise<boolean> {
+  const link = readLink();
+  // Saved for retry before anything is cleared, so a closed tab cannot lose it.
+  // Quiet until the invite and link are gone, so the running sync cannot use them on the way out.
+  if (link) setLeaving([...leaving().filter((t) => t !== link.token), link.token], true);
+  setStored(PENDING_KEY, null, true);
+  setStored(INBOX_KEY, null, true);
+  writeLink(null);
+  sent = null;
+  resetState();
+  setStatus({ waiting: false, failed: false });
+  try {
+    for (const token of leaving()) await remove(token);
+    return true;
+  } catch {
+    retryLater();
+    return false;
+  }
 }

@@ -49,3 +49,8 @@ The build plan asks for an owner approval before each design and merge. The firs
 - Silence means different things for different people, so the patient chooses: nothing, or one gentle hello inside the app. No phone notifications.
 - Invitations, never tasks: no "do this today" reminders.
 - The mascot is a parol, and it stays off the crisis screen.
+
+## 2026-12-25: Safe live AI and deleting data
+
+- Live AI needs both an API key and `KUMUSTA_LIVE_AI=on`, and works only for a connected patient: 5 calls per connection and 100 per Manila day, counted in the database before each call. Anything else gets the fixed-rule starters.
+- "Delete my data" clears the browser at once and deletes the server copy, retrying while offline. It has no button yet.

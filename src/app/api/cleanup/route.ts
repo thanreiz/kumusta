@@ -6,6 +6,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   return withStore(async (store) => {
     await store.removeExpired();
+    // Until the AI limits migration is applied there is no usage table, and sessions must still be cleaned.
+    await store.removeOldUsage().catch(() => {});
     return { status: "ok" };
   });
 }
