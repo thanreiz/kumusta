@@ -28,7 +28,7 @@ export default function Home() {
         {message}
       </p>
       {reviewOpen(state) && !state.approval ? (
-        <Card label="Consult bukas" className="border-accent">
+        <Card label="Consult bukas" tone="notice">
           <p className="font-medium">May consult ka bukas.</p>
           <Link href="/notes" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
             Tingnan ang mga note mo bago ipadala
@@ -76,7 +76,7 @@ export default function Home() {
           ) : null}
         </Card>
       )}
-      {phqDue(state) ? (
+      {phqDue(state) && !skippedToday.length ? (
         <Card label="Weekly questions">
           <p className="font-medium">May maikling tanong ako, {state.phqForm} lang.</p>
           <div className="mt-2 flex flex-wrap gap-2">

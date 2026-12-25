@@ -21,7 +21,7 @@ const Source = ({ e }: { e: Shared }) => (
 
 export default function Doctor() {
   const state = useAppState();
-  if (!state) return null;
+  if (!state) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
   const approval = state.approval;
   const back = (
     <p className="no-print text-sm">
@@ -56,11 +56,11 @@ export default function Doctor() {
       intro={`${consult.patient} (made-up patient) · consult ${formatWhen(consultAt)} · check-ins ${formatDay(byTime[0].at)} to ${formatDay(byTime.at(-1)!.at)}`}
     >
       <p className="text-sm text-muted">
-        Approved by the patient {formatWhen(approval.at)}. {byTime.length} check-ins shared, {approval.removedCount} removed by the patient.
+        Approved by the patient {formatWhen(approval.at)}. {byTime.length} check-ins shared, {approval.removedCount} withheld by the patient.
       </p>
 
       {topic ? (
-        <Card label="What the patient wants to talk about" className="border-2 border-accent bg-accent-soft">
+        <Card label="What the patient wants to talk about" tone="marked">
           <h2 className="font-semibold">What the patient wants to talk about</h2>
           <ul className="mt-1 text-sm">
             <Source e={topic} />

@@ -47,5 +47,5 @@ export function approve(s: AppState, starters: Starter[]): AppState {
   const entries = toShared(shareable(s));
   const allowed = new Set(entries.map((e) => e.id));
   if (starters.some((x) => x.sourceIds.some((id) => !allowed.has(id)))) return s;
-  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores) : [], topicId: s.topicId, removedCount: s.removed.length } };
+  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length } };
 }

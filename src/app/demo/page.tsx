@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Screen } from "@/components/ui";
 import { reviewFrom } from "@/lib/notes";
@@ -45,6 +46,9 @@ export default function Demo() {
           </Button>
         </Card>
       ))}
+      <Link href="/staff" className="inline-flex min-h-11 items-center self-start text-sm text-muted underline">
+        Clinic staff log (alerts and reach-out requests)
+      </Link>
     </Screen>
   );
 }

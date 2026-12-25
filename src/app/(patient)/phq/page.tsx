@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Card, Screen } from "@/components/ui";
 import { ITEMS, OPTIONS, saveScore, type Form } from "@/lib/phq";
@@ -10,6 +11,7 @@ export default function Phq() {
   const state = useAppState();
   const [answers, setAnswers] = useState<number[]>([]);
   const [done, setDone] = useState(false);
+  const router = useRouter();
   if (!state) return null;
   const form = state.phqForm;
   const setForm = (phqForm: Form) => {
@@ -33,8 +35,15 @@ export default function Phq() {
   const pick = (value: number) => {
     const next = [...answers, value];
     if (next.length < form) return setAnswers(next);
-    update((s) => saveScore(s, next));
-    setDone(true);
+    let unsafe = false;
+    update((s) => {
+      const saved = saveScore(s, next);
+      unsafe = !!saved.crisis;
+      return saved;
+    });
+    // The safety screen takes over this page, so send them home for afterwards.
+    if (unsafe) router.replace("/");
+    else setDone(true);
   };
 
   return (

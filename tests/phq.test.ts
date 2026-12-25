@@ -26,11 +26,17 @@ describe("PHQ", () => {
     expect(saveScore(nine, answers(2)).alerts).toHaveLength(1);
   });
 
+  test("two answer sets at the same demo time stay separate", () => {
+    const twice = saveScore(saveScore(base, [1, 1]), [2, 2]);
+    expect(deleteScore(twice, twice.scores.at(-1)!.id).scores).toHaveLength(3);
+    expect(latestScores(twice.scores).map(total)).toEqual([4, 2]);
+  });
+
   test("approval carries the latest and previous totals, and deleting withdraws it", () => {
     const s = saveScore(base, [3, 1]);
     const approved = approve(s, []);
     expect(approved.approval?.scores.map(total)).toEqual([4, 3]);
-    expect(deleteScore(approved, base.now).approval).toBeNull();
-    expect(latestScores(deleteScore(s, base.now).scores).map(total)).toEqual([3, 2]);
+    expect(deleteScore(approved, approved.scores.at(-1)!.id).approval).toBeNull();
+    expect(latestScores(deleteScore(s, s.scores.at(-1)!.id).scores).map(total)).toEqual([3, 2]);
   });
 });

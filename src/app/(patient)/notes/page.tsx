@@ -12,7 +12,8 @@ import { update, useAppState } from "@/lib/store";
 import { formatDay, formatWhen } from "@/lib/time";
 import { deleteScore } from "@/lib/phq";
 import { isMuted, unmute } from "@/lib/topics";
-import { useStarters } from "@/lib/use-starters";
+import { requestStarters } from "@/lib/request-starters";
+import { makeStarters, type Starter } from "@/lib/starters";
 
 function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isTopic: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -20,9 +21,9 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
 
   if (removed) {
     return (
-      <Card label={title} className="border-dashed">
+      <Card label={title} tone="dashed">
         <p className="text-sm text-muted">Tinanggal: {title}. Hindi ito makikita ng doktor o ng AI.</p>
-        <Button variant="quiet" className="px-0" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
+        <Button variant="quiet" className="px-0!" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
           Ibalik
         </Button>
       </Card>
@@ -30,7 +31,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
   }
 
   return (
-    <Card label={title} className={isTopic ? "border-2 border-accent bg-accent-soft" : ""}>
+    <Card label={title} tone={isTopic ? "marked" : "plain"}>
       <p className="text-xs text-muted">
         {formatWhen(entry.at)} · {entry.tap}
       </p>
@@ -74,11 +75,11 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
           {isTopic ? "★ Gusto kong pag-usapan" : "☆ Pag-usapan natin"}
         </Button>
         {draft === null ? (
-          <Button variant="quiet" onClick={() => setDraft(entry.line ?? "")}>
+          <Button variant="quiet" className="px-2!" onClick={() => setDraft(entry.line ?? "")}>
             Baguhin
           </Button>
         ) : null}
-        <Button variant="quiet" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
+        <Button variant="quiet" className="px-2!" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
           Tanggalin
         </Button>
       </div>
@@ -93,16 +94,34 @@ export default function Notes() {
 
 function NotesList({ state }: { state: AppState }) {
   const notes = allNotes(state);
-  const starters = useStarters(toShared(shareable(state)), state.topicId);
+  const shared = toShared(shareable(state));
+  const key = JSON.stringify({ shared, topicId: state.topicId });
+  // The local draft is made on this device. Nothing is sent until the patient taps OK.
+  const draft = makeStarters(shared, state.topicId);
+  const [sending, setSending] = useState(false);
+  const [review, setReview] = useState<{ key: string; starters: Starter[] } | null>(null);
+  const pending = review?.key === key ? review.starters : null;
+  const starters = state.approval?.starters ?? pending ?? draft;
+  const withheld = state.entries.length - shared.length;
+
+  const send = async () => {
+    setSending(true);
+    const result = await requestStarters(shared, state.topicId);
+    setSending(false);
+    // Rewritten by the AI: the patient reads it first. Same as the draft: send it now.
+    if (JSON.stringify(result) === JSON.stringify(draft)) approveIfUnchanged(result);
+    else setReview({ key, starters: result });
+  };
+  const approveIfUnchanged = (result: Starter[]) =>
+    update((s) => (JSON.stringify({ shared: toShared(shareable(s)), topicId: s.topicId }) === key ? approve(s, result) : s));
   const open = reviewOpen(state);
 
   return (
     <Screen title="Mga note mo para sa consult" intro={`Consult mo: ${formatWhen(consultAt)}. Ikaw ang may huling salita: basahin, baguhin o tanggalin.`}>
       <Card label="Draft na pwedeng pag-usapan">
         <h2 className="font-semibold">Draft na pwedeng pag-usapan</h2>
-        {starters === null ? (
-          <p role="status" className="mt-1 text-sm text-muted">Ginagawa ang draft…</p>
-        ) : starters.length ? (
+        <p className="text-xs text-muted">Naka-English ito dahil para kay Doc.</p>
+        {starters.length ? (
           <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm">
             {starters.map((s) => (
               <li key={s.text}>{s.text}</li>
@@ -112,7 +131,7 @@ function NotesList({ state }: { state: AppState }) {
           <p className="mt-1 text-sm text-muted">Wala pang maishe-share na check-in.</p>
         )}
         <p className="mt-2 text-xs text-muted">
-          Walang pangalan at lugar ang version na ito. <Link href="/ai-view" className="underline">Tingnan kung ano ang pinalitan.</Link>
+          Walang pangalan at lugar ang version na ito. <Link href="/ai-view" className="inline-flex min-h-11 items-center underline">Tingnan kung ano ang pinalitan.</Link>
         </p>
       </Card>
 
@@ -128,9 +147,9 @@ function NotesList({ state }: { state: AppState }) {
           <p className="text-xs text-muted">Makikita ng doktor ang total ng pinakabago at ng nauna, kapag in-approve mo.</p>
           <ul>
             {state.scores.map((x) => (
-              <li key={x.at} className="flex items-center justify-between gap-2 text-sm">
+              <li key={x.id} className="flex items-center justify-between gap-2 text-sm">
                 PHQ-{x.form}, {formatDay(x.at)}
-                <Button variant="quiet" onClick={() => update((s) => deleteScore(s, x.at))}>
+                <Button variant="quiet" onClick={() => update((s) => deleteScore(s, x.id))}>
                   Burahin
                 </Button>
               </li>
@@ -164,11 +183,23 @@ function NotesList({ state }: { state: AppState }) {
         ) : (
           <>
             <p className="text-sm">
-              Wala pang nakikita ang doktor mo. {state.removed.length ? `Tinanggal mo: ${state.removed.length}. Makikita ng doktor ang bilang, hindi ang laman.` : ""}
+              Wala pang nakikita ang doktor mo. {withheld ? `Hindi isasama: ${withheld}. Makikita ng doktor ang bilang, hindi ang laman.` : ""}
             </p>
-            <Button className="mt-2 w-full" disabled={!open || !starters?.length} onClick={() => starters && update((s) => approve(s, starters))}>
-              Okay na, ipakita kay Doc
-            </Button>
+            {pending ? (
+              <>
+                <p role="status" className="mt-2 text-sm font-medium">Basahin ang bagong draft sa taas bago ipadala.</p>
+                <Button className="mt-2 w-full" onClick={() => approveIfUnchanged(pending)}>
+                  Ipadala ito kay Doc
+                </Button>
+                <Button variant="quiet" className="w-full" onClick={() => setReview(null)}>
+                  Huwag muna
+                </Button>
+              </>
+            ) : (
+              <Button className="mt-2 w-full" disabled={!open || draft.length === 0 || sending} onClick={send}>
+                {sending ? "Inihahanda…" : "Okay na, ipakita kay Doc"}
+              </Button>
+            )}
             {!open ? (
               <>
                 <p className="mt-2 text-xs text-muted">Pwede itong i-send simula {formatWhen(reviewFrom())}.</p>

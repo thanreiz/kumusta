@@ -7,7 +7,7 @@ import { Button, Card, HotlineBanner, Screen } from "./ui";
 const promises = [
   {
     title: "Ano ang binabasa ko",
-    body: "Oras at title lang ng events sa calendar mo, pati ang mga sagot mo sa check-in. Hindi ko tinitingnan kung sino ang kasama.",
+    body: "Oras at title lang ng events sa calendar mo, pati ang mga sagot mo sa check-in at sa maikling tanong tungkol sa mood (PHQ). Hindi ko tinitingnan kung sino ang kasama.",
   },
   {
     title: "Ano ang nakakarating sa doktor",

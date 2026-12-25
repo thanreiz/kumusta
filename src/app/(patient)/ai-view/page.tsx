@@ -3,17 +3,20 @@
 import { Original, Swapped } from "@/components/swapped";
 import { Card, HotlineBanner, Screen } from "@/components/ui";
 import { eventById } from "@/lib/events";
+import { shareable } from "@/lib/notes";
 import { useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
 
 export default function AiView() {
   const state = useAppState();
   if (!state) return null;
-  const entries = [...state.entries].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const entries = shareable(state);
+  const withheld = state.entries.length - entries.length;
 
   return (
     <Screen title="Nakikita ng AI" intro="Ito ang version na walang pangalan at lugar. Naka-highlight ang pinalitan. Kung may nakalusot, tanggalin mo ang entry sa mga note mo.">
-      {entries.length === 0 ? <Card>Wala ka pang check-in.</Card> : null}
+      {withheld ? <p className="text-sm text-muted">{withheld} check-in ang hindi ipapadala dahil tinanggal o itinago mo.</p> : null}
+      {entries.length === 0 ? <Card>Walang check-in na ipapadala.</Card> : null}
       {entries.map((e) => {
         const title = eventById(e.eventId)?.title ?? "Check-in";
         return (
