@@ -38,7 +38,7 @@ export default function Demo() {
     },
   ];
   return (
-    <Screen title="Kumusta demo" intro="Three moments. All data is made up. What the patient approves is kept for up to 24 hours so your doctor can open it on another device.">
+    <Screen title="Kumusta demo" intro="Three moments. All data is made up. What the patient approves can be opened on your doctor's device for up to 24 hours.">
       {steps.map((s) => (
         <Card key={s.title} label={s.title}>
           <h2 className="font-semibold">{s.title}</h2>

@@ -15,6 +15,5 @@
 - Muting matches the exact event title only ("Commute pauwi" and "Commute to work" are separate).
 
 ## Two sides
-- should-fix before real use: expired rows are deleted only when a new invite is made. Add a scheduled cleanup.
 - nice-to-have: if the reply to an accepted invite is lost, the patient sees "didn't work" while the doctor sees "Connected". A new invite fixes it.
 - nice-to-have: rate limits are kept per server instance.

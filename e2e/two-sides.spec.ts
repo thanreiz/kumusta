@@ -94,6 +94,26 @@ test("leaving closes the doctor's view", async ({ browser }) => {
   await expect(doctor.getByText("This demo session has ended.")).toBeVisible({ timeout: 5000 });
 });
 
+test("one browser: starting over after an ended session still reaches the doctor page", async ({ page }) => {
+  await page.goto("/doctor");
+  await page.getByRole("button", { name: "Invite patient" }).click();
+  await page.getByRole("link", { name: "Open demo inbox" }).click();
+  await page.getByRole("button", { name: /wants to connect with you/ }).click();
+  await page.getByRole("link", { name: "Approve connection" }).click();
+  await accept(page);
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Okay, I understand" }).click();
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Jump to the evening before" }).click();
+  await page.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Open the doctor page" }).click();
+  await expect(page.getByText("This demo session has ended.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
+});
+
 test("offline: the hotline still shows at once, and the copy is sent later", async ({ browser }) => {
   const { doctor, patient } = await connect(browser);
   await accept(patient);

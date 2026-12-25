@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GET as care } from "@/app/api/care/route";
+import { GET as cleanup } from "@/app/api/cleanup/route";
 import { DELETE as cancel, POST as invite } from "@/app/api/invite/route";
 import { POST as preview } from "@/app/api/join/preview/route";
 import { POST as join } from "@/app/api/join/route";
@@ -72,7 +73,39 @@ describe("connecting", () => {
   });
 });
 
+describe("limits and cleanup", () => {
+  test("too many joins is a retry, so a valid invite is not thrown away", async () => {
+    const made = await json(invite(req("POST")));
+    const from = () => new Request("http://localhost/api/x", { method: "POST", headers: { "x-real-ip": "10.0.0.9" }, body: JSON.stringify({ invite: made.inviteToken }) });
+    for (let i = 0; i < 120; i++) await preview(from());
+    expect(await json(preview(from()))).toEqual({ status: "unavailable" });
+    expect(await json(join(from()))).toEqual({ status: "unavailable" });
+  });
+
+  test("cleanup deletes expired sessions and keeps live ones", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const old = await connect();
+    const start = Date.now();
+    vi.setSystemTime(start + 24 * 60 * 60 * 1000 + 1000);
+    const live = await connect();
+    expect(await json(cleanup())).toEqual({ status: "ok" });
+    vi.setSystemTime(start); // the old one would be readable again if it still existed
+    expect(await json(care(req("GET", old.doctor)))).toEqual({ status: "ended" });
+    expect(await json(care(req("GET", live.doctor)))).toMatchObject({ status: "connected" });
+  });
+});
+
 describe("what the doctor sees", () => {
+  test("questionnaire totals are sent, never single answers", async () => {
+    const c = await connect();
+    expect(approval.scores.length).toBeGreaterThan(0);
+    const raw = { ...approval, scores: approval.scores.map((s) => ({ ...s, answers: [1, 1] })) };
+    await save(req("PUT", c.patient, snap({ approval: raw as never })));
+    const seen = await json(care(req("GET", c.doctor)));
+    expect(seen.approval.scores).toEqual(approval.scores);
+    expect(JSON.stringify([seen, approval])).not.toContain("answers");
+  });
+
   test("approved notes appear, a withdrawal closes them, a late copy cannot reopen them", async () => {
     const c = await connect();
     expect(await json(save(req("PUT", c.patient, snap({ rev: 1 }))))).toEqual({ status: "saved", rev: 1 });
@@ -135,7 +168,7 @@ describe("tokens and bad input", () => {
       snap({ approval: { ...approval, entries: [{ ...entry, tap: "bad" }] } as never }),
       snap({ approval: { ...approval, entries: Array(101).fill(entry) } }),
       snap({ approval: { ...approval, starters: [{ text: "x", sourceIds: ["nope"] }] } }),
-      snap({ approval: { ...approval, scores: [{ id: "a", at: state.now, form: 2, answers: [9, 9] }] } }),
+      snap({ approval: { ...approval, scores: [{ id: "a", at: state.now, form: 2, total: 7 }] } }),
       snap({ alerts: Array(51).fill({ at: state.now, eventId: "e07" }) }), snap({ alerts: [{ at: 1 }] as never }), "x".repeat(200_001),
     ];
     for (const bad of badSnaps) expect((await save(req("PUT", c.patient, bad))).status).toBe(400);

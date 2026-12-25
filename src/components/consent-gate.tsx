@@ -19,7 +19,7 @@ const promises = [
   },
   {
     title: "This is a demo",
-    body: "Please don't enter real names, health details or feelings you want kept private. What you approve, plus the time of any safety alert, is kept on our server for up to 24 hours, then deleted. Nobody is watching it.",
+    body: "Please don't enter real names, health details or feelings you want kept private. What you approve, plus the time of any safety alert, is copied to our server. It can be opened for up to 24 hours and is deleted within a day after that. Nobody is watching it.",
   },
 ];
 

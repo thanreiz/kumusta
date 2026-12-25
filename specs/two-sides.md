@@ -28,7 +28,7 @@ In the demo, the audience sees the patient's phone first, opening on the email. 
 | | Patient (Ana), shown first | Doctor |
 |---|---|---|
 | Opens | `/inbox`, then `/join`, then `/` | `/doctor` |
-| Sees | Check-ins, all her notes, mood questions, learned patterns, AI view | Only what Ana approved: starters, marked topic, tap and words, PHQ totals, number withheld |
+| Sees | Check-ins, all her notes, mood questions, learned patterns, AI view | Only what Ana approved: starters, marked topic, tap and words, PHQ totals (never single answers), number withheld |
 | Before approval | Can edit, remove, mute | "Waiting for the patient" |
 | Can change | Everything of hers, and can leave | Can only create or cancel an invite |
 | Never sees | - | Removed notes, original names, learned patterns |
@@ -41,7 +41,7 @@ The staff log (`/staff`) uses the doctor's session: alerts and reach-out request
 - A session starts when the doctor creates an invite. The doctor gets a token that can read and manage the invite, but never write notes.
 - Accepting swaps the one-time invite code for a patient token, the only one that can send notes.
 - Codes in links sit after `#`, so they never reach server logs. Wrong codes are rate limited.
-- Sessions are deleted 24 hours after they start, by real time, not the demo clock.
+- Sessions stop working 24 hours after they start, by real time, not the demo clock.
 - Every copy carries a revision number. An older one can never overwrite a newer one.
 - Any change after approval closes the doctor page again, on every device.
 - "Start over" on the patient side leaves the doctor and deletes what was sent.
@@ -52,7 +52,7 @@ The staff log (`/staff`) uses the doctor's session: alerts and reach-out request
 
 ## Storage
 
-Supabase Postgres, one table (`sessions`), in a project used only by Kumusta. Only the server reads or writes it: row level security is on with no public policies. Tokens are stored as hashes. Expired rows are never returned, and are deleted whenever a new invite is made. Tests and CI use an in-memory store, switched on only by `KUMUSTA_STORE=memory`.
+Supabase Postgres, one table (`sessions`), in a project used only by Kumusta. Only the server reads or writes it: row level security is on with no public policies. Tokens are stored as hashes. Expired rows are never returned, and are deleted whenever a new invite is made and once a day. Tests and CI use an in-memory store, switched on only by `KUMUSTA_STORE=memory`.
 
 ## Routes
 
@@ -71,7 +71,7 @@ Input is size limited and checked. Names and places in check-ins are swapped aga
 ## Copy to approve
 
 - Consent, "What reaches your doctor": "Only what you approve. You can remove anything before it is sent. Other people's names and places are replaced first."
-- Consent, new card "This is a demo": "Please don't enter real names, health details or feelings you want kept private. What you approve, plus the time of any safety alert, is kept on our server for up to 24 hours, then deleted. Nobody is watching it."
+- Consent, new card "This is a demo": "Please don't enter real names, health details or feelings you want kept private. What you approve, plus the time of any safety alert, is copied to our server. It can be opened for up to 24 hours and is deleted within a day after that. Nobody is watching it."
 - Doctor, no patient yet: "No patient yet. Invite your patient to connect." Button: "Invite patient".
 - Doctor, invite open: "Invitation sent to Ana's demo inbox. No real email was sent. It works once and ends in 24 hours." Buttons: "Copy link", "Cancel invite". After copying: "Link copied."
 - Doctor, patient status: "Invited", "Connected, no notes yet", "Notes ready".
@@ -87,7 +87,7 @@ Input is size limited and checked. Names and places in check-ins are swapped aga
 - Doctor, expired: "This demo session has ended. Invite your patient again."
 - Doctor, connection lost: "Can't refresh right now. Showing the last version received."
 - Crisis screen, serious: "As I said at the start, this also goes to the clinic staff log. (This is only a demo: nobody is really contacted, so please call the hotline.)"
-- `/demo` intro: "Three moments. All data is made up. What the patient approves is kept for up to 24 hours so your doctor can open it on another device."
+- `/demo` intro: "Three moments. All data is made up. What the patient approves can be opened on your doctor's device for up to 24 hours."
 - `/staff` intro: "Demo view. Ana is made up, and nobody is contacted."
 
 ## Work split

@@ -22,7 +22,7 @@ const tick = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 const puts = () => sent.filter((s) => s.method === "PUT");
 
 async function load(state: Partial<AppState> = {}) {
-  saved.set("kumusta:v2", JSON.stringify({ ...initialState(), consentAt: "x", ...state }));
+  saved.set("kumusta:v3", JSON.stringify({ ...initialState(), consentAt: "x", ...state }));
   const store = await import("@/lib/store");
   const sync = await import("@/lib/sync");
   return { ...store, ...sync };
@@ -157,10 +157,17 @@ describe("copying to the doctor page", () => {
   test("an ended session drops the link", async () => {
     linked();
     reply = () => ({ status: "ended" });
-    const { startSync } = await load();
+    const { startSync, getSyncStatus } = await load();
     startSync();
     await tick();
     expect(link()).toBeNull();
+    expect(getSyncStatus().failed).toBe(true); // the patient is told, not left thinking it was sent
+  });
+
+  test("consent given before anything was copied to a server does not count", async () => {
+    saved.set("kumusta:v2", JSON.stringify({ ...initialState(), consentAt: "x" }));
+    const { getState } = await import("@/lib/store");
+    expect(getState().consentAt).toBeNull();
   });
 
   test("leaving during a request does not bring the link back", async () => {

@@ -28,7 +28,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000/demo> to walk the three demo moments. Check-ins stay in your browser; approved notes are copied to the server for up to 24 hours once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
+Open <http://localhost:3000/demo> to walk the three demo moments. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
 
 ## Tests
 

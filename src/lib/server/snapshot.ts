@@ -1,5 +1,5 @@
 // Strict check of what the patient side sends. Only known fields are copied into the result.
-import type { Score } from "@/lib/phq";
+import type { Total } from "@/lib/phq";
 import { MAX_LOGS, type Snapshot } from "@/lib/session-types";
 import type { Starter } from "@/lib/starters";
 import type { Approval, Log } from "@/lib/state";
@@ -28,11 +28,10 @@ function parseLog(v: unknown): Log | null {
   return l && isTime(l.at) && isId(l.eventId) ? { at: l.at, eventId: l.eventId } : null;
 }
 
-function parseScore(v: unknown): Score | null {
-  const s = v as Partial<Score> | null;
-  if (!s || !isId(s.id) || !isTime(s.at) || (s.form !== 2 && s.form !== 9)) return null;
-  const answers = list(s.answers, s.form, (a) => (isCount(a, 3) ? a : null));
-  return answers && answers.length === s.form ? { id: s.id, at: s.at, form: s.form, answers } : null;
+function parseScore(v: unknown): Total | null {
+  const s = v as Partial<Total> | null;
+  if (!s || !isId(s.id) || !isTime(s.at) || (s.form !== 2 && s.form !== 9) || !isCount(s.total, s.form * 3)) return null;
+  return { id: s.id, at: s.at, form: s.form, total: s.total };
 }
 
 function parseApproval(v: unknown): Approval | null {

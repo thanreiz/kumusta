@@ -31,7 +31,7 @@ const Page = ({ approval }: { approval: Approval | null }) =>
     </Card>
   );
 
-/** This browser's own patient, when there is no doctor session or the server cannot be reached. */
+/** This browser's own patient, when no patient is connected or the server cannot be reached. */
 const SameDevice = ({ state }: { state: AppState }) => (
   <>
     <Page approval={state.approval} />
@@ -60,13 +60,21 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
     );
   }
   if (ended) {
-    return (
+    const card = (
       <Card label="Session ended">
         <p role="status" className="mb-3 text-sm">
           This demo session has ended. Invite your patient again.
         </p>
         <InviteForm />
       </Card>
+    );
+    return state.approval ? (
+      <>
+        {card}
+        <SameDevice state={state} />
+      </>
+    ) : (
+      card
     );
   }
   if (!reply) {
@@ -81,7 +89,14 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
   return (
     <>
       <Notice show={stale} last />
-      {reply.status === "invited" ? <InviteOpen key={session.inviteToken} inviteToken={session.inviteToken} /> : <Page approval={reply.approval} />}
+      {reply.status === "invited" ? (
+        <>
+          <InviteOpen key={session.inviteToken} inviteToken={session.inviteToken} />
+          {state.approval ? <SameDevice state={state} /> : null}
+        </>
+      ) : (
+        <Page approval={reply.approval} />
+      )}
     </>
   );
 }

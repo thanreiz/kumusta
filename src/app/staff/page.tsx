@@ -40,24 +40,28 @@ const Logs = ({ alerts, requests }: { alerts: Log[]; requests: Log[] }) => (
 
 function Body({ care, state }: { care: Care; state: AppState }) {
   const { session, reply, ended, stale } = care;
+  const local = state.consentAt ? <Logs alerts={state.alerts} requests={state.requests} /> : null;
   if (!session) return <Logs alerts={state.alerts} requests={state.requests} />;
   if (ended) {
     return (
-      <Card label="Session ended">
-        <p role="status" className="text-sm">
-          This demo session has ended. Invite your patient again.
-        </p>
-        <Link href="/doctor" className="inline-flex min-h-11 items-center text-sm text-accent underline">
-          Go to the doctor page
-        </Link>
-      </Card>
+      <>
+        <Card label="Session ended">
+          <p role="status" className="text-sm">
+            This demo session has ended. Invite your patient again.
+          </p>
+          <Link href="/doctor" className="inline-flex min-h-11 items-center text-sm text-accent underline">
+            Go to the doctor page
+          </Link>
+        </Card>
+        {local}
+      </>
     );
   }
   if (reply) {
     return (
       <>
         <Notice show={stale} last />
-        <Logs alerts={reply.alerts} requests={reply.requests} />
+        {reply.status === "invited" && local ? local : <Logs alerts={reply.alerts} requests={reply.requests} />}
       </>
     );
   }
@@ -65,7 +69,7 @@ function Body({ care, state }: { care: Care; state: AppState }) {
   return (
     <>
       <Notice last={false} />
-      {state.consentAt ? <Logs alerts={state.alerts} requests={state.requests} /> : null}
+      {local}
     </>
   );
 }

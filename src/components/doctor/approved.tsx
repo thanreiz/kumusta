@@ -1,7 +1,6 @@
 import { Button, Card } from "@/components/ui";
 import { isMismatch } from "@/lib/mismatch";
 import type { Shared } from "@/lib/payload";
-import { total } from "@/lib/phq";
 import type { Approval } from "@/lib/state";
 import { formatDay, formatWhen } from "@/lib/time";
 
@@ -88,7 +87,7 @@ export function Approved({ approval }: { approval: Approval }) {
         <Card label="Depression questionnaire">
           <h2 className="font-semibold">PHQ-{scores[0].form}</h2>
           <p className="mt-1 text-sm">
-            {scores.map((x, i) => `${i ? "Before that" : "Latest"}, ${formatDay(x.at)}: ${total(x)} of ${x.form * 3}`).join(". ")}.
+            {scores.map((x, i) => `${i ? "Before that" : "Latest"}, ${formatDay(x.at)}: ${x.total} of ${x.form * 3}`).join(". ")}.
           </p>
         </Card>
       ) : null}

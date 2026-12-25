@@ -36,6 +36,8 @@ The build plan asks for an owner approval before each design and merge. The firs
 
 - One made-up doctor (Dr. Lim) invites one made-up patient (Ana), who accepts from a demo inbox. No real email is sent and there are no accounts.
 - Check-ins stay in the patient's browser. The server gets only the approved notes, plus the event and time of safety alerts and reach-out requests.
-- Supabase holds one table, reached only by the server. Tokens are stored as hashes. Sessions stop working after 24 hours, and expired rows are deleted when the next invite is made.
+- Supabase holds one table, reached only by the server. Tokens are stored as hashes. Sessions stop working after 24 hours, and expired rows are deleted when the next invite is made and once a day.
+- The doctor gets questionnaire totals only, never single answers.
+- The browser storage key changed to `kumusta:v3`, so everyone sees the new consent text about the server.
 - The doctor page checks for changes every 3 seconds instead of using a live connection: simpler, and enough for a demo.
 - Server code runs in Singapore, next to the database.

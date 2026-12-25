@@ -26,7 +26,7 @@ export function parseLink(raw: string | null | undefined): Link | null {
 const readLink = () => parseLink(getStored(LINK_KEY));
 const writeLink = (link: Link | null) => setStored(LINK_KEY, link && JSON.stringify(link));
 
-/** `waiting`: a copy or a join failed and will be retried. `failed`: the accepted invite no longer works. */
+/** `waiting`: a copy or a join failed and will be retried. `failed`: the accepted invite or the connection no longer works. */
 let status = { waiting: false, failed: false };
 const statusListeners = new Set<() => void>();
 const noStatus = status;
@@ -38,13 +38,15 @@ function setStatus(next: Partial<typeof status>) {
   statusListeners.forEach((l) => l());
 }
 
+export const getSyncStatus = () => status;
+
 export function useSyncStatus() {
   return useSyncExternalStore(
     (l) => {
       statusListeners.add(l);
       return () => statusListeners.delete(l);
     },
-    () => status,
+    getSyncStatus,
     () => noStatus,
   );
 }
@@ -140,7 +142,10 @@ async function copy() {
     if (now?.token !== link.token) continue; // left while waiting: do not bring the link back
     if (reply.status === "saved") sent = key;
     else if (reply.status === "stale") writeLink({ ...now, rev: Math.max(now.rev, reply.rev) });
-    else writeLink(null);
+    else {
+      writeLink(null);
+      setStatus({ failed: true });
+    }
   }
 }
 
