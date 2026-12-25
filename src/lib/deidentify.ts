@@ -72,11 +72,13 @@ export function deidentify(text: string): Part[] {
   });
 
   // "si jm", "ni Jenrose", "with Bartholomew"
-  each(edge("(?:si|ni|kay|sina|nina|kina|kasama|with) +([\\p{L}'’]+)", "giu"), (m) => {
+  // Markers and kinship titles can be chained: "kasama si tita jenrose".
+  const marker = "si|ni|kay|sina|nina|kina|kasama|with";
+  each(edge(`(?:${marker}) +(?:(?:${marker}|tita|tito|kuya|ate) +)*([\\p{L}'’]+)`, "giu"), (m) => {
     const word = m[1];
-    if (notNames.has(word.toLowerCase()) || /^(?:si|ni|kay|sina|nina|kina)$/i.test(word)) return;
+    if (notNames.has(word.toLowerCase()) || new RegExp(`^(?:${marker})$`, "i").test(word)) return;
     // after "with" and "kasama", only a capitalised word is taken as a name
-    if (/^(?:with|kasama)/i.test(m[0]) && !/^\p{Lu}/u.test(word)) return;
+    if (/^(?:with|kasama) +[\p{L}'’]+$/iu.test(m[0]) && !/^\p{Lu}/u.test(word)) return;
     add(m.index + m[0].length - word.length, word, FRIEND);
   });
 

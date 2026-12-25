@@ -45,7 +45,8 @@ export function saveCheckin(s: AppState, eventId: string, tap: Tap, line = ""): 
   if (!event || !ended(event, s.now)) return s;
   const text = line.trim().slice(0, MAX_LINE);
   const entry = { eventId, tap, at: s.now, ...(text ? { line: text } : {}) };
-  const next = { ...s, entries: [...s.entries.filter((e) => e.eventId !== eventId), entry] };
+  // A new check-in withdraws the approval, so the patient can review and send it too.
+  const next = { ...s, entries: [...s.entries.filter((e) => e.eventId !== eventId), entry], approval: null };
   return raise(next, classify(text), eventId);
 }
 

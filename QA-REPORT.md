@@ -1,0 +1,47 @@
+# Full QA pass, 2026-12-25
+
+Checked with: 133 unit tests, 30 browser tests (Android Chrome and iOS Safari profiles at 360 px, run three times in a row), lint, type check, the CI secret scan, and screenshots of each screen at 360 px and 1280 px. The browser profiles are emulated; no physical phone was used.
+
+## Must-have functional requirements
+
+| ID | Result | How it was checked / what is not covered |
+|---|---|---|
+| FR01.01 consent | Pass | e2e/consent; also names the PHQ questions |
+| FR02.01 synthetic calendar | Pass | tests/seed |
+| FR02.02 prompt after an event | Pass | tests/checkin, e2e/checkin. Uses a demo clock, not push notifications |
+| FR02.03 optional 280-character line | Pass | tests/checkin |
+| FR02.04 X, no streaks or scores | Pass | e2e/checkin |
+| FR03.01 notes the evening before | Pass | e2e/notes. The draft shown is made on the device |
+| FR03.02 remove, left out everywhere | Pass | tests/notes, e2e/privacy checks the request body |
+| FR03.03 names and places swapped | Pass for the seed data | Rule-based. Unknown lowercase names without a marker, and indirect details, can slip through |
+| FR03.04 "what the AI sees" | Pass | e2e/ai-view; lists only what would be sent |
+| FR04.01 one page, three starters | Pass in mock mode | **Live AI path untested: no API key.** Its request and reply handling are tested with a faked network |
+| FR04.02 tap and words side by side | Pass | e2e/doctor |
+| FR04.03 "why this?" | Pass | e2e/doctor |
+| FR05.01 hotline on a risky answer | Pass for the listed phrases | **Phrase lists are not clinically validated** |
+| FR05.02 reach-out only on yes | Pass | tests/safety, e2e/safety |
+| FR05.03 clinic alert for most serious | **Simulated** | Logged in this browser and shown on `/staff`. Nobody is actually notified |
+
+## Non-functional requirements
+
+| ID | Result | Note |
+|---|---|---|
+| NF01 synthetic data, no credentials | Pass | CI secret scan; repo search in the submission step |
+| NF02 no names or places in AI requests | Pass for the demo data | tests/starters-route, e2e/privacy |
+| NF03 no data retention | **Not met by code** | Needs a zero-retention setting on the AI account before a pilot |
+| NF04 one tap, under 10 s | Pass | One tap saves; not timed with real users |
+| NF05 one page, under 2 minutes | Pass for one page | Seed data prints on one A4 page; reading time not tested with a doctor |
+| NF06 360 px, no download | Pass | Emulated browsers |
+| NF07 hotline within 1 s | Pass | e2e/safety |
+| NF08 Taglish, no judging | Pass by review | Doctor page, staff log and PHQ items are in English on purpose; a Filipino speaker should proofread |
+| NF09 doctor page under 15 s | Pass in mock mode | Live call has a 12 s limit, then falls back |
+| NF10 demo three times in a row | Pass | |
+| NF11 public, MIT | Pass | |
+
+## Strict critique: found and fixed
+
+Blockers: the AI route was called before the patient approved; a name behind two markers ("kasama si ...") reached the AI; "ayoko na magpapakamatay" was not treated as most serious; text rewritten on the learned screen skipped the safety check; the PHQ-9 restarted after the safety screen.
+
+Should-fix: highlighted cards lost their highlight; "what the AI sees" listed removed entries; muted entries were not counted as withheld; a new check-in did not withdraw an approval; two questionnaires at the same demo time were deleted together; consent did not mention the PHQ.
+
+Leftovers are in BACKLOG.md.

@@ -3,7 +3,7 @@ import { raise } from "./safety";
 import type { AppState } from "./state";
 
 export type Form = 2 | 9;
-export type Score = { at: string; form: Form; answers: number[] };
+export type Score = { id: string; at: string; form: Form; answers: number[] };
 
 export const ITEMS = [
   "Little interest or pleasure in doing things",
@@ -31,15 +31,15 @@ export function phqDue(s: AppState) {
 
 export function saveScore(s: AppState, answers: number[]): AppState {
   if (answers.length !== s.phqForm || !answers.every((a) => Number.isInteger(a) && a >= 0 && a <= 3)) return s;
-  const next: AppState = { ...s, scores: [...s.scores, { at: s.now, form: s.phqForm, answers }], approval: null };
+  const next: AppState = { ...s, scores: [...s.scores, { id: crypto.randomUUID(), at: s.now, form: s.phqForm, answers }], approval: null };
   const item9 = answers[8] ?? 0;
   return raise(next, item9 >= 2 ? "serious" : item9 === 1 ? "risky" : "none", "phq");
 }
 
-export const deleteScore = (s: AppState, at: string): AppState => ({ ...s, scores: s.scores.filter((x) => x.at !== at), approval: null });
+export const deleteScore = (s: AppState, id: string): AppState => ({ ...s, scores: s.scores.filter((x) => x.id !== id), approval: null });
 
 /** The latest answer set and the one before it that used the same form. */
 export function latestScores(scores: Score[]): Score[] {
-  const sorted = [...scores].sort(newestFirst);
+  const sorted = [...scores].reverse().sort(newestFirst); // same time: the later answer first
   return sorted.filter((x) => x.form === sorted[0].form).slice(0, 2);
 }

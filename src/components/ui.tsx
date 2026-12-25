@@ -35,9 +35,16 @@ export function Chip({ selected, className = "", ...props }: ButtonHTMLAttribute
   );
 }
 
-export function Card({ children, className = "", label }: { children: ReactNode; className?: string; label?: string }) {
+const tones = {
+  plain: "border border-line bg-surface",
+  marked: "border-2 border-accent bg-accent-soft",
+  notice: "border border-accent bg-surface",
+  dashed: "border border-dashed border-line bg-surface",
+};
+
+export function Card({ children, tone = "plain", label }: { children: ReactNode; tone?: keyof typeof tones; label?: string }) {
   return (
-    <section aria-label={label} className={`rounded-card border border-line bg-surface p-4 shadow-soft ${className}`}>
+    <section aria-label={label} className={`rounded-card p-4 shadow-soft ${tones[tone]}`}>
       {children}
     </section>
   );

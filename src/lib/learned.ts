@@ -1,6 +1,7 @@
 // Simple patterns from the patient's own check-ins. Fixed rules, on the device, seen only by the patient.
 import { eventById } from "./events";
 import { isMismatch } from "./mismatch";
+import { classify, raise } from "./safety";
 import { shareable } from "./notes";
 import type { AppState, Entry } from "./state";
 import { weekday } from "./time";
@@ -36,7 +37,7 @@ export function patterns(s: AppState): Pattern[] {
 
 export function editPattern(s: AppState, id: string, text: string): AppState {
   const value = text.trim().slice(0, 200);
-  return value ? { ...s, learned: { ...s.learned, [id]: value } } : s;
+  return value ? raise({ ...s, learned: { ...s.learned, [id]: value } }, classify(value), "learned") : s;
 }
 
 export const forgetPattern = (s: AppState, id: string): AppState => ({ ...s, learned: { ...s.learned, [id]: null } });

@@ -22,5 +22,5 @@ Covers US4.1, US4.2, US4.3, US4.5, FR04.01-FR04.03, FR04.05, NF03, NF05, NF09.
 
 ## Patient side
 
-The notes screen loads the starters from the route. The patient sees them before approving,
-so the doctor page shows nothing the patient has not seen.
+The notes screen shows a draft made on the device. The route is called only when the patient taps OK.
+If the reply differs from the draft, the patient reads it and confirms before it is sent.

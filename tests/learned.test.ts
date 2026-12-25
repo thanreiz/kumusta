@@ -19,6 +19,13 @@ describe("what Kumusta learned", () => {
     expect(patterns(forgetPattern(base, first.id)).map((p) => p.id)).not.toContain(first.id);
   });
 
+  test("rewritten text is safety checked", () => {
+    const [first] = patterns(base);
+    const s = editPattern(base, first.id, "gusto ko na magpakamatay");
+    expect(s.crisis?.tier).toBe("serious");
+    expect(s.alerts).toHaveLength(1);
+  });
+
   test("removed check-ins teach nothing", () => {
     const empty = shareable(base).reduce((s, e) => removeEntry(s, e.eventId), base);
     expect(patterns(empty)).toEqual([]);

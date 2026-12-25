@@ -20,5 +20,8 @@ test("two questions, no score shown to the patient; item 9 opens the safety scre
   }
   await page.getByRole("button", { name: "Several days" }).click();
   await expect(page.getByRole("heading", { name: /Hindi ka nag-iisa/ })).toBeVisible();
+  await page.getByRole("button", { name: "Hindi muna" }).last().click();
+  await expect(page.getByRole("heading", { name: "Kumusta", exact: true })).toBeVisible();
+  await expect(page.getByText(/of 9/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

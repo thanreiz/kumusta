@@ -17,7 +17,7 @@ function List({ title, items, empty }: { title: string; items: Log[]; empty: str
         <ul className="mt-2 flex flex-col gap-2 text-sm">
           {items.map((l, i) => (
             <li key={i} className="rounded-btn border border-line p-2">
-              Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : "depression questionnaire"}
+              Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : l.eventId === "phq" ? "depression questionnaire" : "an edit to a learned pattern"}
             </li>
           ))}
         </ul>

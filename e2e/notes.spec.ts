@@ -11,9 +11,9 @@ test("remove with undo, mark a topic, send the evening before", async ({ page })
 
   const mrt = page.getByRole("region", { name: "Commute pauwi" }).last();
   await mrt.getByRole("button", { name: "Tanggalin" }).click();
-  await expect(page.getByText("Tinanggal mo: 1.")).toBeVisible();
+  await expect(page.getByText("Hindi isasama: 1.")).toBeVisible();
   await page.getByRole("button", { name: "Ibalik" }).click();
-  await expect(page.getByText(/Tinanggal mo:/)).toHaveCount(0);
+  await expect(page.getByText(/Hindi isasama:/)).toHaveCount(0);
   await mrt.getByRole("button", { name: "Tanggalin" }).click();
 
   await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: /Pag-usapan/ }).click();

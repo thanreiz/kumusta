@@ -7,5 +7,9 @@
 
 ## Doctor page
 - Starters route needs sign-in and rate limits before it gets a real key.
-- The notes screen calls the route again after every change.
 - "Why this?" lists are left off the printed page to keep it to one sheet.
+
+## From the full QA pass
+- Doctor page does not flag that a safety screen was shown; a risky line appears only as an ordinary check-in. Ask a clinician what they need.
+- The 404 page is the framework default.
+- Muting matches the exact event title only ("Commute pauwi" and "Commute to work" are separate).
