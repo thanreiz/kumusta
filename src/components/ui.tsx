@@ -1,0 +1,97 @@
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+type Variant = "primary" | "secondary" | "quiet";
+
+const variants: Record<Variant, string> = {
+  primary: "bg-accent text-white hover:bg-accent-strong shadow-soft",
+  secondary: "bg-surface text-ink border border-line hover:border-accent",
+  quiet: "text-muted hover:text-ink underline underline-offset-4",
+};
+
+export function Button({
+  variant = "primary",
+  className = "",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  return (
+    <button
+      type="button"
+      className={`min-h-11 rounded-btn px-4 py-2 text-sm font-medium disabled:opacity-50 ${variants[variant]} ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function Chip({ selected, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={`min-h-16 flex-1 rounded-btn border px-2 py-3 text-base font-semibold shadow-soft ${
+        selected ? "border-accent bg-accent text-white" : "border-line bg-surface hover:border-accent hover:bg-accent-soft"
+      } ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function Card({ children, className = "", label }: { children: ReactNode; className?: string; label?: string }) {
+  return (
+    <section aria-label={label} className={`rounded-card border border-line bg-surface p-4 shadow-soft ${className}`}>
+      {children}
+    </section>
+  );
+}
+
+export function Screen({ title, intro, children, wide }: { title: string; intro?: ReactNode; children: ReactNode; wide?: boolean }) {
+  return (
+    <main className={`mx-auto flex w-full flex-col gap-4 px-4 py-6 ${wide ? "max-w-3xl" : "max-w-md"}`}>
+      <header>
+        <h1 className="text-2xl font-bold">{title}</h1>
+        {intro ? <p className="mt-1 text-sm text-muted">{intro}</p> : null}
+      </header>
+      {children}
+    </main>
+  );
+}
+
+export const HOTLINES = [
+  { label: "1553", tel: "1553", note: "libre mula sa landline" },
+  { label: "0919-057-1553", tel: "09190571553", note: "Smart / TNT" },
+  { label: "0917-899-8727", tel: "09178998727", note: "Globe / TM" },
+];
+
+export function HotlineBanner({ urgent }: { urgent?: boolean }) {
+  if (!urgent) {
+    return (
+      <p className="rounded-btn bg-accent-soft px-4 text-sm">
+        Kailangan ng kausap ngayon?{" "}
+        <a href="tel:1553" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
+          Tawag sa NCMH 1553
+        </a>
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm">NCMH Crisis Hotline, bukas 24/7:</p>
+      {HOTLINES.map((h) => (
+        <a
+          key={h.tel}
+          href={`tel:${h.tel}`}
+          className="flex min-h-14 items-center justify-between rounded-btn bg-danger px-4 text-white shadow-soft"
+        >
+          <span className="text-xl font-bold">{h.label}</span>
+          <span className="text-xs">{h.note}</span>
+        </a>
+      ))}
+      <p className="text-sm">
+        Kung nasa panganib ka ngayon, tumawag sa{" "}
+        <a href="tel:911" className="inline-flex min-h-11 items-center font-bold text-danger underline">
+          911
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
