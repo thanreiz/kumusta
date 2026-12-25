@@ -1,8 +1,7 @@
-// The only place check-in text leaves the app. Nothing here is logged or stored.
+// The only place check-in text goes to an AI. Nothing here is logged or stored.
 import Anthropic from "@anthropic-ai/sdk";
-import { MAX_LINE } from "@/lib/checkin";
-import { swapped } from "@/lib/deidentify";
 import type { Shared } from "@/lib/payload";
+import { isText, parseEntry } from "@/lib/server/entry";
 import { makeStarters, type Starter } from "@/lib/starters";
 
 const MAX_ENTRIES = 100;
@@ -32,15 +31,6 @@ const schema = {
   required: ["starters"],
   additionalProperties: false,
 };
-
-const isText = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
-
-function parseEntry(v: unknown): Shared | null {
-  const e = v as Partial<Shared> | null;
-  if (!e || !isText(e.id, 40) || !isText(e.title, 200) || !isText(e.line, MAX_LINE * 3) || !isText(e.at, 40)) return null;
-  if (e.tap !== "good" && e.tap !== "okay" && e.tap !== "hard") return null;
-  return { id: e.id, tap: e.tap, at: e.at, title: swapped(e.title), line: swapped(e.line) };
-}
 
 async function parseBody(request: Request): Promise<{ entries: Shared[]; topicId: string | null } | null> {
   try {
