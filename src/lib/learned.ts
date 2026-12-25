@@ -17,7 +17,7 @@ function found(entries: Entry[]): Pattern[] {
   const heavy = entries.filter((e) => e.tap === "hard" || isMismatch({ tap: e.tap, line: line(e) }));
 
   for (const day of days) add(`day-${day}`, `${day}s look harder for you.`, heavy.filter((e) => weekday(e.at) === day));
-  add("sleep", "Sleep and late nights came up a few times.", entries.filter((e) => /tulog|puyat|sleep|insomnia/i.test(line(e))));
+  add("sleep", "Sleep and late nights came up a few times.", entries.filter((e) => /tulog|puyat|sleep|slept|insomnia/i.test(line(e))));
   add("alone", "You mentioned being alone a few times.", entries.filter((e) => /mag-?isa|alone|lonely/i.test(line(e))));
   add("mismatch", "Sometimes you tap “good” or “okay” when your words sound heavy.", entries.filter((e) => isMismatch({ tap: e.tap, line: line(e) })));
   const good = entries.filter((e) => e.tap === "good");

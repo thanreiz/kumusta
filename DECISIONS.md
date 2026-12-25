@@ -30,3 +30,4 @@ The build plan asks for an owner approval before each design and merge. The firs
 - All screen text and the demo check-ins are in full English. This departs from the PRD's Taglish prompts (FR02.02, NF08) until decided otherwise.
 - The safety rules and name removal still read Taglish and English, since a patient may type either.
 - The browser storage key changed to `kumusta:v2` so returning visitors get the English demo data.
+- Added English risk phrases ("don't want to live", "can't do this anymore", "feel worthless") to the risky tier. Like the rest of the list, they need a clinician's review.

@@ -42,8 +42,8 @@ const notNames = new Set(
 const keep = new Set(
   ("I I'm Im Ako Doc Dr Dra Sir Ma'am Maam Mama Papa Nanay Tatay Mom Dad Boss Tita Tito Kuya Ate Lola Lolo Ninang Ninong " +
     "Monday Tuesday Wednesday Thursday Friday Saturday Sunday Lunes Martes Miyerkules Huwebes Biyernes Sabado Linggo " +
-    "January February March July August September October November December Christmas Eve Pasko Noche Buena Simbang " +
-    "New Year God Lord MRT LRT CR OT HR WFH AI Netflix Grab Zoom Teams Slack Email Messenger Facebook Instagram TikTok").split(" "),
+    "January February March July August September October November December Christmas Pasko Noche Buena Simbang " +
+    "New Year Year's Year’s God Lord MRT LRT CR OT HR WFH AI Netflix Grab Zoom Teams Slack Email Messenger Facebook Instagram TikTok").split(" "),
 );
 
 export type Part = { text: string; from?: string };
@@ -89,6 +89,7 @@ export function deidentify(text: string): Part[] {
   each(new RegExp(`(?<![\\p{L}\\p{N}])${Word}`, "gu"), (m) => {
     const before = text.slice(0, m.index).trimEnd();
     if (!before || /[.!?\n:(“"]$/.test(before) || keep.has(m[0])) return;
+    if (m[0] === "Eve" && /(?:Christmas|New Year['’]?s)$/.test(before)) return;
     add(m.index, m[0], /(?<!\p{L})(?:sa|in|at|to|from|taga)$/iu.test(before) ? PLACE : FRIEND);
   });
 

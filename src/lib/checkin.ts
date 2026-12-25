@@ -33,11 +33,11 @@ export function endOfDay(s: AppState): CalEvent[] {
 
 export const markAsked = (s: AppState): AppState => ({ ...s, asked: [...s.asked, ...endOfDay(s).map((e) => e.id)] });
 
-const properStart = /^(Noche|Simbang|Sunday|Christmas)\b/;
+const properStart = /^(Sunday|Christmas)\b/;
 
 export function promptText(e: CalEvent) {
   const title = properStart.test(e.title) ? e.title : e.title[0].toLowerCase() + e.title.slice(1);
-  return `How was ${title}?`;
+  return `How was your ${title}?`;
 }
 
 export function saveCheckin(s: AppState, eventId: string, tap: Tap, line = ""): AppState {

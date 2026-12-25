@@ -11,7 +11,7 @@ test("skipped events come back once at 8 PM, and a muted topic stays quiet", asy
   await expect(card).toBeVisible();
   await expectFits(page);
   await card.getByRole("button", { name: "Dinner" }).click();
-  await expect(page.getByRole("heading", { name: "How was dinner?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How was your dinner?" })).toBeVisible();
   await page.getByRole("button", { name: "Don't bring this up again" }).click();
   await page.reload();
   await expect(card).toHaveCount(0);
