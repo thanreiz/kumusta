@@ -1,0 +1,42 @@
+"use client";
+
+import { events } from "@/lib/events";
+import { initialState } from "@/lib/state";
+import { update, useAppState } from "@/lib/store";
+import { formatWhen } from "@/lib/time";
+import { Button } from "./ui";
+
+/** Demo-only controls: move the clock and start over. */
+export function DemoBar() {
+  const state = useAppState();
+  if (!state) return null;
+  const jump = (now: string) => update((s) => ({ ...s, now }));
+  return (
+    <details className="no-print mx-auto mb-6 w-full max-w-md px-4">
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">
+        Demo clock: {formatWhen(state.now)}
+      </summary>
+      <div className="flex flex-col gap-2 rounded-card border border-dashed border-line bg-surface p-3">
+        <label className="text-sm" htmlFor="jump">
+          Tumalon sa dulo ng event
+        </label>
+        <select
+          id="jump"
+          className="min-h-11 w-full rounded-btn border border-line bg-surface px-2 text-sm"
+          value=""
+          onChange={(e) => e.target.value && jump(e.target.value)}
+        >
+          <option value="">Pumili ng event</option>
+          {events.map((e) => (
+            <option key={e.id} value={e.end}>
+              {formatWhen(e.end)}: {e.title}
+            </option>
+          ))}
+        </select>
+        <Button variant="secondary" onClick={() => update(() => initialState())}>
+          I-reset ang demo
+        </Button>
+      </div>
+    </details>
+  );
+}

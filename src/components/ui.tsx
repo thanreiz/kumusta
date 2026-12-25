@@ -64,7 +64,7 @@ export const HOTLINES = [
 export function HotlineBanner({ urgent }: { urgent?: boolean }) {
   if (!urgent) {
     return (
-      <p className="rounded-btn bg-accent-soft px-4 text-sm">
+      <p className="rounded-btn bg-accent-soft px-4 pt-2 text-sm">
         Kailangan ng kausap ngayon?{" "}
         <a href="tel:1553" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
           Tawag sa NCMH 1553
