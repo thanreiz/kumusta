@@ -5,6 +5,7 @@ import { MAX_LINE, promptText, saveCheckin, skipEvent } from "@/lib/checkin";
 import type { CalEvent } from "@/lib/events";
 import type { Tap } from "@/lib/state";
 import { update } from "@/lib/store";
+import { muteEvent } from "@/lib/topics";
 import { formatWhen } from "@/lib/time";
 import { Button, Card, Chip } from "./ui";
 
@@ -73,6 +74,16 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
           Dagdagan ng isang linya
         </Button>
       )}
+      <Button
+        variant="quiet"
+        className="block px-0 text-xs"
+        onClick={() => {
+          update((s) => muteEvent(s, event.id, line));
+          onDone("Sige, hindi ko na ito babanggitin. Pwede mong ibalik sa Mga note ko.");
+        }}
+      >
+        Huwag na itong banggitin
+      </Button>
     </Card>
   );
 }

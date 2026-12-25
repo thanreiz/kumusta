@@ -10,6 +10,7 @@ import { toShared } from "@/lib/payload";
 import type { AppState, Entry } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
+import { isMuted, unmute } from "@/lib/topics";
 import { useStarters } from "@/lib/use-starters";
 
 function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isTopic: boolean }) {
@@ -116,9 +117,26 @@ function NotesList({ state }: { state: AppState }) {
 
       <h2 className="font-semibold">Mga check-in ({notes.length})</h2>
       {notes.length === 0 ? <Card>Wala ka pang check-in.</Card> : null}
-      {notes.map((e) => (
+      {notes.filter((e) => !isMuted(state, e.eventId)).map((e) => (
         <Note key={e.eventId} entry={e} removed={state.removed.includes(e.eventId)} isTopic={state.topicId === e.eventId} />
       ))}
+
+      {state.muted.length ? (
+        <Card label="Hindi na babanggitin">
+          <h2 className="font-semibold">Hindi na babanggitin</h2>
+          <p className="text-xs text-muted">Hindi ko na itatanong ang mga ito, at hindi ipapadala ang check-in nila.</p>
+          <ul>
+            {state.muted.map((t) => (
+              <li key={t} className="flex items-center justify-between gap-2 text-sm capitalize">
+                {t}
+                <Button variant="quiet" onClick={() => update((s) => unmute(s, t))}>
+                  Ibalik
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       <Card label="Ipadala sa doktor">
         {state.approval ? (

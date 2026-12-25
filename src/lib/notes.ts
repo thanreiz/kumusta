@@ -4,6 +4,7 @@ import { classify, raise } from "./safety";
 import type { Starter } from "./starters";
 import type { AppState, Entry } from "./state";
 import { atHour, dayKey } from "./time";
+import { isMuted } from "./topics";
 import consult from "../../data/consult.json";
 
 export const consultAt = consult.consultAt;
@@ -17,8 +18,8 @@ const newestFirst = (a: Entry, b: Entry) => Date.parse(b.at) - Date.parse(a.at);
 
 export const allNotes = (s: AppState) => [...s.entries].sort(newestFirst);
 
-/** What may be sent onward: nothing the patient removed. */
-export const shareable = (s: AppState) => allNotes(s).filter((e) => !s.removed.includes(e.eventId));
+/** What may be sent onward: nothing the patient removed or muted. */
+export const shareable = (s: AppState) => allNotes(s).filter((e) => !s.removed.includes(e.eventId) && !isMuted(s, e.eventId));
 
 export function removeEntry(s: AppState, id: string): AppState {
   if (s.removed.includes(id) || !s.entries.some((e) => e.eventId === id)) return s;

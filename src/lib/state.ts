@@ -22,6 +22,8 @@ export type AppState = {
   consentAt: string | null;
   entries: Entry[];
   skipped: string[];
+  asked: string[];
+  muted: string[];
   crisis: { tier: "risky" | "serious"; eventId: string } | null;
   alerts: Log[];
   requests: Log[];
@@ -37,6 +39,8 @@ export function initialState(): AppState {
     consentAt: null,
     entries: checkins as Entry[],
     skipped: [],
+    asked: [],
+    muted: [],
     crisis: null,
     alerts: [],
     requests: [],

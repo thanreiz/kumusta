@@ -3,17 +3,22 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CheckinCard } from "@/components/checkin-card";
-import { Card, HotlineBanner, Screen } from "@/components/ui";
-import { duePrompt, nextEvent } from "@/lib/checkin";
+import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
+import { duePrompt, endOfDay, markAsked, nextEvent } from "@/lib/checkin";
+import { eventById } from "@/lib/events";
 import { reviewOpen } from "@/lib/notes";
-import { useAppState } from "@/lib/store";
+import { update, useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
 
 export default function Home() {
   const state = useAppState();
   const [message, setMessage] = useState("");
+  const [revisit, setRevisit] = useState<string | null>(null);
   if (!state) return null;
-  const due = duePrompt(state);
+  const skippedToday = endOfDay(state);
+  // An event picked from the end-of-day card stays up until it is answered or skipped again.
+  const picked = revisit && !state.entries.some((e) => e.eventId === revisit) ? eventById(revisit) : undefined;
+  const due = picked ?? (skippedToday.length ? null : duePrompt(state));
   const next = nextEvent(state);
 
   return (
@@ -29,8 +34,37 @@ export default function Home() {
           </Link>
         </Card>
       ) : null}
-      {due ? (
-        <CheckinCard key={due.id} event={due} onDone={setMessage} />
+      {skippedToday.length && !picked ? (
+        <Card label="End of day">
+          <h2 className="text-xl font-semibold">Bago matapos ang araw, gusto mo bang balikan?</h2>
+          <div className="mt-3 flex flex-col gap-2">
+            {skippedToday.map((e) => (
+              <Button
+                key={e.id}
+                variant="secondary"
+                onClick={() => {
+                  setRevisit(e.id);
+                  setMessage("");
+                  update(markAsked);
+                }}
+              >
+                {e.title}
+              </Button>
+            ))}
+            <Button variant="quiet" onClick={() => update(markAsked)}>
+              Hindi na, okay lang
+            </Button>
+          </div>
+        </Card>
+      ) : due ? (
+        <CheckinCard
+          key={due.id}
+          event={due}
+          onDone={(m) => {
+            setRevisit(null);
+            setMessage(m);
+          }}
+        />
       ) : (
         <Card label="Wala munang tanong">
           <p>Wala muna akong itatanong. Nandito lang ako.</p>
