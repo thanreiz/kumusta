@@ -2,6 +2,8 @@ import checkins from "../../data/checkins.json";
 import type { Shared } from "./payload";
 import type { Starter } from "./starters";
 import consult from "../../data/consult.json";
+import phq from "../../data/phq.json";
+import type { Form, Score } from "./phq";
 
 export type Tap = "good" | "okay" | "hard";
 
@@ -14,7 +16,7 @@ export type Entry = {
 
 export type Log = { at: string; eventId: string };
 
-export type Approval = { at: string; entries: Shared[]; starters: Starter[]; topicId: string | null; removedCount: number };
+export type Approval = { at: string; entries: Shared[]; starters: Starter[]; scores: Score[]; topicId: string | null; removedCount: number };
 
 export type AppState = {
   v: 1;
@@ -30,6 +32,9 @@ export type AppState = {
   removed: string[];
   topicId: string | null;
   approval: Approval | null;
+  phqForm: Form;
+  phqSnoozedAt: string | null;
+  scores: Score[];
 };
 
 export function initialState(): AppState {
@@ -47,6 +52,9 @@ export function initialState(): AppState {
     removed: [],
     topicId: null,
     approval: null,
+    phqForm: 2,
+    phqSnoozedAt: null,
+    scores: phq as Score[],
   };
 }
 

@@ -19,3 +19,8 @@ The build plan asks for an owner approval before each design and merge. The firs
 - Server-side refusal fallback is on (`fallbacks: "default"`). Any fallback model is under the same API account.
 - Any failure returns fixed-rule starters. The live AI path has not been run: no API key was available.
 - A public deployment should have no API key. The route has no sign-in or rate limit, so a key there could be spent by anyone.
+
+## 2026-12-25: PHQ
+
+- PHQ-2 weekly by default; PHQ-9 every two weeks as a setting.
+- PHQ-9 item 9: "Several days" opens the safety screen; "More than half the days" or "Nearly every day" also alerts the clinic. This split is our own and needs a clinician's review.

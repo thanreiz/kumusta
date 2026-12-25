@@ -7,6 +7,7 @@ import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
 import { duePrompt, endOfDay, markAsked, nextEvent } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
 import { reviewOpen } from "@/lib/notes";
+import { phqDue } from "@/lib/phq";
 import { update, useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
 
@@ -75,6 +76,19 @@ export default function Home() {
           ) : null}
         </Card>
       )}
+      {phqDue(state) ? (
+        <Card label="Weekly questions">
+          <p className="font-medium">May maikling tanong ako, {state.phqForm} lang.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Link href="/phq" className="inline-flex min-h-11 items-center rounded-btn border border-line px-4 text-sm font-medium hover:border-accent">
+              Sige, sagutan
+            </Link>
+            <Button variant="quiet" onClick={() => update((s) => ({ ...s, phqSnoozedAt: s.now }))}>
+              Hindi muna
+            </Button>
+          </div>
+        </Card>
+      ) : null}
       <HotlineBanner />
     </Screen>
   );
