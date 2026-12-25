@@ -1,0 +1,66 @@
+[
+  {
+    "eventId": "e02",
+    "tap": "hard",
+    "at": "2026-12-14T19:30:00+08:00",
+    "line": "Siksikan sa MRT, dalawang oras bago nakauwi."
+  },
+  {
+    "eventId": "e03",
+    "tap": "okay",
+    "at": "2026-12-15T15:30:00+08:00",
+    "line": "Natapos naman. Pagod na talaga ako, halos di ako nakatulog kagabi."
+  },
+  {
+    "eventId": "e04",
+    "tap": "good",
+    "at": "2026-12-16T13:00:00+08:00",
+    "line": "Ang saya kausap si Bea, matagal na kaming di nagkikita."
+  },
+  {
+    "eventId": "e05",
+    "tap": "hard",
+    "at": "2026-12-17T21:00:00+08:00",
+    "line": "Ako na naman gumawa ng report ni Paolo."
+  },
+  {
+    "eventId": "e06",
+    "tap": "okay",
+    "at": "2026-12-18T22:00:00+08:00",
+    "line": "Ngiti ngiti lang ako pero gusto ko na umuwi sa Pasig."
+  },
+  {
+    "eventId": "e07",
+    "tap": "okay",
+    "at": "2026-12-20T20:00:00+08:00"
+  },
+  {
+    "eventId": "e09",
+    "tap": "okay",
+    "at": "2026-12-21T19:45:00+08:00",
+    "line": "Okay lang. Traffic sa EDSA tapos mag-isa na naman ako pag-uwi."
+  },
+  {
+    "eventId": "e11",
+    "tap": "good",
+    "at": "2026-12-23T18:00:00+08:00",
+    "line": "Nag-coffee kami ni Migs sa Kapitolyo, gumaan loob ko."
+  },
+  {
+    "eventId": "e12",
+    "tap": "okay",
+    "at": "2026-12-24T23:30:00+08:00",
+    "line": "Masaya naman sila. Ako parang wala sa sarili."
+  },
+  {
+    "eventId": "e14",
+    "tap": "hard",
+    "at": "2026-12-25T15:00:00+08:00",
+    "line": "Tinanong na naman ni Tita kung kailan ako mag-aasawa. Naiyak ako sa CR."
+  },
+  {
+    "eventId": "e15",
+    "tap": "good",
+    "at": "2026-12-26T20:00:00+08:00"
+  }
+]
