@@ -32,7 +32,10 @@ const notNames = new Set(
   ("a ang ako akong ko ka kayo siya sila kami tayo mo niya nila namin natin mga na ng sa at hindi di wala isa " +
     "man nga din rin daw raw lang pa ba kasi parang sobra sobrang sarap ganda hirap bait saya lungkot init lamig " +
     "laki liit tagal bilis dami konti my the an his her their our your me us them him it this that some no " +
-    "mama papa nanay tatay mom dad boss tita tito kuya ate lola lolo ex jowa doc dr dra sir maam mam").split(" "),
+    "mama papa nanay tatay mom dad boss tita tito kuya ate lola lolo ex jowa doc dr dra sir maam mam " +
+    // Function words that often follow "ni Tita" or "kay Mama".
+    "kung kanina kahapon kagabi kailan bakit saan paano pero tapos nung noong habang bago para dahil kaya and about but when " +
+    "ngayon bukas kapag pag nang naman ulit uli din rin yung ung ang po opo").split(" "),
 );
 
 // Capitalised words that are fine to keep.

@@ -1,6 +1,6 @@
 # Full QA pass, 2026-12-25
 
-Checked with: 133 unit tests, 30 browser tests (Android Chrome and iOS Safari profiles at 360 px, run three times in a row), lint, type check, the CI secret scan, and screenshots of each screen at 360 px and 1280 px. The browser profiles are emulated; no physical phone was used.
+Checked with: 137 unit tests, 30 browser tests (Android Chrome and iOS Safari profiles at 360 px, run three times in a row), lint, type check, the CI secret scan, and screenshots of each screen at 360 px and 1280 px. The browser profiles are emulated; no physical phone was used.
 
 ## Must-have functional requirements
 
@@ -40,7 +40,7 @@ Checked with: 133 unit tests, 30 browser tests (Android Chrome and iOS Safari pr
 
 ## Strict critique: found and fixed
 
-Blockers: the AI route was called before the patient approved; a name behind two markers ("kasama si ...") reached the AI; "ayoko na magpapakamatay" was not treated as most serious; text rewritten on the learned screen skipped the safety check; the PHQ-9 restarted after the safety screen.
+Blockers: the AI route was called before the patient approved; a name behind two markers ("kasama si ...") reached the AI (and the first fix for it then swapped "kung" after "ni Tita", now covered by exact-output tests); "ayoko na magpapakamatay" was not treated as most serious; text rewritten on the learned screen skipped the safety check; the PHQ-9 restarted after the safety screen.
 
 Should-fix: highlighted cards lost their highlight; "what the AI sees" listed removed entries; muted entries were not counted as withheld; a new check-in did not withdraw an approval; two questionnaires at the same demo time were deleted together; consent did not mention the PHQ.
 
