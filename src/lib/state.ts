@@ -10,12 +10,17 @@ export type Entry = {
   at: string;
 };
 
+export type Log = { at: string; eventId: string };
+
 export type AppState = {
   v: 1;
   now: string;
   consentAt: string | null;
   entries: Entry[];
   skipped: string[];
+  crisis: { tier: "risky" | "serious"; eventId: string } | null;
+  alerts: Log[];
+  requests: Log[];
 };
 
 export function initialState(): AppState {
@@ -25,6 +30,9 @@ export function initialState(): AppState {
     consentAt: null,
     entries: checkins as Entry[],
     skipped: [],
+    crisis: null,
+    alerts: [],
+    requests: [],
   };
 }
 

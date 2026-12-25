@@ -1,3 +1,4 @@
+import { classify, raise } from "./safety";
 import { eventById, events, type CalEvent } from "./events";
 import type { AppState, Tap } from "./state";
 
@@ -31,10 +32,12 @@ export function saveCheckin(s: AppState, eventId: string, tap: Tap, line = ""): 
   if (!event || !ended(event, s.now)) return s;
   const text = line.trim().slice(0, MAX_LINE);
   const entry = { eventId, tap, at: s.now, ...(text ? { line: text } : {}) };
-  return { ...s, entries: [...s.entries.filter((e) => e.eventId !== eventId), entry] };
+  const next = { ...s, entries: [...s.entries.filter((e) => e.eventId !== eventId), entry] };
+  return raise(next, classify(text), eventId);
 }
 
-export function skipEvent(s: AppState, eventId: string): AppState {
+/** X: nothing is saved, but any words already typed are still checked for risk. */
+export function skipEvent(s: AppState, eventId: string, typed = ""): AppState {
   if (s.skipped.includes(eventId)) return s;
-  return { ...s, skipped: [...s.skipped, eventId] };
+  return raise({ ...s, skipped: [...s.skipped, eventId] }, classify(typed), eventId);
 }
