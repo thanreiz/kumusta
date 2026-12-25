@@ -1,8 +1,9 @@
 import { MAX_LINE } from "./checkin";
-import { swapped } from "./deidentify";
+import { clip, swapped } from "./deidentify";
 import { toShared } from "./payload";
 import { latestScores, total } from "./phq";
 import { classify, raise } from "./safety";
+import { MAX_SHARED_LINE } from "./session-types";
 import type { Starter } from "./starters";
 import type { AppState, Entry } from "./state";
 import { atHour, dayKey } from "./time";
@@ -54,5 +55,5 @@ export function approve(s: AppState, starters: Starter[]): AppState {
   const entries = toShared(shareable(s));
   const allowed = new Set(entries.map((e) => e.id));
   if (starters.some((x) => x.sourceIds.some((id) => !allowed.has(id)))) return s;
-  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores).map((x) => ({ id: x.id, at: x.at, form: x.form, total: total(x) })) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length, about: swapped(s.about ?? "") } };
+  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores).map((x) => ({ id: x.id, at: x.at, form: x.form, total: total(x) })) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length, about: clip(swapped(s.about ?? ""), MAX_SHARED_LINE) } };
 }

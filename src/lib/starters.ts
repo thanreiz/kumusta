@@ -1,6 +1,8 @@
 // Fixed-rule conversation starters: used in mock mode and whenever the AI call fails.
+import { clip } from "./deidentify";
 import { isMismatch } from "./mismatch";
 import type { Shared } from "./payload";
+import { MAX_STARTER_TEXT } from "./session-types";
 
 export type Starter = { text: string; sourceIds: string[] };
 
@@ -11,7 +13,7 @@ export function makeStarters(entries: Shared[], topicId: string | null): Starter
   if (entries.length === 0) return [];
   const newest = [...entries].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const out: Starter[] = [];
-  const add = (text: string, list: Shared[]) => out.push({ text, sourceIds: ids(list) });
+  const add = (text: string, list: Shared[]) => out.push({ text: clip(text, MAX_STARTER_TEXT), sourceIds: ids(list) });
 
   const topic = newest.find((e) => e.id === topicId);
   if (topic) add(`They marked this as what they most want to talk about: ${topic.title} (${quote(topic)}). Start there?`, [topic]);

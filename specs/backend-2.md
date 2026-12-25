@@ -28,3 +28,26 @@ Sent to the model: at most 30 entries and 8,000 characters, the marked topic fir
 - [x] Offline, local data goes at once and the server delete is retried, also after a reload.
 
 Checked with the memory store and a stubbed model. The migration was applied to the hosted project on 2026-12-25, and the limits, expiry and access rules were tested there in a block that undid itself. Not yet checked: claims at the same moment on the real database, and a real model call.
+
+## Connection fixes
+
+- A save whose reply is lost is sent again, even if the notes have since gone back to what was last confirmed.
+- Joining can be repeated safely. The browser makes the patient token (24 random bytes), saves it before sending, and the server keeps only its hash. No database change.
+- An approval applies only to the connection it was made for.
+- Swapping names makes text longer. It is shortened to the stored length (title 200, line and own words 840, starter 1,000 characters) rather than refused. Raw input over three times that is still refused.
+- A new invite that cannot be joined yet never holds up the current doctor.
+
+### Acceptance criteria
+
+- [x] A note removed after a lost save reply disappears from the doctor's page.
+- [x] After a lost join reply, the retry connects, also after a reload.
+- [x] The same invite with the same patient token succeeds again. With any other token, or none, it is ended. Two different joins at once give one winner.
+- [x] A badly formed patient token gets 400 and leaves the invite unused.
+- [x] A repeat after the doctor cancels or the session expires is ended.
+- [x] Leaving, deleting data, declining or accepting a newer invite deletes the server row, also when the join was still on its way, its reply was lost, or the browser was offline.
+- [x] Two tabs finishing the same join keep the connection.
+- [x] Notes approved before connecting, or for another doctor, are withdrawn when the patient connects, and the patient approves again. Notes approved after accepting, while the join is still waiting, are sent once connected, except when the patient was connected to someone else.
+- [x] Text is shortened between words and never inside an emoji. Later alerts still arrive.
+- [x] While a join keeps failing, the current doctor still gets copies and alerts, pending deletes finish, the join is retried with backoff, and the patient sees that it is waiting.
+- [x] `/api/cleanup` answers 503 when the store fails or is missing.
+- [x] Switching doctors while an approval is still being prepared sends the new doctor nothing.

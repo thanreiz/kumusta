@@ -1,16 +1,14 @@
 // Strict check of what the patient side sends. Only known fields are copied into the result.
 import type { Total } from "@/lib/phq";
-import { MAX_LOGS, type Snapshot } from "@/lib/session-types";
+import { MAX_LOGS, MAX_SHARED_LINE, MAX_STARTER_TEXT, type Snapshot } from "@/lib/session-types";
 import type { Starter } from "@/lib/starters";
 import type { Approval, Log } from "@/lib/state";
-import { MAX_LINE } from "@/lib/checkin";
-import { swapped } from "@/lib/deidentify";
-import { isText, parseEntry } from "./entry";
+import { clip } from "@/lib/deidentify";
+import { isText, parseEntry, RAW, swappedWithin } from "./entry";
 
 const MAX_BODY = 200_000;
 const MAX_ENTRIES = 100;
 const MAX_STARTERS = 10;
-const MAX_STARTER_TEXT = 1000;
 const MAX_SCORES = 10;
 const MAX_REV = 2_147_483_647; // the rev column is a Postgres integer
 
@@ -46,19 +44,19 @@ function parseApproval(v: unknown): Approval | null {
   if (!entries) return null;
   const known = new Set(entries.map((e) => e.id));
   const isKnown = (id: unknown) => (typeof id === "string" && known.has(id) ? id : null);
-  // Starters are kept exactly as the patient confirmed them.
+  // Starters are kept as the patient confirmed them. Only one saved too long by an earlier version is shortened.
   const starters = list(a.starters, MAX_STARTERS, (item): Starter | null => {
     const s = item as Partial<Starter> | null;
-    if (!s || !isText(s.text, MAX_STARTER_TEXT)) return null;
+    if (!s || !isText(s.text, MAX_STARTER_TEXT * RAW)) return null;
     const sourceIds = list(s.sourceIds, MAX_ENTRIES, isKnown);
-    return sourceIds && { text: s.text, sourceIds };
+    return sourceIds && { text: clip(s.text, MAX_STARTER_TEXT), sourceIds };
   });
   const about = a.about ?? ""; // missing in notes approved before this field existed
-  if (!isText(about, MAX_LINE * 3)) return null;
+  if (!isText(about, MAX_SHARED_LINE * RAW)) return null;
   const scores = list(a.scores, MAX_SCORES, parseScore);
   const topicId = a.topicId === null ? null : isKnown(a.topicId);
   if (!starters || !scores || (a.topicId !== null && topicId === null)) return null;
-  return { at: a.at, entries, starters, scores, topicId, removedCount: a.removedCount, about: swapped(about) };
+  return { at: a.at, entries, starters, scores, topicId, removedCount: a.removedCount, about: swappedWithin(about, MAX_SHARED_LINE) };
 }
 
 export function parseSnapshot(raw: string): Snapshot | null {

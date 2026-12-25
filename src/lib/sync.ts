@@ -2,14 +2,16 @@
 
 // The only place where the patient side talks to the doctor side.
 import { useSyncExternalStore } from "react";
-import { INBOX_KEY, LINK_KEY, MAX_LOGS, PENDING_KEY, type JoinReply, type SaveReply } from "./session-types";
+import { INBOX_KEY, LINK_KEY, MAX_LOGS, PENDING_KEY, TOKEN, type JoinReply, type SaveReply } from "./session-types";
 import type { AppState, Log } from "./state";
-import { getState, getStored, resetState, setStored, subscribe } from "./store";
+import { getState, getStored, resetState, setStored, subscribe, update } from "./store";
 
 export type Link = { token: string; doctor: string; expiresAt: string; rev: number };
 
 /** Sessions left but not yet deleted on the server. Kept so a reload does not forget them. */
 const LEAVING_KEY = "kumusta:leaving:v1";
+/** Joins whose outcome is not known yet. Saved before sending, so a lost reply can be repeated or cleaned up. */
+const JOINING_KEY = "kumusta:joining:v1";
 const FIRST_RETRY = 2000;
 const LAST_RETRY = 30_000;
 const TIMEOUT = 8000;
@@ -24,6 +26,8 @@ export function parseLink(raw: string | null | undefined): Link | null {
 }
 
 const readLink = () => parseLink(getStored(LINK_KEY));
+/** Changes when the patient accepts, joins or leaves, so a slow approval can tell that its doctor is no longer the same. */
+export const connectionId = () => JSON.stringify([getStored(PENDING_KEY), readLink()?.token]);
 const writeLink = (link: Link | null) => setStored(LINK_KEY, link && JSON.stringify(link));
 
 /** `waiting`: a copy or a join failed and will be retried. `failed`: the accepted invite or the connection no longer works. */
@@ -77,22 +81,64 @@ function leaving(): string[] {
 
 const setLeaving = (list: string[], quiet = false) => setStored(LEAVING_KEY, list.length ? JSON.stringify(list) : null, quiet);
 
+/** `switching`: the patient was connected to someone when this join began. */
+type Attempt = { invite: string; token: string; switching: boolean };
+
+function attempts(): Attempt[] {
+  try {
+    const list = JSON.parse(getStored(JOINING_KEY) ?? "[]");
+    return Array.isArray(list) ? list.filter((a) => typeof a?.invite === "string" && TOKEN.test(a?.token)) : [];
+  } catch {
+    return [];
+  }
+}
+
+const setAttempts = (list: Attempt[]) => setStored(JOINING_KEY, list.length ? JSON.stringify(list) : null, true);
+const forget = (token: string) => setAttempts(attempts().filter((a) => a.token !== token));
+
+/** Same form as the server's tokens: 24 random bytes, base64url. */
+const newToken = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, "-").replace(/\//g, "_");
+
+const sendJoin = ({ invite, token }: Attempt) => call<JoinReply>("/api/join", "POST", undefined, { invite, patientToken: token });
+
 const removing = new Map<string, Promise<void>>();
 
 function remove(token: string) {
   let request = removing.get(token);
   if (!request) {
-    request = call("/api/session", "DELETE", token)
-      .then(() => setLeaving(leaving().filter((t) => t !== token)))
+    const erase = () => call("/api/session", "DELETE", token);
+    // A join that may still be on its way is repeated first. That uses up the invite, so it cannot arrive after the delete.
+    const attempt = attempts().find((a) => a.token === token);
+    request = (attempt ? sendJoin(attempt).then(erase) : erase())
+      .then(() => {
+        forget(token);
+        setLeaving(leaving().filter((t) => t !== token));
+      })
       .finally(() => removing.delete(token));
     removing.set(token, request);
   }
   return request;
 }
 
+const removeAll = () => Promise.all(leaving().map(remove));
+
+/** Saved for retry. Quiet, so the running sync does not act before the caller has cleared the invite and link. */
+const queue = (tokens: string[]) => setLeaving([...leaving().filter((t) => !tokens.includes(t)), ...tokens], true);
+
 function drop(token: string) {
   setLeaving([...leaving().filter((t) => t !== token), token]);
   return remove(token);
+}
+
+/** A join the patient no longer waits for may still have reached the server, so its session is deleted. */
+function abandon() {
+  const pending = getStored(PENDING_KEY);
+  const live = readLink()?.token;
+  for (const { invite, token } of attempts()) {
+    if (invite === pending) continue;
+    if (token === live) forget(token);
+    else if (!leaving().includes(token)) queue([token]);
+  }
 }
 
 /** The invite codes work once, so two tabs must not use one at the same moment. */
@@ -101,23 +147,48 @@ function alone(task: () => Promise<void>) {
   return locks ? locks.request("kumusta:join", task) : task();
 }
 
+/** An approval is for the connection it was made for. The patient approves again for a new one. */
+const withdraw = () => {
+  if (getState().approval) update((s) => ({ ...s, approval: null }));
+};
+
+function begin(invite: string): Attempt {
+  const attempt = { invite, token: newToken(), switching: readLink() !== null };
+  // Approved before connecting to anyone. When switching, the current doctor keeps it until the new join works.
+  if (!attempt.switching) withdraw();
+  setAttempts([...attempts(), attempt]);
+  return attempt;
+}
+
+/** The invite waiting to be joined, once consent is given. */
+const toJoin = () => (getState().consentAt ? getStored(PENDING_KEY) : null);
+
 async function join() {
-  const invite = getStored(PENDING_KEY);
-  if (!invite || !getState().consentAt) return;
-  const reply = await call<JoinReply>("/api/join", "POST", undefined, { invite });
-  // Left, started over or accepted another invite while waiting.
-  if (getStored(PENDING_KEY) !== invite) {
-    if (reply.status === "ok") await drop(reply.patientToken);
+  const invite = toJoin();
+  if (!invite) return;
+  const attempt = attempts().find((a) => a.invite === invite && !leaving().includes(a.token)) ?? begin(invite);
+  const reply = await sendJoin(attempt);
+  const token = reply.status === "ok" ? reply.patientToken : attempt.token;
+  const old = readLink();
+  // Left, started over or accepted another invite while waiting. The same invite may have been accepted again since.
+  const current = getStored(PENDING_KEY) === invite && attempts().some((a) => a.token === attempt.token) && !leaving().includes(attempt.token);
+  if (!current) {
+    if (reply.status === "ok" && old?.token !== token) await drop(token);
     return;
   }
   if (reply.status === "ok") {
-    const old = readLink();
-    writeLink({ token: reply.patientToken, doctor: reply.doctor, expiresAt: reply.expiresAt, rev: 0 });
+    // Another tab may have finished this same join already.
+    if (old?.token !== token) {
+      if (old || attempt.switching) withdraw();
+      writeLink({ token, doctor: reply.doctor, expiresAt: reply.expiresAt, rev: 0 });
+    }
     setStored(PENDING_KEY, null);
+    forget(attempt.token);
     setStatus({ failed: false });
-    if (old) void drop(old.token).catch(retryLater);
+    if (old && old.token !== token) void drop(old.token).catch(retryLater);
   } else {
     setStored(PENDING_KEY, null);
+    forget(attempt.token);
     setStatus({ failed: true });
   }
 }
@@ -137,6 +208,8 @@ async function copy() {
     if (key === sent) return;
     const rev = link.rev + 1;
     writeLink({ ...link, rev });
+    // If the reply is lost the server may or may not have this copy, so the next one is sent whatever it holds.
+    sent = null;
     const reply = await call<SaveReply>("/api/session", "PUT", link.token, { rev, ...body });
     const now = readLink();
     if (now?.token !== link.token) continue; // left while waiting: do not bring the link back
@@ -168,28 +241,50 @@ async function run() {
   }
   busy = true;
   clearTimeout(timer);
+  let failed = false;
+  /** The invite that just failed to join. It waits for the retry, so it cannot skip the backoff. */
+  let refused: string | null = null;
+  const attempt = async (step: () => Promise<unknown>) => {
+    try {
+      await step();
+      return true;
+    } catch {
+      failed = true;
+      return false;
+    }
+  };
   try {
     do {
       again = false;
-      if (getStored(PENDING_KEY) && getState().consentAt) await alone(join);
-      await copy();
+      abandon();
+      // First, so a slow join never holds up an alert for the current doctor.
+      await attempt(copy);
+      const invite = toJoin();
+      if (invite && invite !== refused) {
+        const before = readLink()?.token;
+        if (!(await attempt(() => alone(join)))) refused = invite;
+        if (readLink()?.token !== before) await attempt(copy);
+      }
       // Last, so a delete that keeps failing never holds up a new doctor's copy.
-      for (const token of leaving()) await remove(token);
-    } while (again && hasWork());
-    delay = FIRST_RETRY;
-    setStatus({ waiting: false });
-  } catch {
-    setStatus({ waiting: Boolean(readLink() || getStored(PENDING_KEY)) });
-    retryLater();
+      await attempt(removeAll);
+    } while (again && hasWork(refused));
+    if (failed) {
+      setStatus({ waiting: Boolean(readLink() || getStored(PENDING_KEY)) });
+      retryLater();
+    } else {
+      delay = FIRST_RETRY;
+      setStatus({ waiting: false });
+    }
   } finally {
     busy = false;
   }
 }
 
 /** Our own storage writes also wake `run`, so only go round again when something is left to do. */
-function hasWork() {
+function hasWork(refused: string | null) {
   const link = readLink();
-  if (leaving().length || (getStored(PENDING_KEY) && getState().consentAt)) return true;
+  const invite = toJoin();
+  if (leaving().length || (invite && invite !== refused) || attempts().some((a) => a.invite !== getStored(PENDING_KEY))) return true;
   return link !== null && link.token + JSON.stringify(content(getState())) !== sent;
 }
 
@@ -215,14 +310,21 @@ export function startSync() {
   void run();
 }
 
+/** Every session the server may hold for this browser's patient. */
+const sessionTokens = () => {
+  const link = readLink();
+  return [...attempts().map((a) => a.token), ...(link ? [link.token] : [])];
+};
+
 /** Clears the link at once. The server copy is deleted now, or as soon as it can be reached. */
 export function leave() {
-  const link = readLink();
+  const tokens = sessionTokens();
+  queue(tokens);
   setStored(PENDING_KEY, null, true);
   writeLink(null);
   sent = null;
   setStatus({ waiting: false, failed: false });
-  if (link) void drop(link.token).catch(retryLater);
+  for (const token of tokens) void remove(token).catch(retryLater);
 }
 
 /**
@@ -230,10 +332,8 @@ export function leave() {
  * The doctor's own session in the same browser is left alone. Resolves to false while a server delete is still waiting.
  */
 export async function deleteMyData(): Promise<boolean> {
-  const link = readLink();
   // Saved for retry before anything is cleared, so a closed tab cannot lose it.
-  // Quiet until the invite and link are gone, so the running sync cannot use them on the way out.
-  if (link) setLeaving([...leaving().filter((t) => t !== link.token), link.token], true);
+  queue(sessionTokens());
   setStored(PENDING_KEY, null, true);
   setStored(INBOX_KEY, null, true);
   writeLink(null);
@@ -241,7 +341,7 @@ export async function deleteMyData(): Promise<boolean> {
   resetState();
   setStatus({ waiting: false, failed: false });
   try {
-    for (const token of leaving()) await remove(token);
+    await removeAll();
     return true;
   } catch {
     retryLater();

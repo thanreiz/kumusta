@@ -144,3 +144,35 @@ test("offline: the hotline still shows at once, and the copy is sent later", asy
   await doctor.goto("/staff");
   await expect(doctor.getByText("check-in after “Dinner”")).toBeVisible({ timeout: 10_000 });
 });
+
+test("approving while switching to another doctor sends that doctor nothing", async ({ browser }) => {
+  const { doctor, patient } = await connect(browser);
+  await accept(patient);
+  await patient.getByRole("link", { name: "My notes" }).click();
+  await patient.getByRole("button", { name: /jump to the evening before/ }).click();
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await patient.route("**/api/starters", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await patient.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await expect(patient.getByRole("button", { name: "Preparing…" })).toBeVisible();
+
+  const next = await (await browser.newContext()).newPage();
+  await next.goto("/doctor");
+  await next.getByRole("button", { name: "Invite patient" }).click();
+  const tab = await patient.context().newPage();
+  await tab.goto((await next.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!);
+  await tab.getByRole("button", { name: /Dr\. Lim wants to connect with you/ }).click();
+  await tab.getByRole("link", { name: "Open Kumusta" }).click();
+  await tab.getByRole("button", { name: "Accept", exact: true }).click();
+  await expect(next.getByText("Connected, no notes yet")).toBeVisible({ timeout: 5000 });
+
+  release();
+  await expect(patient.getByRole("button", { name: "Approve and show my doctor" })).toBeEnabled();
+  await expect(patient.getByText("Your doctor has not seen anything yet.")).toBeVisible();
+  await expect(doctor.getByRole("region", { name: "Conversation starters" })).toHaveCount(0);
+  await patient.waitForTimeout(4000); // longer than one poll of the doctor page
+  await expect(next.getByText("Connected, no notes yet")).toBeVisible();
+});

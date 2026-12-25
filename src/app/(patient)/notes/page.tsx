@@ -10,6 +10,7 @@ import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, revi
 import { toShared } from "@/lib/payload";
 import type { AppState, Entry } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
+import { connectionId } from "@/lib/sync";
 import { formatDay, formatWhen } from "@/lib/time";
 import { deleteScore } from "@/lib/phq";
 import { isMuted, unmute } from "@/lib/topics";
@@ -170,8 +171,10 @@ function NotesList({ state }: { state: AppState }) {
 
   const send = async () => {
     setSending(true);
+    const doctor = connectionId();
     const result = await requestStarters(shared, state.topicId);
     setSending(false);
+    if (connectionId() !== doctor) return; // switched doctors while waiting: the patient approves again
     // Rewritten by the AI: the patient reads it first. Same as the draft: send it now.
     if (JSON.stringify(result) === JSON.stringify(draft)) approveIfUnchanged(result);
     else setReview({ key, starters: result });
