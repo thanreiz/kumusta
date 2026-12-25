@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button, Card, Screen } from "@/components/ui";
 import { consultAt } from "@/lib/notes";
 import { isMismatch } from "@/lib/mismatch";
+import { total } from "@/lib/phq";
 import type { Shared } from "@/lib/payload";
 import { useAppState } from "@/lib/store";
 import { formatDay, formatWhen } from "@/lib/time";
@@ -46,6 +47,7 @@ export default function Doctor() {
   const byId = new Map(byTime.map((e) => [e.id, e]));
   const topic = approval.topicId ? byId.get(approval.topicId) : undefined;
   const mismatches = byTime.filter(isMismatch);
+  const scores = approval.scores ?? [];
 
   return (
     <Screen
@@ -110,6 +112,15 @@ export default function Doctor() {
               ))}
             </tbody>
           </table>
+        </Card>
+      ) : null}
+
+      {scores.length ? (
+        <Card label="Depression questionnaire">
+          <h2 className="font-semibold">PHQ-{scores[0].form}</h2>
+          <p className="mt-1 text-sm">
+            {scores.map((x, i) => `${i ? "Before that" : "Latest"}, ${formatDay(x.at)}: ${total(x)} of ${x.form * 3}`).join(". ")}.
+          </p>
         </Card>
       ) : null}
 

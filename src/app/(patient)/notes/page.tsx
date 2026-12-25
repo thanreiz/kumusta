@@ -9,7 +9,8 @@ import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, revi
 import { toShared } from "@/lib/payload";
 import type { AppState, Entry } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
-import { formatWhen } from "@/lib/time";
+import { formatDay, formatWhen } from "@/lib/time";
+import { deleteScore } from "@/lib/phq";
 import { isMuted, unmute } from "@/lib/topics";
 import { useStarters } from "@/lib/use-starters";
 
@@ -120,6 +121,23 @@ function NotesList({ state }: { state: AppState }) {
       {notes.filter((e) => !isMuted(state, e.eventId)).map((e) => (
         <Note key={e.eventId} entry={e} removed={state.removed.includes(e.eventId)} isTopic={state.topicId === e.eventId} />
       ))}
+
+      {state.scores.length ? (
+        <Card label="Mga sagot sa tanong">
+          <h2 className="font-semibold">Mga sagot sa tanong</h2>
+          <p className="text-xs text-muted">Makikita ng doktor ang total ng pinakabago at ng nauna, kapag in-approve mo.</p>
+          <ul>
+            {state.scores.map((x) => (
+              <li key={x.at} className="flex items-center justify-between gap-2 text-sm">
+                PHQ-{x.form}, {formatDay(x.at)}
+                <Button variant="quiet" onClick={() => update((s) => deleteScore(s, x.at))}>
+                  Burahin
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       {state.muted.length ? (
         <Card label="Hindi na babanggitin">

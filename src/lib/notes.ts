@@ -1,5 +1,6 @@
 import { MAX_LINE } from "./checkin";
 import { toShared } from "./payload";
+import { latestScores } from "./phq";
 import { classify, raise } from "./safety";
 import type { Starter } from "./starters";
 import type { AppState, Entry } from "./state";
@@ -46,5 +47,5 @@ export function approve(s: AppState, starters: Starter[]): AppState {
   const entries = toShared(shareable(s));
   const allowed = new Set(entries.map((e) => e.id));
   if (starters.some((x) => x.sourceIds.some((id) => !allowed.has(id)))) return s;
-  return { ...s, approval: { at: s.now, entries, starters, topicId: s.topicId, removedCount: s.removed.length } };
+  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores) : [], topicId: s.topicId, removedCount: s.removed.length } };
 }
