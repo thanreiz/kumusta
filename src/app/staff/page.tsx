@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, Screen } from "@/components/ui";
+import { swapped } from "@/lib/deidentify";
 import { eventById } from "@/lib/events";
 import type { Log } from "@/lib/state";
 import { useAppState } from "@/lib/store";
@@ -16,7 +17,7 @@ function List({ title, items, empty }: { title: string; items: Log[]; empty: str
         <ul className="mt-2 flex flex-col gap-2 text-sm">
           {items.map((l, i) => (
             <li key={i} className="rounded-btn border border-line p-2">
-              Ana · {formatWhen(l.at)} · check-in after “{eventById(l.eventId)?.title ?? "weekly questions"}”
+              Ana · {formatWhen(l.at)} · check-in after “{swapped(eventById(l.eventId)?.title ?? "weekly questions")}”
             </li>
           ))}
         </ul>
