@@ -244,11 +244,13 @@ test("home holds together at 200% text", async ({ page }) => {
     expect(await collisions(page.getByRole("navigation", { name: "Main" }).getByRole("link")), `nav, ${state}`).toEqual(clean);
     const hotline = page.locator("main p").filter({ hasText: "Need to talk" });
     expect(await hotline.evaluate((p) => p.getBoundingClientRect().right - p.querySelector("a")!.getBoundingClientRect().right), `hotline, ${state}`).toBeGreaterThanOrEqual(0);
-    // The fixed bar must not hide the end of the page.
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
-    const last = (await page.locator("details summary").boundingBox())!;
-    expect(last.y + last.height, state).toBeLessThanOrEqual(bar.y + 1);
+    // The fixed bar must not hide the end of the page. Its new height arrives a frame after the text grows, so this is retried.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
+      const last = (await page.locator("details summary").boundingBox())!;
+      expect(last.y + last.height, state).toBeLessThanOrEqual(bar.y + 1);
+    }).toPass({ timeout: 3000 });
   };
   await start(page);
   await big(page);
@@ -263,12 +265,14 @@ test("home holds together at 200% text", async ({ page }) => {
   await page.goto("/notes");
   await button(page, /jump to the evening before/).click();
   await big(page);
-  const approve = (await button(page, "Approve and show my doctor").boundingBox())!;
-  const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
-  expect(approve.y + approve.height, "approve button above the bar").toBeLessThanOrEqual(bar.y + 1);
-  // A control focused by keyboard must scroll in clear of the button and the bar.
-  const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
-  expect(padding).toBeGreaterThanOrEqual(page.viewportSize()!.height - approve.y);
+  await expect(async () => {
+    const approve = (await button(page, "Approve and show my doctor").boundingBox())!;
+    const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
+    expect(approve.y + approve.height, "approve button above the bar").toBeLessThanOrEqual(bar.y + 1);
+    // A control focused by keyboard must scroll in clear of the button and the bar.
+    const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
+    expect(padding).toBeGreaterThanOrEqual(page.viewportSize()!.height - approve.y);
+  }).toPass({ timeout: 3000 });
 });
 
 test("field borders are easy to see", async ({ page }) => {

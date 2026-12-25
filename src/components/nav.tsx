@@ -19,8 +19,12 @@ export function Nav() {
   const bar = useRef<HTMLElement>(null);
   useEffect(() => {
     const root = document.documentElement;
-    const observer = new ResizeObserver(() => root.style.setProperty("--nav-h", `${bar.current!.offsetHeight}px`));
-    observer.observe(bar.current!);
+    const el = bar.current!;
+    const observer = new ResizeObserver(() => {
+      // Also called once while the bar is being taken off the page.
+      if (el.isConnected) root.style.setProperty("--nav-h", `${el.offsetHeight}px`);
+    });
+    observer.observe(el);
     return () => {
       observer.disconnect();
       root.style.removeProperty("--nav-h");
