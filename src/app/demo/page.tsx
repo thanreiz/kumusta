@@ -1,0 +1,50 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Button, Card, Screen } from "@/components/ui";
+import { reviewFrom } from "@/lib/notes";
+import { initialState } from "@/lib/state";
+import { update } from "@/lib/store";
+
+export default function Demo() {
+  const router = useRouter();
+  const steps = [
+    {
+      title: "1. Check-in after an event",
+      about: "Starts over with Ana’s made-up data. Consent first, then one tap.",
+      action: "Start over",
+      go: () => {
+        update(() => initialState());
+        router.push("/");
+      },
+    },
+    {
+      title: "2. Notes, the evening before the consult",
+      about: "Remove, mark a topic, approve.",
+      action: "Jump to the evening before",
+      go: () => {
+        update((s) => ({ ...s, now: reviewFrom() }));
+        router.push("/notes");
+      },
+    },
+    {
+      title: "3. Doctor page",
+      about: "Only what the patient approved.",
+      action: "Open the doctor page",
+      go: () => router.push("/doctor"),
+    },
+  ];
+  return (
+    <Screen title="Kumusta demo" intro="Three moments. All data is made up and stays in this browser.">
+      {steps.map((s) => (
+        <Card key={s.title} label={s.title}>
+          <h2 className="font-semibold">{s.title}</h2>
+          <p className="mt-1 text-sm text-muted">{s.about}</p>
+          <Button className="mt-3 w-full" onClick={s.go}>
+            {s.action}
+          </Button>
+        </Card>
+      ))}
+    </Screen>
+  );
+}
