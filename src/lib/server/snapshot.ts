@@ -3,6 +3,8 @@ import type { Total } from "@/lib/phq";
 import { MAX_LOGS, type Snapshot } from "@/lib/session-types";
 import type { Starter } from "@/lib/starters";
 import type { Approval, Log } from "@/lib/state";
+import { MAX_LINE } from "@/lib/checkin";
+import { swapped } from "@/lib/deidentify";
 import { isText, parseEntry } from "./entry";
 
 const MAX_BODY = 200_000;
@@ -51,10 +53,12 @@ function parseApproval(v: unknown): Approval | null {
     const sourceIds = list(s.sourceIds, MAX_ENTRIES, isKnown);
     return sourceIds && { text: s.text, sourceIds };
   });
+  const about = a.about ?? ""; // missing in notes approved before this field existed
+  if (!isText(about, MAX_LINE * 3)) return null;
   const scores = list(a.scores, MAX_SCORES, parseScore);
   const topicId = a.topicId === null ? null : isKnown(a.topicId);
   if (!starters || !scores || (a.topicId !== null && topicId === null)) return null;
-  return { at: a.at, entries, starters, scores, topicId, removedCount: a.removedCount };
+  return { at: a.at, entries, starters, scores, topicId, removedCount: a.removedCount, about: swapped(about) };
 }
 
 export function parseSnapshot(raw: string): Snapshot | null {

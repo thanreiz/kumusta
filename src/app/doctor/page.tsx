@@ -1,40 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import { Icon, Parol } from "@/components/art";
 import { Approved } from "@/components/doctor/approved";
+import { Header } from "@/components/doctor/header";
 import { InviteForm, InviteOpen } from "@/components/doctor/invite";
 import { Notice } from "@/components/doctor/notice";
+import { Shell } from "@/components/doctor/shell";
+import { Steps } from "@/components/doctor/steps";
 import { Card } from "@/components/ui";
 import { useCare, type Care } from "@/lib/care";
-import { consultAt } from "@/lib/notes";
-import { DOCTOR, PATIENT } from "@/lib/session-types";
 import type { Approval, AppState } from "@/lib/state";
 import { useAppState } from "@/lib/store";
-import { formatWhen } from "@/lib/time";
 
-const labels = { invited: "Invited", connected: "Connected, no notes yet", ready: "Notes ready" };
-
-function status({ session, reply, ended, stale }: Care, local: AppState) {
-  if (!session) return local.approval ? labels.ready : "Not invited yet";
-  if (ended) return "Session ended";
-  if (reply) return labels[reply.status];
-  return stale ? "Status unknown" : "Checking…";
-}
-
-const Page = ({ approval }: { approval: Approval | null }) =>
+const Page = ({ approval, nested }: { approval: Approval | null; nested?: boolean }) =>
   approval ? (
-    <Approved approval={approval} />
+    <Approved approval={approval} nested={nested} />
   ) : (
     <Card label="Waiting">
-      <h2 className="font-semibold">Waiting for the patient</h2>
-      <p className="mt-1 text-sm text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
+      <div className="flex flex-col items-center gap-2 py-6 text-center">
+        <Icon name="notes" className="size-10 text-accent" />
+        <h2 className="text-lg font-semibold">Waiting for the patient</h2>
+        <p className="max-w-sm text-sm text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
+      </div>
     </Card>
   );
 
 /** This browser's own patient, when no patient is connected or the server cannot be reached. */
-const SameDevice = ({ state }: { state: AppState }) => (
+const SameDevice = ({ state, nested }: { state: AppState; nested?: boolean }) => (
   <>
-    <Page approval={state.approval} />
+    <Page approval={state.approval} nested={nested} />
     <p className="no-print text-sm">
       <Link href="/notes" className="inline-flex min-h-11 items-center text-muted underline">
         Back to the patient view (demo)
@@ -42,6 +37,14 @@ const SameDevice = ({ state }: { state: AppState }) => (
     </p>
   </>
 );
+
+/** The approval that is the page's main content, if any. It then brings its own heading. */
+function mainApproval({ session, reply, ended, stale }: Care, state: AppState) {
+  if (!session) return state.consentAt ? state.approval : null;
+  if (ended) return null;
+  if (reply) return reply.status === "invited" ? null : reply.approval;
+  return stale && state.consentAt ? state.approval : null;
+}
 
 function Detail({ care, state }: { care: Care; state: AppState }) {
   const { session, reply, ended, stale } = care;
@@ -54,24 +57,29 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
       </>
     ) : (
       <Card label="No patient yet">
-        <p className="mb-3 text-sm">No patient yet. Invite your patient to connect.</p>
-        <InviteForm />
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <Parol className="w-32" />
+          <p>No patient yet. Invite your patient to connect.</p>
+          <InviteForm />
+        </div>
       </Card>
     );
   }
   if (ended) {
     const card = (
-      <Card label="Session ended">
-        <p role="status" className="mb-3 text-sm">
-          This demo session has ended. Invite your patient again.
-        </p>
-        <InviteForm />
-      </Card>
+      <div className="no-print">
+        <Card label="Session ended">
+          <p role="status" className="mb-3 text-sm">
+            This demo session has ended. Invite your patient again.
+          </p>
+          <InviteForm />
+        </Card>
+      </div>
     );
     return state.approval ? (
       <>
         {card}
-        <SameDevice state={state} />
+        <SameDevice state={state} nested />
       </>
     ) : (
       card
@@ -91,11 +99,17 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
       <Notice show={stale} last />
       {reply.status === "invited" ? (
         <>
-          <InviteOpen key={session.inviteToken} inviteToken={session.inviteToken} />
-          {state.approval ? <SameDevice state={state} /> : null}
+          <div className="no-print">
+            <InviteOpen key={session.inviteToken} inviteToken={session.inviteToken} />
+          </div>
+          <Steps reached={1} />
+          {state.approval ? <SameDevice state={state} nested /> : null}
         </>
       ) : (
-        <Page approval={reply.approval} />
+        <>
+          <Page approval={reply.approval} />
+          {reply.approval ? null : <Steps reached={2} />}
+        </>
       )}
     </>
   );
@@ -105,36 +119,17 @@ export default function Doctor() {
   const state = useAppState();
   const care = useCare();
   if (!state || !care) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
+  const { session, reply, ended } = care;
+  const inviting = session ? ended || reply?.status === "invited" : !state.consentAt;
 
   return (
-    <>
-      <header className="no-print flex items-center justify-between border-b border-line bg-surface px-4 py-3">
-        <span className="font-bold text-accent">Kumusta</span>
-        <span className="text-sm">{DOCTOR}</span>
-      </header>
-      <main className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-4 px-4 py-6 md:grid-cols-[16rem_minmax(0,1fr)] print:block print:p-0">
-        <nav aria-label="Patients" className="no-print">
-          <h2 className="mb-2 text-sm font-semibold text-muted">Patients</h2>
-          <ul>
-            <li className="rounded-card border border-accent bg-accent-soft p-3">
-              <p className="font-semibold">{PATIENT}</p>
-              <p className="text-xs text-muted">Made-up patient</p>
-              <p role="status" className="mt-1 text-sm">
-                {status(care, state)}
-              </p>
-            </li>
-          </ul>
-        </nav>
-        <div className="flex min-w-0 flex-col gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">Before the consult</h1>
-            <p className="mt-1 text-sm text-muted">
-              {PATIENT} (made-up patient) · consult {formatWhen(consultAt)}
-            </p>
-          </div>
-          <Detail care={care} state={state} />
+    <Shell current="patient" care={care} state={state}>
+      {mainApproval(care, state) ? null : (
+        <div className={inviting ? "no-print" : undefined}>
+          <Header title={inviting ? "Invite Ana" : "Before the consult"} />
         </div>
-      </main>
-    </>
+      )}
+      <Detail care={care} state={state} />
+    </Shell>
   );
 }

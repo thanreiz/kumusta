@@ -41,3 +41,11 @@ The build plan asks for an owner approval before each design and merge. The firs
 - The browser storage key changed to `kumusta:v3`, so everyone sees the new consent text about the server.
 - The doctor page checks for changes every 3 seconds instead of using a live connection: simpler, and enough for a demo.
 - Server code runs in Singapore, next to the database.
+
+## 2026-12-25: New look and the E-Konsulta handoff
+
+- People arrive after booking a consult with E-Konsulta, so the doctor and consult already exist. The handoff is simulated: no E-Konsulta system is connected.
+- Kumusta never asks for or shows a diagnosis. The patient may add something in their own words, which the doctor sees as a quote, only after approval and with names replaced. It never goes to the AI.
+- Silence means different things for different people, so the patient chooses: nothing, or one gentle hello inside the app. No phone notifications.
+- Invitations, never tasks: no "do this today" reminders.
+- The mascot is a parol, and it stays off the crisis screen.

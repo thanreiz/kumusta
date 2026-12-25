@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { Parol } from "@/components/art";
 import { BAD_INVITE } from "@/components/doctor-link";
 import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
 import { PENDING_KEY, inviteFromHash, type PreviewReply } from "@/lib/session-types";
@@ -77,7 +78,8 @@ export default function Join() {
         </>
       ) : (
         <Card label="Invitation">
-          <p>
+          <Parol className="mx-auto mb-3 w-28" />
+          <p className="text-center text-lg">
             {reply.doctor} invited you to Kumusta. If you accept, you can share check-ins before your consult. {reply.doctor} only sees what you approve.
           </p>
           <div className="mt-4 flex flex-col gap-2">

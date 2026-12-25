@@ -32,6 +32,18 @@ test("most serious answer alerts the clinic even on no, and survives reload", as
   await expect(page.getByText("check-in after “Dinner”")).toBeVisible();
 });
 
+test("a serious answer in setup opens the safety screen at once", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Okay, I understand" }).click();
+  await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await page.getByRole("textbox").fill("I want to kill myself");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("link", { name: /1553 free/ })).toBeVisible({ timeout: 1000 });
+  await page.goto("/staff");
+  await expect(page.getByText("their own words at the start")).toBeVisible();
+});
+
 test("English phrases typed on a phone keyboard reach the safety screen", async ({ page }) => {
   await start(page);
   await page.getByRole("button", { name: "Add a line" }).click();

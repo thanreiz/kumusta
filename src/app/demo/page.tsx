@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/art";
 import { Button, Card, Screen } from "@/components/ui";
 import { reviewFrom } from "@/lib/notes";
 import { initialState } from "@/lib/state";
@@ -13,6 +14,7 @@ export default function Demo() {
   const steps = [
     {
       title: "1. Check-in after an event",
+      icon: "check" as const,
       about: "Starts over with Ana’s made-up data. Consent first, then one tap.",
       action: "Start over",
       go: () => {
@@ -23,6 +25,7 @@ export default function Demo() {
     },
     {
       title: "2. Notes, the evening before the consult",
+      icon: "notes" as const,
       about: "Remove, mark a topic, approve.",
       action: "Jump to the evening before",
       go: () => {
@@ -32,6 +35,7 @@ export default function Demo() {
     },
     {
       title: "3. Doctor page",
+      icon: "clipboard" as const,
       about: "Only what the patient approved.",
       action: "Open the doctor page",
       go: () => router.push("/doctor"),
@@ -41,7 +45,10 @@ export default function Demo() {
     <Screen title="Kumusta demo" intro="Three moments. All data is made up. What the patient approves can be opened on your doctor's device for up to 24 hours.">
       {steps.map((s) => (
         <Card key={s.title} label={s.title}>
-          <h2 className="font-semibold">{s.title}</h2>
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Icon name={s.icon} className="size-6 shrink-0 text-accent" />
+            {s.title}
+          </h2>
           <p className="mt-1 text-sm text-muted">{s.about}</p>
           <Button className="mt-3 w-full" onClick={s.go}>
             {s.action}

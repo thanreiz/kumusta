@@ -57,6 +57,28 @@ export default function Learned() {
   const list = patterns(state);
   return (
     <Screen title="What Kumusta learned" intro="Only you can see this. It never goes to your doctor or the AI. Edit or delete anything that is wrong.">
+      <Card label="If I don't hear from you">
+        <fieldset>
+          <legend className="font-semibold">If I don&apos;t hear from you</legend>
+          {(
+            [
+              ["nothing", "Nothing, that's okay"],
+              ["hello", "One gentle hello"],
+            ] as const
+          ).map(([quiet, label]) => (
+            <label key={quiet} className="flex min-h-11 items-center gap-3">
+              <input
+                type="radio"
+                name="quiet"
+                className="size-5 accent-accent"
+                checked={(state.quiet ?? "nothing") === quiet}
+                onChange={() => update((s) => ({ ...s, quiet }))}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+      </Card>
       {list.length ? list.map((p) => <Item key={p.id} pattern={p} />) : <Card>Nothing to say yet.</Card>}
       <HotlineBanner />
     </Screen>

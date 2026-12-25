@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, MoodFace, eventIcon } from "@/components/art";
 import { Original, Swapped } from "@/components/swapped";
 import { Card, HotlineBanner, Screen } from "@/components/ui";
 import { eventById } from "@/lib/events";
@@ -21,9 +22,12 @@ export default function AiView() {
         const title = eventById(e.eventId)?.title ?? "Check-in";
         return (
           <Card key={e.eventId} label={title}>
-            <p className="text-xs text-muted">
-              {formatWhen(e.at)} · {e.tap}
-            </p>
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <Icon name={eventIcon(title)} className="size-5 text-accent" />
+              <span className="flex-1">{formatWhen(e.at)}</span>
+              <MoodFace tap={e.tap} className="size-7" />
+              <span className="capitalize">{e.tap}</span>
+            </div>
             <div className="mt-2 grid gap-3 text-sm sm:grid-cols-2">
               <div>
                 <h2 className="text-xs font-semibold text-muted">You wrote</h2>
