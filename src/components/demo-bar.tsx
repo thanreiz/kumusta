@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { events } from "@/lib/events";
 import { initialState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
@@ -39,6 +40,9 @@ export function DemoBar() {
         <Button variant="secondary" onClick={() => update(() => initialState())}>
           I-reset ang demo
         </Button>
+        <Link href="/demo" className="inline-flex min-h-11 items-center text-sm text-muted underline">
+          Demo walkthrough
+        </Link>
       </div>
     </details>
   );
