@@ -9,6 +9,9 @@ test("one tap saves a check-in, X skips, nothing counts you", async ({ page }) =
   await page.getByRole("button", { name: "Add a line" }).click();
   await page.getByRole("textbox").fill("Okay lang naman.");
   await page.getByRole("button", { name: "Okay", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Saved." })).toBeVisible();
+  await expect(page.getByRole("list", { name: "This week" }).getByRole("listitem").last()).toContainText("Okay");
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("heading", { name: "How was your Sunday mass?" })).toBeVisible();
   await page.getByRole("button", { name: "Skip this check-in" }).click();
   await page.reload();

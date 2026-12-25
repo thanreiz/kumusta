@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Icon, MoodFace, eventIcon } from "@/components/art";
 import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
 import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
-import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, setTopic, shareable } from "@/lib/notes";
+import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, setAbout, setTopic, shareable } from "@/lib/notes";
 import { toShared } from "@/lib/payload";
 import type { AppState, Entry } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
@@ -32,12 +33,21 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
 
   return (
     <Card label={title} tone={isTopic ? "marked" : "plain"}>
-      <p className="text-xs text-muted">
-        {formatWhen(entry.at)} · {entry.tap}
-      </p>
-      <h3 className="font-semibold">{title}</h3>
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+          <Icon name={eventIcon(title)} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg font-semibold">{title}</h3>
+          <p className="text-xs text-muted">{formatWhen(entry.at)}</p>
+        </div>
+        <div className="flex flex-col items-center text-xs text-muted">
+          <MoodFace tap={entry.tap} />
+          <span className="capitalize">{entry.tap}</span>
+        </div>
+      </div>
       {draft === null ? (
-        <p className="text-sm">{entry.line ?? <span className="text-muted">Nothing written.</span>}</p>
+        <p className="mt-2">{entry.line ?? <span className="text-muted">Nothing written.</span>}</p>
       ) : (
         <div>
           <label htmlFor={`edit-${entry.eventId}`} className="sr-only">
@@ -66,23 +76,77 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
           </Button>
         </div>
       )}
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-1">
         <Button
+          className="px-3!"
           variant={isTopic ? "primary" : "secondary"}
           aria-pressed={isTopic}
           onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}
         >
-          {isTopic ? "★ I want to talk about this" : "☆ Let's talk about this"}
+          <span className="flex items-center gap-1.5">
+            <Icon name="star" filled={isTopic} className="size-4" />
+            {isTopic ? "I want to talk about this" : "Let's talk about this"}
+          </span>
         </Button>
         {draft === null ? (
-          <Button variant="quiet" className="px-2!" onClick={() => setDraft(entry.line ?? "")}>
-            Edit
+          <Button variant="quiet" className="px-1.5! py-0! text-xs!" onClick={() => setDraft(entry.line ?? "")}>
+            <span className="flex flex-col items-center gap-0.5">
+              <Icon name="pencil" className="size-5" />
+              Edit
+            </span>
           </Button>
         ) : null}
-        <Button variant="quiet" className="px-2!" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
-          Remove
+        <Button variant="quiet" className="px-1.5! py-0! text-xs!" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
+          <span className="flex flex-col items-center gap-0.5">
+            <Icon name="trash" className="size-5" />
+            Remove
+          </span>
         </Button>
       </div>
+    </Card>
+  );
+}
+
+function About({ text }: { text: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <Card label="In your own words">
+      <h2 className="font-semibold">In your own words</h2>
+      {draft === null ? (
+        <>
+          {text ? <p className="mt-1">{text}</p> : null}
+          <Button variant="quiet" className="px-0!" onClick={() => setDraft(text)}>
+            {text ? "Edit" : "Add something"}
+          </Button>
+        </>
+      ) : (
+        <>
+          <label htmlFor="edit-about" className="sr-only">
+            In your own words
+          </label>
+          <textarea
+            id="edit-about"
+            autoFocus
+            rows={3}
+            maxLength={MAX_LINE}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            className="mt-1 w-full rounded-btn border border-line bg-surface p-2 text-base"
+          />
+          <Button
+            className="mr-2"
+            onClick={() => {
+              update((s) => setAbout(s, draft));
+              setDraft(null);
+            }}
+          >
+            Save
+          </Button>
+          <Button variant="quiet" onClick={() => setDraft(null)}>
+            Cancel
+          </Button>
+        </>
+      )}
     </Card>
   );
 }
@@ -95,7 +159,7 @@ export default function Notes() {
 function NotesList({ state }: { state: AppState }) {
   const notes = allNotes(state);
   const shared = toShared(shareable(state));
-  const key = JSON.stringify({ shared, topicId: state.topicId });
+  const key = JSON.stringify({ shared, topicId: state.topicId, about: state.about });
   // The local draft is made on this device. Nothing is sent until the patient taps OK.
   const draft = makeStarters(shared, state.topicId);
   const [sending, setSending] = useState(false);
@@ -113,8 +177,13 @@ function NotesList({ state }: { state: AppState }) {
     else setReview({ key, starters: result });
   };
   const approveIfUnchanged = (result: Starter[]) =>
-    update((s) => (JSON.stringify({ shared: toShared(shareable(s)), topicId: s.topicId }) === key ? approve(s, result) : s));
+    update((s) => (JSON.stringify({ shared: toShared(shareable(s)), topicId: s.topicId, about: s.about }) === key ? approve(s, result) : s));
   const open = reviewOpen(state);
+  const approveButton = (
+    <Button className="min-h-14 w-full text-base!" disabled={!open || draft.length === 0 || sending} onClick={send}>
+      {sending ? "Preparing…" : "Approve and show my doctor"}
+    </Button>
+  );
 
   return (
     <Screen title="Your notes for the consult" intro={`Your consult: ${formatWhen(consultAt)}. You have the last word: read, edit or remove.`}>
@@ -133,6 +202,8 @@ function NotesList({ state }: { state: AppState }) {
           This version has no names or places. <Link href="/ai-view" className="inline-flex min-h-11 items-center underline">See what was replaced.</Link>
         </p>
       </Card>
+
+      <About text={state.about ?? ""} />
 
       <h2 className="font-semibold">Check-ins ({notes.length})</h2>
       {notes.length === 0 ? <Card>You have no check-ins yet.</Card> : null}
@@ -194,10 +265,8 @@ function NotesList({ state }: { state: AppState }) {
                   Not yet
                 </Button>
               </>
-            ) : (
-              <Button className="mt-2 w-full" disabled={!open || draft.length === 0 || sending} onClick={send}>
-                {sending ? "Preparing…" : "Approve and show my doctor"}
-              </Button>
+            ) : open ? null : (
+              <div className="mt-2">{approveButton}</div>
             )}
             {!open ? (
               <>
@@ -210,6 +279,7 @@ function NotesList({ state }: { state: AppState }) {
           </>
         )}
       </Card>
+      {open && !state.approval && !pending ? <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10">{approveButton}</div> : null}
       <p className="text-center text-sm">
         <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
           Demo: open the doctor page

@@ -1,4 +1,5 @@
 import { MAX_LINE } from "./checkin";
+import { swapped } from "./deidentify";
 import { toShared } from "./payload";
 import { latestScores, total } from "./phq";
 import { classify, raise } from "./safety";
@@ -42,10 +43,16 @@ export function editLine(s: AppState, id: string, line: string): AppState {
   return raise({ ...s, entries, approval: null }, classify(text), id);
 }
 
+/** The patient's own words for the doctor. Never sent to the AI, and checked for risk like any other line. */
+export function setAbout(s: AppState, words: string): AppState {
+  const about = words.trim().slice(0, MAX_LINE);
+  return raise({ ...s, about, approval: null }, classify(about), "about");
+}
+
 /** The patient's OK: a de-identified snapshot that is all the doctor page can ever show. */
 export function approve(s: AppState, starters: Starter[]): AppState {
   const entries = toShared(shareable(s));
   const allowed = new Set(entries.map((e) => e.id));
   if (starters.some((x) => x.sourceIds.some((id) => !allowed.has(id)))) return s;
-  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores).map((x) => ({ id: x.id, at: x.at, form: x.form, total: total(x) })) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length } };
+  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores).map((x) => ({ id: x.id, at: x.at, form: x.form, total: total(x) })) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length, about: swapped(s.about ?? "") } };
 }

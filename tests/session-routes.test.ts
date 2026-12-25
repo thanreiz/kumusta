@@ -131,6 +131,16 @@ describe("what the doctor sees", () => {
     expect(text).not.toMatch(/Zyrelle|Kapitolyo|"secret"|"raw"/);
   });
 
+  test("own words are swapped again, and notes approved before the field existed still work", async () => {
+    const c = await connect();
+    await save(req("PUT", c.patient, snap({ approval: { ...approval, about: "Mahirap kasama si Zyrelle" } })));
+    expect((await json(care(req("GET", c.doctor)))).approval.about).not.toContain("Zyrelle");
+    const old: Partial<typeof approval> = { ...approval };
+    delete old.about;
+    expect(await json(save(req("PUT", c.patient, snap({ rev: 2, approval: old as never }))))).toEqual({ status: "saved", rev: 2 });
+    expect((await save(req("PUT", c.patient, snap({ rev: 3, approval: { ...approval, about: 5 } as never })))).status).toBe(400);
+  });
+
   test("swapping twice changes nothing, so the doctor sees what was approved", () => {
     for (const e of shared) {
       expect(swapped(e.line)).toBe(e.line);

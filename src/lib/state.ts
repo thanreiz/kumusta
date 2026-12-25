@@ -16,7 +16,7 @@ export type Entry = {
 
 export type Log = { at: string; eventId: string };
 
-export type Approval = { at: string; entries: Shared[]; starters: Starter[]; scores: Total[]; topicId: string | null; removedCount: number };
+export type Approval = { at: string; entries: Shared[]; starters: Starter[]; scores: Total[]; topicId: string | null; removedCount: number; about: string };
 
 export type AppState = {
   v: 1;
@@ -32,6 +32,12 @@ export type AppState = {
   removed: string[];
   topicId: string | null;
   approval: Approval | null;
+  /** What to do when the patient is quiet. null: not asked yet. */
+  quiet: "nothing" | "hello" | null;
+  /** What the patient wants the doctor to know first, in their own words. null: not asked yet, "": skipped. */
+  about: string | null;
+  /** The last check-in time that a gentle hello was already shown for. */
+  greetedFor: string | null;
   phqForm: Form;
   phqSnoozedAt: string | null;
   scores: Score[];
@@ -54,6 +60,9 @@ export function initialState(): AppState {
     removed: [],
     topicId: null,
     approval: null,
+    quiet: null,
+    about: null,
+    greetedFor: null,
     phqForm: 2,
     phqSnoozedAt: null,
     scores: phq as Score[],

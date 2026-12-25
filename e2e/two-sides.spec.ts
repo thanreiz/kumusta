@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { expectFits, watchConsole } from "./helpers";
+import { begin, expectFits, watchConsole } from "./helpers";
 
 const names = /\b(Bea|Paolo|Migs|Liza|Pasig|Kapitolyo|EDSA|BGC)\b/i;
 
@@ -18,7 +18,7 @@ async function connect(browser: Browser) {
   await patient.goto(href!);
   await expect(patient.getByText("Demo inbox. No real email was sent.")).toBeVisible();
   await patient.getByRole("button", { name: /Dr\. Lim wants to connect with you/ }).click();
-  await patient.getByRole("link", { name: "Approve connection" }).click();
+  await patient.getByRole("link", { name: "Open Kumusta" }).click();
   await expect(patient.getByText("Dr. Lim invited you to Kumusta")).toBeVisible();
   await expectFits(patient);
   return { doctor, patient, errors, sent };
@@ -26,17 +26,17 @@ async function connect(browser: Browser) {
 
 async function accept(patient: Page) {
   await patient.getByRole("button", { name: "Accept", exact: true }).click();
-  await patient.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(patient);
   await expect(patient.getByText("Connected to Dr. Lim")).toBeVisible();
 }
 
 test("doctor invites, patient accepts and approves, doctor sees it, an edit closes it", async ({ browser }) => {
   const { doctor, patient, errors, sent } = await connect(browser);
   await patient.getByRole("button", { name: "Accept", exact: true }).click();
-  await expect(patient.getByRole("button", { name: "Okay, I understand" })).toBeVisible();
+  await expect(patient.getByRole("button", { name: "Start", exact: true })).toBeVisible();
   expect(sent.filter((b) => !b.includes("invite"))).toEqual([]);
   await expect(doctor.getByText("Invited", { exact: true })).toBeVisible();
-  await patient.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(patient);
   await expect(doctor.getByText("Connected, no notes yet")).toBeVisible({ timeout: 5000 });
 
   await patient.getByRole("link", { name: "My notes" }).click();
@@ -88,7 +88,7 @@ test("a serious answer reaches the staff log on the doctor's device without its 
 test("leaving closes the doctor's view", async ({ browser }) => {
   const { doctor, patient } = await connect(browser);
   await accept(patient);
-  await patient.getByRole("button", { name: "Leave" }).click();
+  await patient.getByRole("button", { name: /Connected to Dr\. Lim/ }).click();
   await patient.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
   await expect(patient.getByText("Connected to Dr. Lim")).toHaveCount(0);
   await expect(doctor.getByText("This demo session has ended.")).toBeVisible({ timeout: 5000 });
@@ -99,11 +99,11 @@ test("one browser: starting over after an ended session still reaches the doctor
   await page.getByRole("button", { name: "Invite patient" }).click();
   await page.getByRole("link", { name: "Open demo inbox" }).click();
   await page.getByRole("button", { name: /wants to connect with you/ }).click();
-  await page.getByRole("link", { name: "Approve connection" }).click();
+  await page.getByRole("link", { name: "Open Kumusta" }).click();
   await accept(page);
   await page.goto("/demo");
   await page.getByRole("button", { name: "Start over" }).click();
-  await page.getByRole("button", { name: "Okay, I understand" }).click();
+  await begin(page);
   await page.goto("/demo");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
@@ -112,6 +112,24 @@ test("one browser: starting over after an ended session still reaches the doctor
   await page.getByRole("button", { name: "Open the doctor page" }).click();
   await expect(page.getByText("This demo session has ended.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
+});
+
+test("own words reach the doctor only after approval, with names replaced", async ({ browser }) => {
+  const { doctor, patient, sent } = await connect(browser);
+  await patient.getByRole("button", { name: "Accept", exact: true }).click();
+  await patient.getByRole("button", { name: "Start", exact: true }).click();
+  await patient.getByRole("button", { name: "Okay, I understand" }).click();
+  await patient.getByRole("button", { name: "Nothing, that's okay" }).click();
+  await patient.getByRole("textbox").fill("Holidays with Paolo are hard for me.");
+  await patient.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(doctor.getByText("Connected, no notes yet")).toBeVisible({ timeout: 5000 });
+  expect(sent.join("\n")).not.toContain("Holidays with");
+  await patient.getByRole("link", { name: "My notes" }).click();
+  await expect(patient.getByRole("region", { name: "In your own words" })).toContainText("Holidays with Paolo");
+  await patient.getByRole("button", { name: /jump to the evening before/ }).click();
+  await patient.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await expect(doctor.getByRole("region", { name: "In the patient's own words" })).toContainText("Holidays with a friend are hard for me.", { timeout: 5000 });
+  expect(sent.join("\n")).not.toContain("Paolo");
 });
 
 test("offline: the hotline still shows at once, and the copy is sent later", async ({ browser }) => {

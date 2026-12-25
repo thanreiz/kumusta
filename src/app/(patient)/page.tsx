@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Icon, Parol, eventIcon } from "@/components/art";
 import { CheckinCard } from "@/components/checkin-card";
-import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
+import { DoctorLink } from "@/components/doctor-link";
+import { Button, Card, HotlineBanner } from "@/components/ui";
+import { WeekStrip } from "@/components/week-strip";
 import { duePrompt, endOfDay, markAsked, nextEvent } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
+import { acknowledgeHello, showHello } from "@/lib/hello";
 import { reviewOpen } from "@/lib/notes";
 import { phqDue } from "@/lib/phq";
 import { update, useAppState } from "@/lib/store";
@@ -15,7 +19,10 @@ export default function Home() {
   const state = useAppState();
   const [message, setMessage] = useState("");
   const [revisit, setRevisit] = useState<string | null>(null);
+  // The demo time of the last tap. Moving the clock puts the panel away.
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   if (!state) return null;
+  const saved = savedAt === state.now;
   const skippedToday = endOfDay(state);
   // An event picked from the end-of-day card stays up until it is answered or skipped again.
   const picked = revisit && !state.entries.some((e) => e.eventId === revisit) ? eventById(revisit) : undefined;
@@ -23,7 +30,23 @@ export default function Home() {
   const next = nextEvent(state);
 
   return (
-    <Screen title="Kumusta" intro="One tap is enough. Skipping is fine too.">
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-4">
+      <header className="flex flex-wrap items-center gap-2">
+        <Parol className="w-10" />
+        <h1 className="text-xl font-bold">Kumusta</h1>
+        <DoctorLink home />
+      </header>
+      <WeekStrip state={state} />
+      {showHello(state) && !saved ? (
+        <Card label="Hello" tone="notice">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-medium">Hello again. No need to catch up.</p>
+            <Button variant="secondary" onClick={() => update(acknowledgeHello)}>
+              Okay
+            </Button>
+          </div>
+        </Card>
+      ) : null}
       <p role="status" className="text-sm font-medium text-accent empty:hidden">
         {message}
       </p>
@@ -35,7 +58,20 @@ export default function Home() {
           </Link>
         </Card>
       ) : null}
-      {skippedToday.length && !picked ? (
+      {saved ? (
+        <section
+          aria-label="Saved"
+          className="flex flex-col items-center gap-2 rounded-card bg-surface p-4 text-center shadow-soft transition duration-500 starting:translate-y-2 starting:opacity-0"
+        >
+          <div role="status" className="flex flex-col items-center gap-2">
+            <Parol lit className="w-40" />
+            <h2 className="text-4xl font-bold">Saved.</h2>
+          </div>
+          <Button variant="quiet" className="text-base!" onClick={() => setSavedAt(null)}>
+            Done
+          </Button>
+        </section>
+      ) : skippedToday.length && !picked ? (
         <Card label="End of day">
           <h2 className="text-xl font-semibold">Before the day ends, want to go back to any of these?</h2>
           <div className="mt-3 flex flex-col gap-2">
@@ -43,12 +79,14 @@ export default function Home() {
               <Button
                 key={e.id}
                 variant="secondary"
+                className="flex items-center justify-center gap-2"
                 onClick={() => {
                   setRevisit(e.id);
                   setMessage("");
                   update(markAsked);
                 }}
               >
+                <Icon name={eventIcon(e.title)} className="size-5 text-accent" />
                 {e.title}
               </Button>
             ))}
@@ -63,7 +101,8 @@ export default function Home() {
           event={due}
           onDone={(m) => {
             setRevisit(null);
-            setMessage(m);
+            setMessage(m ?? "");
+            if (m === null) setSavedAt(state.now);
           }}
         />
       ) : (
@@ -90,6 +129,6 @@ export default function Home() {
         </Card>
       ) : null}
       <HotlineBanner />
-    </Screen>
+    </main>
   );
 }

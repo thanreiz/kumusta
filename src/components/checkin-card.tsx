@@ -7,7 +7,8 @@ import type { Tap } from "@/lib/state";
 import { update } from "@/lib/store";
 import { muteEvent } from "@/lib/topics";
 import { formatWhen } from "@/lib/time";
-import { Button, Card, Chip } from "./ui";
+import { Icon, MoodFace, eventIcon } from "./art";
+import { Button } from "./ui";
 
 const answers: { tap: Tap; label: string }[] = [
   { tap: "good", label: "Good" },
@@ -15,44 +16,49 @@ const answers: { tap: Tap; label: string }[] = [
   { tap: "hard", label: "Hard" },
 ];
 
-export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (message: string) => void }) {
+/** `onDone(null)` means an answer was saved; a text is the short line to show instead. */
+export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (message: string | null) => void }) {
   const [open, setOpen] = useState(false);
   const [line, setLine] = useState("");
 
   return (
-    <Card label="Check-in">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className="text-xs text-muted">{formatWhen(event.end)}</p>
-          <h2 className="text-xl font-semibold">{promptText(event)}</h2>
-        </div>
-        <button
-          type="button"
-          aria-label="Skip this check-in"
-          className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-btn text-xl text-muted hover:bg-bg"
-          onClick={() => {
-            update((s) => skipEvent(s, event.id, line));
-            onDone("Okay, skipped.");
-          }}
-        >
-          ✕
-        </button>
+    <section aria-label="Check-in" className="relative flex flex-col items-center gap-3 rounded-card bg-surface p-4 text-center shadow-soft">
+      <button
+        type="button"
+        aria-label="Skip this check-in"
+        className="absolute right-1 top-1 flex size-11 items-center justify-center rounded-btn text-muted hover:bg-bg"
+        onClick={() => {
+          update((s) => skipEvent(s, event.id, line));
+          onDone("Okay, skipped.");
+        }}
+      >
+        <Icon name="close" className="size-5" />
+      </button>
+      <span className="flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+        <Icon name={eventIcon(event.title)} className="size-8" />
+      </span>
+      <div>
+        <p className="text-xs text-muted">{formatWhen(event.end)}</p>
+        <h2 className="text-2xl font-bold">{promptText(event)}</h2>
       </div>
-      <div className="mt-4 flex gap-2">
+      <div className="flex w-full gap-3">
         {answers.map((a) => (
-          <Chip
+          <button
             key={a.tap}
+            type="button"
+            className="flex flex-1 flex-col items-center gap-2 rounded-card border-2 border-line py-3 text-lg font-semibold hover:border-accent hover:bg-accent-soft"
             onClick={() => {
               update((s) => saveCheckin(s, event.id, a.tap, line));
-              onDone("Thank you, saved.");
+              onDone(null);
             }}
           >
+            <MoodFace tap={a.tap} className="size-16" />
             {a.label}
-          </Chip>
+          </button>
         ))}
       </div>
       {open ? (
-        <div className="mt-3">
+        <div className="w-full text-left">
           <label htmlFor="line" className="text-sm">
             One line, if you like. Tap an answer above to save.
           </label>
@@ -70,13 +76,13 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
           </p>
         </div>
       ) : (
-        <Button variant="quiet" className="mt-1 px-0" onClick={() => setOpen(true)}>
+        <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent-soft px-5 font-semibold text-accent-strong" onClick={() => setOpen(true)}>
+          <Icon name="pencil" className="size-5" />
           Add a line
-        </Button>
+        </button>
       )}
       <Button
         variant="quiet"
-        className="block px-0 text-xs"
         onClick={() => {
           update((s) => muteEvent(s, event.id, line));
           onDone("Okay, I won't bring this up again. You can undo it in My notes.");
@@ -84,6 +90,6 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
       >
         Don&apos;t bring this up again
       </Button>
-    </Card>
+    </section>
   );
 }

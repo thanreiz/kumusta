@@ -1,9 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { LINK_KEY } from "@/lib/session-types";
 import { useStored } from "@/lib/store";
 import { leave, parseLink, startSync, useSyncStatus } from "@/lib/sync";
+import { Icon } from "./art";
 import { Button, Card } from "./ui";
 
 export function SyncStarter() {
@@ -14,23 +16,28 @@ export function SyncStarter() {
 export const BAD_INVITE = "That invite didn't work. It may have ended or been used. Ask your doctor for a new one.";
 
 /** Says who can see the approved notes, and lets the patient leave. */
-export function DoctorLink() {
+export function DoctorLink({ home }: { home?: boolean }) {
+  const onHome = usePathname() === "/";
   const link = parseLink(useStored(LINK_KEY));
   const { waiting, failed } = useSyncStatus();
   const dialog = useRef<HTMLDialogElement>(null);
-  if (!link && !waiting && !failed) return null;
+  // The check-in page shows it in its own header.
+  if (onHome !== Boolean(home) || (!link && !waiting && !failed)) return null;
 
   return (
-    <div className="no-print mx-auto flex w-full max-w-md flex-col gap-2 px-4 pt-3">
+    <div className={`no-print flex flex-wrap items-center justify-end gap-2 ${home ? "ml-auto" : "mx-auto w-full max-w-md px-4 pt-3"}`}>
       {link ? (
-        <div className="flex items-center justify-between gap-2 rounded-btn bg-accent-soft px-4 py-1">
-          <p className="text-sm font-medium">Connected to {link.doctor}</p>
-          <Button variant="quiet" className="min-w-11" onClick={() => dialog.current?.showModal()}>
-            Leave
-          </Button>
-        </div>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-xs font-semibold text-accent-strong"
+          onClick={() => dialog.current?.showModal()}
+        >
+          <Icon name="person" className="size-4" />
+          Connected to {link.doctor}
+        </button>
       ) : null}
-      <p role="status" className="text-sm text-muted empty:hidden">
+      <p role="status" className="w-full text-sm text-muted empty:hidden">
         {waiting ? "Saved on this device. We'll keep trying to send it to the doctor page." : failed ? BAD_INVITE : null}
       </p>
       {link ? (
