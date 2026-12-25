@@ -12,3 +12,10 @@ The build plan asks for an owner approval before each design and merge. The firs
 | Clinic alerts | Stored in the browser and shown on `/staff`; event and time only, no answer text | No backend. Nothing is really sent to a clinic. |
 | Explicit suicide statements | Most serious tier, not just risky | More cautious than the C-SSRS screener (see data/RESEARCH.md). |
 | Patient approval | Doctor page stays closed until the patient taps send; any later change closes it again | The patient must approve exactly what the doctor sees. |
+
+## 2026-12-25: AI route
+
+- Model `claude-opus-5-5` (override with `KUMUSTA_MODEL`): it can run under zero data retention, which a pilot needs. Zero retention is an account setting, not something this code turns on.
+- Server-side refusal fallback is on (`fallbacks: "default"`). Any fallback model is under the same API account.
+- Any failure returns fixed-rule starters. The live AI path has not been run: no API key was available.
+- A public deployment should have no API key. The route has no sign-in or rate limit, so a key there could be spent by anyone.
