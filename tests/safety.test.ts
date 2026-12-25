@@ -38,6 +38,12 @@ const risky = [
   "ayoko na pong mabuhay",
   "mamatay na lang sana ako",
   "I just want to end it all",
+  "I don’t want to live",
+  "I don't want to live anymore",
+  "I don’t want to be here anymore",
+  "I can’t do this anymore",
+  "i cant take it anymore",
+  "I feel worthless",
 ];
 const harmless = [
   "Pagod na talaga ako",
@@ -51,6 +57,10 @@ const harmless = [
   "gusto ko ng kape",
   "I'm dying to see that movie",
   "Okay lang",
+  "I don't want to live in Pasig",
+  "I don’t want to live with my parents anymore",
+  "I can't do this report today",
+  "I don't want to be here, the party is boring",
   "",
 ];
 

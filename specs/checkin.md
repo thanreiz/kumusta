@@ -4,7 +4,7 @@ Covers: US2.1 to US2.3, FR02.01 to FR02.04, NF04, NF08.
 
 ## Acceptance criteria
 - [ ] Events come from data/calendar.json with time and title only.
-- [ ] After an event ends: "How was <title>?" with Good, Okay, Hard.
+- [ ] After an event ends: "How was your <title>?" with Good, Okay, Hard.
 - [ ] One tap saves; optional line up to 280 characters.
 - [ ] X dismisses. No streaks, scores or missed-day counts.
 - [ ] Demo clock jumps to the end of any event.

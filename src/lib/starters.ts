@@ -22,7 +22,7 @@ export function makeStarters(entries: Shared[], topicId: string | null): Starter
   const hard = newest.filter((e) => e.tap === "hard");
   if (hard.length) add(`Some moments felt hard, such as ${hard[0].title} (${quote(hard[0])}). What made it heavy?`, hard);
 
-  const sleep = newest.filter((e) => /tulog|puyat|sleep|insomnia/i.test(e.line));
+  const sleep = newest.filter((e) => /tulog|puyat|sleep|slept|insomnia/i.test(e.line));
   if (sleep.length) add(`Sleep came up: ${quote(sleep[0])}. How has sleep been?`, sleep);
 
   const good = newest.filter((e) => e.tap === "good");

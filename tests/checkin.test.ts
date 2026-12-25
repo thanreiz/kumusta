@@ -12,7 +12,7 @@ describe("check-in", () => {
   });
   it("prompts for the latest ended event, by name", () => {
     expect(duePrompt(fresh())?.id).toBe(dinner.id);
-    expect(promptText(dinner)).toBe("How was dinner?");
+    expect(promptText(dinner)).toBe("How was your dinner?");
   });
   it("never prompts before an event ends", () => {
     const s = { ...fresh(), now: dinner.start };
