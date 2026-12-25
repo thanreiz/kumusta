@@ -6,7 +6,19 @@ Built for E-Konsulta Medical Clinic's Christmas Hackathon '26.
 
 **All data in this repo and demo is synthetic.** Ana, their calendar and their check-ins are made up. This is a prototype, not a medical device, and it does not diagnose.
 
+**Demo link:** not deployed yet (see [Deploy](#deploy)).
+
+## What it does
+
+- **One-tap check-in** after a calendar event: good, okay or hard, with an optional line. X skips. No streaks or scores.
+- **One gentle question at 8 PM** about events skipped that day. "Huwag na itong banggitin" keeps a topic out for good.
+- **Safety rules in plain code:** a risky answer shows the NCMH crisis hotline at once and offers a reach-out. The most serious answers also alert clinic staff (simulated in this demo).
+- **The patient is in charge:** see, edit and remove anything before the doctor sees it, see exactly what the AI would see, and edit or delete what the app learned.
+- **One page for the doctor:** three conversation starters with "why this?", taps shown next to heavy words, the PHQ total, and how many check-ins were withheld.
+
 ## Run it
+
+Needs Node 24.
 
 ```bash
 npm install
@@ -15,6 +27,53 @@ npm install
 ```bash
 npm run dev
 ```
+
+Open <http://localhost:3000/demo> to walk the three demo moments. Data stays in your browser. `/doctor` is the doctor page and `/staff` the clinic log.
+
+## Tests
+
+```bash
+npm test
+```
+
+```bash
+npx playwright install chromium webkit
+```
+
+```bash
+npm run e2e
+```
+
+## AI
+
+The app runs without a key: starters then come from fixed rules (mock mode), and any AI error falls back to the same rules.
+
+To use Claude, set `ANTHROPIC_API_KEY` in `.env.local` (`KUMUSTA_MODEL` overrides the model, default `claude-opus-5-5`). Only the check-ins the patient approves are sent, with names and places swapped, from one server route. **The live AI path has not been run yet.**
+
+## Before this could be used with real patients
+
+- Risk phrases and the PHQ-9 item 9 thresholds need a clinician's review.
+- Name and place removal is rule-based and can miss things.
+- The AI account needs a zero data retention setting.
+- Clinic alerts need a real server, staff sign-in and agreed response hours.
+- The AI route needs sign-in and rate limits.
+- There are no patient or doctor accounts: all views share one browser.
+
+More in [BACKLOG.md](BACKLOG.md), [DECISIONS.md](DECISIONS.md), [QA-REPORT.md](QA-REPORT.md) and [data/RESEARCH.md](data/RESEARCH.md).
+
+## Deploy
+
+Vercel detects Next.js with no settings. Sign in once, then deploy:
+
+```bash
+npx vercel login
+```
+
+```bash
+npx vercel --prod
+```
+
+Do not add `ANTHROPIC_API_KEY` to a public demo: the route has no sign-in, so anyone could spend it.
 
 ## Licence
 
