@@ -5,11 +5,11 @@ The build plan asks for an owner approval before each design and merge. The firs
 | Decision | Choice | Why |
 |---|---|---|
 | Accent colour | Deep teal `#1F6F6A` | Calmer than the shop blue; a darker shade of a teal already used on the owner's portfolio, readable on white. |
-| Stack | Next.js, TypeScript, Tailwind, browser storage, no database | As suggested in the build plan. |
+| Stack | Next.js, TypeScript, Tailwind, browser storage, plus Supabase for the doctor connection (see 2026-12-25: Two sides) | As suggested in the build plan, extended so the doctor can use another device. |
 | AI service | Claude API behind one route; mock mode by default | Mock needs no key or network. Zero data retention must be arranged on the account before a pilot. |
 | Depression check | PHQ-2 weekly by default, PHQ-9 as a setting | Plan default until a doctor confirms. |
 | Demo clock | Starts Sun 27 Dec 2026, 7:45 PM Manila; consult Tue 29 Dec | One event has just ended and the consult is two days away. |
-| Clinic alerts | Stored in the browser and shown on `/staff`; event and time only, no answer text | No backend. Nothing is really sent to a clinic. |
+| Clinic alerts | Shown on `/staff`; event and time only, no answer text. Copied to the server when a doctor is connected | Nothing is really sent to a clinic. |
 | Explicit suicide statements | Most serious tier, not just risky | More cautious than the C-SSRS screener (see data/RESEARCH.md). |
 | Patient approval | Doctor page stays closed until the patient taps send; any later change closes it again | The patient must approve exactly what the doctor sees. |
 
@@ -31,3 +31,11 @@ The build plan asks for an owner approval before each design and merge. The firs
 - The safety rules and name removal still read Taglish and English, since a patient may type either.
 - The browser storage key changed to `kumusta:v2` so returning visitors get the English demo data.
 - Added English risk phrases ("don't want to live", "can't do this anymore", "feel worthless") to the risky tier. Like the rest of the list, they need a clinician's review.
+
+## 2026-12-25: Two sides
+
+- One made-up doctor (Dr. Lim) invites one made-up patient (Ana), who accepts from a demo inbox. No real email is sent and there are no accounts.
+- Check-ins stay in the patient's browser. The server gets only the approved notes, plus the event and time of safety alerts and reach-out requests.
+- Supabase holds one table, reached only by the server. Tokens are stored as hashes. Sessions stop working after 24 hours, and expired rows are deleted when the next invite is made.
+- The doctor page checks for changes every 3 seconds instead of using a live connection: simpler, and enough for a demo.
+- Server code runs in Singapore, next to the database.
