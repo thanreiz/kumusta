@@ -6,16 +6,16 @@ import { Button, Card, HotlineBanner, Screen } from "./ui";
 
 const promises = [
   {
-    title: "Ano ang binabasa ko",
-    body: "Oras at title lang ng events sa calendar mo, pati ang mga sagot mo sa check-in at sa maikling tanong tungkol sa mood (PHQ). Hindi ko tinitingnan kung sino ang kasama.",
+    title: "What I read",
+    body: "Only the time and title of your calendar events, plus your check-in answers and short mood questions (PHQ). I don't look at who is invited.",
   },
   {
-    title: "Ano ang nakakarating sa doktor",
-    body: "Yung in-approve mo lang. Pwede mong tanggalin ang kahit alin bago ipadala. Pinapalitan din ang pangalan ng ibang tao at mga lugar bago gumamit ng AI.",
+    title: "What reaches your doctor",
+    body: "Only what you approve. You can remove anything before it is sent. Other people's names and places are replaced before any AI is used.",
   },
   {
-    title: "Kailan aalertuhin ang clinic",
-    body: "Kapag ang sagot mo ay nagpapakita ng seryosong panganib sa buhay mo, aalertuhin ang on-duty staff ng clinic at ipapakita ang crisis hotline, kahit hindi ka humingi.",
+    title: "When the clinic is alerted",
+    body: "If an answer shows a serious risk to your life, on-duty clinic staff are alerted and the crisis hotline is shown, even if you don't ask.",
   },
 ];
 
@@ -24,13 +24,13 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
   if (!state) {
     return (
       <p role="status" className="p-6 text-center text-muted">
-        Sandali lang…
+        One moment…
       </p>
     );
   }
   if (state.consentAt) return <>{children}</>;
   return (
-    <Screen title="Kumusta ka?" intro="Bago tayo magsimula, ito ang tatlong usapan natin.">
+    <Screen title="How are you?" intro="Before we start, here are three things to agree on.">
       {promises.map((p) => (
         <Card key={p.title}>
           <h2 className="font-semibold">{p.title}</h2>
@@ -38,9 +38,9 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
         </Card>
       ))}
       <p className="text-sm text-muted">
-        Hindi ako doktor at hindi ako nagda-diagnose. Demo ito: gawa-gawa ang lahat ng data, at walang totoong clinic na naaalertuhan.
+        I&apos;m not a doctor and I don&apos;t diagnose. This is a demo: all data is made up, and no real clinic is alerted.
       </p>
-      <Button onClick={() => update(acceptConsent)}>Sige, naiintindihan ko</Button>
+      <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
       <HotlineBanner />
     </Screen>
   );

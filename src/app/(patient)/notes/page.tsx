@@ -22,9 +22,9 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
   if (removed) {
     return (
       <Card label={title} tone="dashed">
-        <p className="text-sm text-muted">Tinanggal: {title}. Hindi ito makikita ng doktor o ng AI.</p>
+        <p className="text-sm text-muted">Removed: {title}. Your doctor and the AI will not see it.</p>
         <Button variant="quiet" className="px-0!" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
-          Ibalik
+          Undo
         </Button>
       </Card>
     );
@@ -37,11 +37,11 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
       </p>
       <h3 className="font-semibold">{title}</h3>
       {draft === null ? (
-        <p className="text-sm">{entry.line ?? <span className="text-muted">Walang sinulat.</span>}</p>
+        <p className="text-sm">{entry.line ?? <span className="text-muted">Nothing written.</span>}</p>
       ) : (
         <div>
           <label htmlFor={`edit-${entry.eventId}`} className="sr-only">
-            Baguhin ang linya
+            Edit the line
           </label>
           <textarea
             id={`edit-${entry.eventId}`}
@@ -59,10 +59,10 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
               setDraft(null);
             }}
           >
-            I-save
+            Save
           </Button>
           <Button variant="quiet" onClick={() => setDraft(null)}>
-            Huwag na
+            Cancel
           </Button>
         </div>
       )}
@@ -72,15 +72,15 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
           aria-pressed={isTopic}
           onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}
         >
-          {isTopic ? "★ Gusto kong pag-usapan" : "☆ Pag-usapan natin"}
+          {isTopic ? "★ I want to talk about this" : "☆ Let's talk about this"}
         </Button>
         {draft === null ? (
           <Button variant="quiet" className="px-2!" onClick={() => setDraft(entry.line ?? "")}>
-            Baguhin
+            Edit
           </Button>
         ) : null}
         <Button variant="quiet" className="px-2!" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
-          Tanggalin
+          Remove
         </Button>
       </div>
     </Card>
@@ -117,10 +117,9 @@ function NotesList({ state }: { state: AppState }) {
   const open = reviewOpen(state);
 
   return (
-    <Screen title="Mga note mo para sa consult" intro={`Consult mo: ${formatWhen(consultAt)}. Ikaw ang may huling salita: basahin, baguhin o tanggalin.`}>
-      <Card label="Draft na pwedeng pag-usapan">
-        <h2 className="font-semibold">Draft na pwedeng pag-usapan</h2>
-        <p className="text-xs text-muted">Naka-English ito dahil para kay Doc.</p>
+    <Screen title="Your notes for the consult" intro={`Your consult: ${formatWhen(consultAt)}. You have the last word: read, edit or remove.`}>
+      <Card label="Draft talking points">
+        <h2 className="font-semibold">Draft talking points</h2>
         {starters.length ? (
           <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm">
             {starters.map((s) => (
@@ -128,29 +127,29 @@ function NotesList({ state }: { state: AppState }) {
             ))}
           </ol>
         ) : (
-          <p className="mt-1 text-sm text-muted">Wala pang maishe-share na check-in.</p>
+          <p className="mt-1 text-sm text-muted">No check-ins to share yet.</p>
         )}
         <p className="mt-2 text-xs text-muted">
-          Walang pangalan at lugar ang version na ito. <Link href="/ai-view" className="inline-flex min-h-11 items-center underline">Tingnan kung ano ang pinalitan.</Link>
+          This version has no names or places. <Link href="/ai-view" className="inline-flex min-h-11 items-center underline">See what was replaced.</Link>
         </p>
       </Card>
 
-      <h2 className="font-semibold">Mga check-in ({notes.length})</h2>
-      {notes.length === 0 ? <Card>Wala ka pang check-in.</Card> : null}
+      <h2 className="font-semibold">Check-ins ({notes.length})</h2>
+      {notes.length === 0 ? <Card>You have no check-ins yet.</Card> : null}
       {notes.filter((e) => !isMuted(state, e.eventId)).map((e) => (
         <Note key={e.eventId} entry={e} removed={state.removed.includes(e.eventId)} isTopic={state.topicId === e.eventId} />
       ))}
 
       {state.scores.length ? (
-        <Card label="Mga sagot sa tanong">
-          <h2 className="font-semibold">Mga sagot sa tanong</h2>
-          <p className="text-xs text-muted">Makikita ng doktor ang total ng pinakabago at ng nauna, kapag in-approve mo.</p>
+        <Card label="Questionnaire answers">
+          <h2 className="font-semibold">Questionnaire answers</h2>
+          <p className="text-xs text-muted">Your doctor sees the latest and previous totals once you approve.</p>
           <ul>
             {state.scores.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-2 text-sm">
                 PHQ-{x.form}, {formatDay(x.at)}
                 <Button variant="quiet" onClick={() => update((s) => deleteScore(s, x.id))}>
-                  Burahin
+                  Delete
                 </Button>
               </li>
             ))}
@@ -159,15 +158,15 @@ function NotesList({ state }: { state: AppState }) {
       ) : null}
 
       {state.muted.length ? (
-        <Card label="Hindi na babanggitin">
-          <h2 className="font-semibold">Hindi na babanggitin</h2>
-          <p className="text-xs text-muted">Hindi ko na itatanong ang mga ito, at hindi ipapadala ang check-in nila.</p>
+        <Card label="Never bring up">
+          <h2 className="font-semibold">Never bring up</h2>
+          <p className="text-xs text-muted">I won&apos;t ask about these, and their check-ins are not sent.</p>
           <ul>
             {state.muted.map((t) => (
               <li key={t} className="flex items-center justify-between gap-2 text-sm capitalize">
                 {t}
                 <Button variant="quiet" onClick={() => update((s) => unmute(s, t))}>
-                  Ibalik
+                  Undo
                 </Button>
               </li>
             ))}
@@ -175,36 +174,36 @@ function NotesList({ state }: { state: AppState }) {
         </Card>
       ) : null}
 
-      <Card label="Ipadala sa doktor">
+      <Card label="Send to your doctor">
         {state.approval ? (
           <p role="status" className="font-medium text-accent">
-            Naipadala na kay Doc ang version na in-approve mo. Kapag may binago ka, babawiin ito hanggang i-send mo ulit.
+            Sent to your doctor, as you approved it. If you change anything, it is withdrawn until you send again.
           </p>
         ) : (
           <>
             <p className="text-sm">
-              Wala pang nakikita ang doktor mo. {withheld ? `Hindi isasama: ${withheld}. Makikita ng doktor ang bilang, hindi ang laman.` : ""}
+              Your doctor has not seen anything yet. {withheld ? `Left out: ${withheld}. Your doctor sees the number, not the content.` : ""}
             </p>
             {pending ? (
               <>
-                <p role="status" className="mt-2 text-sm font-medium">Basahin ang bagong draft sa taas bago ipadala.</p>
+                <p role="status" className="mt-2 text-sm font-medium">Read the new draft above before sending.</p>
                 <Button className="mt-2 w-full" onClick={() => approveIfUnchanged(pending)}>
-                  Ipadala ito kay Doc
+                  Send this to my doctor
                 </Button>
                 <Button variant="quiet" className="w-full" onClick={() => setReview(null)}>
-                  Huwag muna
+                  Not yet
                 </Button>
               </>
             ) : (
               <Button className="mt-2 w-full" disabled={!open || draft.length === 0 || sending} onClick={send}>
-                {sending ? "Inihahanda…" : "Okay na, ipakita kay Doc"}
+                {sending ? "Preparing…" : "Approve and show my doctor"}
               </Button>
             )}
             {!open ? (
               <>
-                <p className="mt-2 text-xs text-muted">Pwede itong i-send simula {formatWhen(reviewFrom())}.</p>
+                <p className="mt-2 text-xs text-muted">You can send this from {formatWhen(reviewFrom())}.</p>
                 <Button variant="secondary" className="mt-2 w-full" onClick={() => update((s) => ({ ...s, now: reviewFrom() }))}>
-                  Demo: tumalon sa gabi bago ang consult
+                  Demo: jump to the evening before the consult
                 </Button>
               </>
             ) : null}
@@ -213,7 +212,7 @@ function NotesList({ state }: { state: AppState }) {
       </Card>
       <p className="text-center text-sm">
         <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
-          Demo: buksan ang page ni Doc
+          Demo: open the doctor page
         </Link>
       </p>
       <HotlineBanner />

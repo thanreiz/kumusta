@@ -42,7 +42,7 @@ const notNames = new Set(
 const keep = new Set(
   ("I I'm Im Ako Doc Dr Dra Sir Ma'am Maam Mama Papa Nanay Tatay Mom Dad Boss Tita Tito Kuya Ate Lola Lolo Ninang Ninong " +
     "Monday Tuesday Wednesday Thursday Friday Saturday Sunday Lunes Martes Miyerkules Huwebes Biyernes Sabado Linggo " +
-    "January February March July August September October November December Christmas Pasko Noche Buena Simbang " +
+    "January February March July August September October November December Christmas Eve Pasko Noche Buena Simbang " +
     "New Year God Lord MRT LRT CR OT HR WFH AI Netflix Grab Zoom Teams Slack Email Messenger Facebook Instagram TikTok").split(" "),
 );
 

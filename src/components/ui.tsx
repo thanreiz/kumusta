@@ -63,7 +63,7 @@ export function Screen({ title, intro, children, wide }: { title: string; intro?
 }
 
 export const HOTLINES = [
-  { label: "1553", tel: "1553", note: "libre mula sa landline" },
+  { label: "1553", tel: "1553", note: "free from a landline" },
   { label: "0919-057-1553", tel: "09190571553", note: "Smart / TNT" },
   { label: "0917-899-8727", tel: "09178998727", note: "Globe / TM" },
 ];
@@ -72,16 +72,16 @@ export function HotlineBanner({ urgent }: { urgent?: boolean }) {
   if (!urgent) {
     return (
       <p className="rounded-btn bg-accent-soft px-4 pt-2 text-sm">
-        Kailangan ng kausap ngayon?{" "}
+        Need to talk to someone now?{" "}
         <a href="tel:1553" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
-          Tawag sa NCMH 1553
+          Call NCMH 1553
         </a>
       </p>
     );
   }
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm">NCMH Crisis Hotline, bukas 24/7:</p>
+      <p className="text-sm">NCMH Crisis Hotline, open 24/7:</p>
       {HOTLINES.map((h) => (
         <a
           key={h.tel}
@@ -93,7 +93,7 @@ export function HotlineBanner({ urgent }: { urgent?: boolean }) {
         </a>
       ))}
       <p className="text-sm">
-        Kung nasa panganib ka ngayon, tumawag sa{" "}
+        If you are in danger now, call{" "}
         <a href="tel:911" className="inline-flex min-h-11 items-center font-bold text-danger underline">
           911
         </a>

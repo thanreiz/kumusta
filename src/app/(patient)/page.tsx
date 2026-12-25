@@ -23,21 +23,21 @@ export default function Home() {
   const next = nextEvent(state);
 
   return (
-    <Screen title="Kumusta" intro="Isang tap lang. Pwede ring hindi.">
+    <Screen title="Kumusta" intro="One tap is enough. Skipping is fine too.">
       <p role="status" className="text-sm font-medium text-accent empty:hidden">
         {message}
       </p>
       {reviewOpen(state) && !state.approval ? (
-        <Card label="Consult bukas" tone="notice">
-          <p className="font-medium">May consult ka bukas.</p>
+        <Card label="Consult tomorrow" tone="notice">
+          <p className="font-medium">You have a consult tomorrow.</p>
           <Link href="/notes" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
-            Tingnan ang mga note mo bago ipadala
+            Check your notes before sending them
           </Link>
         </Card>
       ) : null}
       {skippedToday.length && !picked ? (
         <Card label="End of day">
-          <h2 className="text-xl font-semibold">Bago matapos ang araw, gusto mo bang balikan?</h2>
+          <h2 className="text-xl font-semibold">Before the day ends, want to go back to any of these?</h2>
           <div className="mt-3 flex flex-col gap-2">
             {skippedToday.map((e) => (
               <Button
@@ -53,7 +53,7 @@ export default function Home() {
               </Button>
             ))}
             <Button variant="quiet" onClick={() => update(markAsked)}>
-              Hindi na, okay lang
+              No, that&apos;s okay
             </Button>
           </div>
         </Card>
@@ -67,24 +67,24 @@ export default function Home() {
           }}
         />
       ) : (
-        <Card label="Wala munang tanong">
-          <p>Wala muna akong itatanong. Nandito lang ako.</p>
+        <Card label="No question for now">
+          <p>Nothing to ask right now. I&apos;m here.</p>
           {next ? (
             <p className="mt-1 text-sm text-muted">
-              Susunod sa calendar mo: {next.title}, {formatWhen(next.start)}.
+              Next on your calendar: {next.title}, {formatWhen(next.start)}.
             </p>
           ) : null}
         </Card>
       )}
       {phqDue(state) && !skippedToday.length ? (
         <Card label="Weekly questions">
-          <p className="font-medium">May maikling tanong ako, {state.phqForm} lang.</p>
+          <p className="font-medium">I have a short check, just {state.phqForm} questions.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Link href="/phq" className="inline-flex min-h-11 items-center rounded-btn border border-line px-4 text-sm font-medium hover:border-accent">
-              Sige, sagutan
+              Answer now
             </Link>
             <Button variant="quiet" onClick={() => update((s) => ({ ...s, phqSnoozedAt: s.now }))}>
-              Hindi muna
+              Not now
             </Button>
           </div>
         </Card>

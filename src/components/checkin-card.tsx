@@ -28,11 +28,11 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
         </div>
         <button
           type="button"
-          aria-label="Laktawan itong check-in"
+          aria-label="Skip this check-in"
           className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-btn text-xl text-muted hover:bg-bg"
           onClick={() => {
             update((s) => skipEvent(s, event.id, line));
-            onDone("Sige, skip muna.");
+            onDone("Okay, skipped.");
           }}
         >
           ✕
@@ -44,7 +44,7 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
             key={a.tap}
             onClick={() => {
               update((s) => saveCheckin(s, event.id, a.tap, line));
-              onDone("Salamat, naka-save na.");
+              onDone("Thank you, saved.");
             }}
           >
             {a.label}
@@ -54,7 +54,7 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
       {open ? (
         <div className="mt-3">
           <label htmlFor="line" className="text-sm">
-            Isang linya, kung gusto mo. I-tap ang sagot sa taas para i-save.
+            One line, if you like. Tap an answer above to save.
           </label>
           <textarea
             id="line"
@@ -71,7 +71,7 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
         </div>
       ) : (
         <Button variant="quiet" className="mt-1 px-0" onClick={() => setOpen(true)}>
-          Dagdagan ng isang linya
+          Add a line
         </Button>
       )}
       <Button
@@ -79,10 +79,10 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
         className="block px-0 text-xs"
         onClick={() => {
           update((s) => muteEvent(s, event.id, line));
-          onDone("Sige, hindi ko na ito babanggitin. Pwede mong ibalik sa Mga note ko.");
+          onDone("Okay, I won't bring this up again. You can undo it in My notes.");
         }}
       >
-        Huwag na itong banggitin
+        Don&apos;t bring this up again
       </Button>
     </Card>
   );

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { initialState, parseState, type AppState } from "./state";
 
-const KEY = "kumusta:v1";
+const KEY = "kumusta:v2";
 let cache: AppState | null = null;
 const listeners = new Set<() => void>();
 

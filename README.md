@@ -11,7 +11,7 @@ Built for E-Konsulta Medical Clinic's Christmas Hackathon '26.
 ## What it does
 
 - **One-tap check-in** after a calendar event: good, okay or hard, with an optional line. X skips. No streaks or scores.
-- **One gentle question at 8 PM** about events skipped that day. "Huwag na itong banggitin" keeps a topic out for good.
+- **One gentle question at 8 PM** about events skipped that day. "Don't bring this up again" keeps a topic out for good.
 - **Safety rules in plain code:** a risky answer shows the NCMH crisis hotline at once and offers a reach-out. The most serious answers also alert clinic staff (simulated in this demo).
 - **The patient is in charge:** see, edit and remove anything before the doctor sees it, see exactly what the AI would see, and edit or delete what the app learned.
 - **One page for the doctor:** three conversation starters with "why this?", taps shown next to heavy words, the PHQ total, and how many check-ins were withheld.

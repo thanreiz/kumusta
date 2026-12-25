@@ -10,7 +10,7 @@ export function watchConsole(page: Page) {
 
 export async function start(page: Page, path = "/") {
   await page.goto(path);
-  await page.getByRole("button", { name: "Sige, naiintindihan ko" }).click();
+  await page.getByRole("button", { name: "Okay, I understand" }).click();
 }
 
 export async function expectFits(page: Page) {

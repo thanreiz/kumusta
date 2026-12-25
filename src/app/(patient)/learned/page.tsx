@@ -14,7 +14,7 @@ function Item({ pattern }: { pattern: Pattern }) {
       ) : (
         <>
           <label htmlFor={pattern.id} className="sr-only">
-            Baguhin
+            Edit
           </label>
           <textarea
             id={pattern.id}
@@ -27,11 +27,11 @@ function Item({ pattern }: { pattern: Pattern }) {
           />
         </>
       )}
-      <p className="text-xs text-muted">Batay sa {pattern.count} check-in.</p>
+      <p className="text-xs text-muted">Based on {pattern.count} check-in(s).</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {draft === null ? (
           <Button variant="secondary" onClick={() => setDraft(pattern.text)}>
-            Baguhin
+            Edit
           </Button>
         ) : (
           <Button
@@ -40,11 +40,11 @@ function Item({ pattern }: { pattern: Pattern }) {
               setDraft(null);
             }}
           >
-            I-save
+            Save
           </Button>
         )}
         <Button variant="quiet" onClick={() => update((s) => forgetPattern(s, pattern.id))}>
-          Kalimutan
+          Forget
         </Button>
       </div>
     </Card>
@@ -56,8 +56,8 @@ export default function Learned() {
   if (!state) return null;
   const list = patterns(state);
   return (
-    <Screen title="Natutunan ni Kumusta" intro="Ikaw lang ang nakakakita nito. Hindi ito napupunta sa doktor o sa AI. Baguhin o burahin ang mali.">
-      {list.length ? list.map((p) => <Item key={p.id} pattern={p} />) : <Card>Wala pa akong masasabi.</Card>}
+    <Screen title="What Kumusta learned" intro="Only you can see this. It never goes to your doctor or the AI. Edit or delete anything that is wrong.">
+      {list.length ? list.map((p) => <Item key={p.id} pattern={p} />) : <Card>Nothing to say yet.</Card>}
       <HotlineBanner />
     </Screen>
   );

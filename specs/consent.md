@@ -9,4 +9,4 @@ Covers: US1.1, FR01.01.
 - [ ] States loading; the hotline is visible on the screen.
 
 ## Design
-One screen at 360 px: heading "Kumusta ka?", three short cards, a demo note, one button "Sige, naiintindihan ko", hotline link.
+One screen at 360 px: heading "How are you?", three short cards, a demo note, one button "Okay, I understand", hotline link.
