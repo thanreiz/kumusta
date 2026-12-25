@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Icon, type IconName } from "./art";
 
 const links: { href: string; label: string; icon: IconName }[] = [
@@ -15,24 +15,36 @@ const links: { href: string; label: string; icon: IconName }[] = [
 export function Nav() {
   const path = usePathname();
 
+  // With large text the bar takes two rows, so what sits above it follows its real height.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty("--nav-h", `${bar.current!.offsetHeight}px`));
+    observer.observe(bar.current!);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--nav-h");
+    };
+  }, []);
+
   // Keeps a focused control from scrolling in behind the bar (and the sticky button on My notes).
   useEffect(() => {
     const root = document.documentElement;
-    root.style.scrollPaddingBottom = path === "/notes" ? "11rem" : "6rem";
+    root.style.scrollPaddingBottom = `calc(var(--nav-h, 4.0625em) + ${path === "/notes" ? "8em" : "1.9375em"})`;
     return () => {
       root.style.scrollPaddingBottom = "";
     };
   }, [path]);
 
   return (
-    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1">
+    <nav ref={bar} aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto grid max-w-md grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] px-2 py-1">
         {links.map((l) => (
           <Link
             key={l.href}
             href={l.href}
             aria-current={path === l.href ? "page" : undefined}
-            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-btn text-xs ${
+            className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-btn text-xs ${
               path === l.href ? "bg-accent-soft font-bold text-accent-strong" : "font-medium text-muted"
             }`}
           >

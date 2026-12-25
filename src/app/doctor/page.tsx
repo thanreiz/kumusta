@@ -121,12 +121,13 @@ export default function Doctor() {
   if (!state || !care) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
   const { session, reply, ended } = care;
   const inviting = session ? ended || reply?.status === "invited" : !state.consentAt;
+  const step = !session ? "none" : ended ? "ended" : reply?.status;
 
   return (
     <Shell current="patient" care={care} state={state}>
       {mainApproval(care, state) ? null : (
         <div className={inviting ? "no-print" : undefined}>
-          <Header title={inviting ? "Invite Ana" : "Before the consult"} />
+          <Header title={inviting ? "Invite Ana" : "Before the consult"} step={step} />
         </div>
       )}
       <Detail care={care} state={state} />

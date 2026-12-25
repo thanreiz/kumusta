@@ -50,15 +50,7 @@ export function DoctorLink({ home }: { home?: boolean }) {
               <Button variant="secondary" autoFocus onClick={() => dialog.current?.close()}>
                 Cancel
               </Button>
-              <Button
-                onClick={() => {
-                  leave();
-                  // This dialog is about to go, so focus moves somewhere that stays.
-                  document.querySelector<HTMLElement>("nav a")?.focus();
-                }}
-              >
-                Leave
-              </Button>
+              <Button onClick={leave}>Leave</Button>
             </div>
           </Card>
         </dialog>

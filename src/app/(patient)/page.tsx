@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Icon, Parol, eventIcon } from "@/components/art";
 import { CheckinCard } from "@/components/checkin-card";
 import { DoctorLink } from "@/components/doctor-link";
+import { Heading } from "@/components/focus";
 import { Button, Card, HotlineBanner } from "@/components/ui";
 import { WeekStrip } from "@/components/week-strip";
 import { duePrompt, endOfDay, markAsked, nextEvent } from "@/lib/checkin";
@@ -33,7 +34,7 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-4">
       <header className="flex flex-wrap items-center gap-2">
         <Parol className="w-10" />
-        <h1 className="text-xl font-bold">Kumusta</h1>
+        <Heading className="text-xl font-bold">Kumusta</Heading>
         <DoctorLink home />
       </header>
       <WeekStrip state={state} />
@@ -47,6 +48,10 @@ export default function Home() {
           </div>
         </Card>
       ) : null}
+      {/* On the page before the answer, so the change is announced. */}
+      <p role="status" className="sr-only">
+        {saved ? "Saved." : ""}
+      </p>
       <p role="status" className="text-sm font-medium text-accent empty:hidden">
         {message}
       </p>
@@ -63,10 +68,10 @@ export default function Home() {
           aria-label="Saved"
           className="flex flex-col items-center gap-2 rounded-card bg-surface p-4 text-center shadow-soft transition duration-500 starting:translate-y-2 starting:opacity-0"
         >
-          <div role="status" className="flex flex-col items-center gap-2">
-            <Parol lit className="w-40" />
-            <h2 className="text-4xl font-bold">Saved.</h2>
-          </div>
+          <Parol lit className="w-40 max-w-full" />
+          <Heading as="h2" className="text-4xl font-bold">
+            Saved.
+          </Heading>
           <Button variant="quiet" className="text-base!" onClick={() => setSavedAt(null)}>
             Done
           </Button>

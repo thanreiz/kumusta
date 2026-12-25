@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Icon } from "./art";
+import { Heading } from "./focus";
 
 type Variant = "primary" | "secondary" | "quiet";
 
@@ -55,7 +56,9 @@ export function Screen({ title, intro, children, wide }: { title: string; intro?
   return (
     <main className={`mx-auto flex w-full flex-col gap-4 px-4 py-6 ${wide ? "max-w-3xl" : "max-w-md"}`}>
       <header>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <Heading step={title} className="text-2xl font-bold">
+          {title}
+        </Heading>
         {intro ? <p className="mt-1 text-sm text-muted">{intro}</p> : null}
       </header>
       {children}
@@ -72,9 +75,10 @@ export const HOTLINES = [
 export function HotlineBanner({ urgent }: { urgent?: boolean }) {
   if (!urgent) {
     return (
-      <p className="flex items-center gap-3 rounded-btn bg-danger-soft px-4 py-2 text-sm text-danger">
+      <p className="flex flex-wrap items-center gap-3 rounded-btn bg-danger-soft px-[16px] py-2 text-sm text-danger">
         <Icon name="phone" className="size-5 shrink-0" />
-        <span>
+        {/* With large text this moves under the icon, so the number stays on one line. */}
+        <span className="min-w-0 flex-1 basis-40">
           Need to talk to someone now?{" "}
           <a href="tel:1553" className="inline-flex min-h-11 items-center whitespace-nowrap font-semibold underline">
             Call NCMH 1553

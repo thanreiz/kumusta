@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/art";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
+import { Heading } from "@/components/focus";
 import { Card } from "@/components/ui";
 import { useCare, type Care } from "@/lib/care";
 import { swapped } from "@/lib/deidentify";
@@ -86,7 +87,7 @@ export default function Staff() {
   return (
     <Shell current="staff" care={care} state={state}>
       <div>
-        <h1 className="text-2xl font-bold md:text-[28px]">Clinic staff log</h1>
+        <Heading className="text-2xl font-bold md:text-[28px]">Clinic staff log</Heading>
         <p className="mt-1 text-sm text-muted">Demo view. Ana is made up, and nobody is contacted.</p>
       </div>
       <Body care={care} state={state} />

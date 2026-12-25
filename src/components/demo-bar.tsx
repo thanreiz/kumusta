@@ -24,7 +24,7 @@ export function DemoBar() {
         </label>
         <select
           id="jump"
-          className="min-h-11 w-full rounded-btn border border-line bg-surface px-2 text-sm"
+          className="min-h-11 w-full rounded-btn border border-field bg-surface px-2 text-sm"
           value=""
           onChange={(e) => e.target.value && jump(e.target.value)}
         >
