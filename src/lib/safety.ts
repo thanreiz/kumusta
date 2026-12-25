@@ -76,7 +76,9 @@ export function classify(text: string): Tier {
   let negated = false;
   for (const rule of serious) {
     for (const match of t.matchAll(new RegExp(rule, "g"))) {
-      if (!negator.test(t.slice(0, match.index))) return "serious";
+      const before = t.slice(0, match.index);
+      // "ayoko na magpakamatay" can mean "I have had enough, I will": never read it as a denial.
+      if (!negator.test(before) || /\b(?:ayaw|ayoko)(?: ko)? na(?: ako)? $/.test(before)) return "serious";
       negated = true;
     }
   }

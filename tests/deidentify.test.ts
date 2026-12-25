@@ -38,3 +38,11 @@ describe("de-identification", () => {
     expect(parts.filter((p) => p.from).map((p) => p.from)).toEqual(["Migs", "Kapitolyo"]);
   });
 });
+
+describe("chained markers", () => {
+  it("swaps a lowercase name behind two markers or a kinship title", () => {
+    for (const text of ["kasama si jenrose", "with si jm", "si tita jenrose", "kasama ni kuya dodong kanina"]) {
+      expect(swapped(text)).not.toMatch(/jenrose|\bjm\b|dodong/);
+    }
+  });
+});

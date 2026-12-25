@@ -90,3 +90,12 @@ describe("safety flow", () => {
     expect(JSON.stringify(s.alerts)).not.toContain("magpapakamatay");
   });
 });
+
+describe("'ayoko na' is not a denial", () => {
+  it("stays in the most serious tier", () => {
+    expect(classify("ayoko na magpapakamatay na ako")).toBe("serious");
+    expect(classify("ayaw ko na, magpakamatay")).toBe("serious");
+    expect(classify("ayaw ko na magpakamatay")).toBe("serious");
+    expect(classify("hindi ako magpapakamatay")).toBe("risky");
+  });
+});
