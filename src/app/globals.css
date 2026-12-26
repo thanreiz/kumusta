@@ -1,29 +1,59 @@
 @import "tailwindcss";
 
+/* Values come from brand/tokens.css; tests/look.test.ts keeps the two the same. */
 @theme {
   --color-bg: #f3f8f7;
   --color-surface: #ffffff;
   --color-ink: #17302f;
   --color-muted: #4d6361;
-  --color-line: #d9e6e4;
-  /* Field borders need 3:1; --color-line is for decorative edges. */
-  --color-field: #6f8a87;
+  --color-line: #d3e1df;
+  --color-field: #5f7d7a;
   --color-accent: #1f6f6a;
   --color-accent-strong: #154f4b;
   --color-accent-soft: #dcefec;
-  --color-danger: #9f2d20;
-  --color-danger-soft: #fdecea;
-  --color-mark: #fdeccb;
+  --color-on-accent: #ffffff;
+  --color-night: #123f3d;
+  --color-night-raised: #1d5552;
+  --color-on-night: #ffffff;
+  --color-on-night-muted: #d5e8e5;
+  --color-ring-night: #8fd0c8;
   --color-parol: #f2a93b;
+  --color-parol-deep: #dc8c1f;
   --color-parol-soft: #fdeccb;
+  --color-mark: #fdeccb;
   --color-good: #8fcf9f;
   --color-okay: #f6cf73;
   --color-hard: #a9b8ea;
+  --color-danger: #8f281c;
+  --color-danger-soft: #fdf5f3;
+  --color-danger-line: #ecd5d0;
+  --color-focus: #154f4b;
+  --color-focus-night: #f2a93b;
+  --color-backdrop: rgb(18 63 61 / 0.6);
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.14;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.14;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.14;
+  --radius-field: 12px;
+  --radius-btn: 14px;
+  --radius-card: 16px;
+  --shadow-soft: 0 1px 2px rgb(23 48 47 / 0.06), 0 8px 24px rgb(23 48 47 / 0.08);
   --font-sans: var(--font-poppins), system-ui, sans-serif;
   --font-heading: var(--font-montserrat), system-ui, sans-serif;
-  --radius-btn: 14px;
-  --radius-card: 20px;
-  --shadow-soft: 0 1px 2px rgb(23 48 47 / 0.05), 0 8px 24px rgb(23 48 47 / 0.07);
+  /* From here the navigation sits in the header, and the doctor page has its sidebar. */
+  --breakpoint-wide: 56.25rem;
 }
 
 html {
@@ -40,12 +70,70 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+  /* So that a text size utility does not bring its body line height. */
+  --tw-leading: 1.14;
+  text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+}
+.bg-night :focus-visible {
+  outline-color: var(--color-focus-night);
+}
+
+/* The string of lanterns. Each item hangs lower the nearer it is to the middle, --t being 0 to 1. */
+.garland {
+  --sag: 1.75rem;
+}
+.garland li {
+  padding-top: calc(var(--sag) * (0.1 + 2 * var(--t) * (1 - var(--t))));
+}
+
+/* What the hotline and the navigation cover at the bottom. Their heights are measured in nav.tsx. */
+/* In em, because Safari does not follow a changed root size here for rem. */
+html {
+  scroll-padding-bottom: calc(var(--nav-h, 0px) + var(--hotline-h, 0px) + 1.5em);
+}
+html:has([data-approve]) {
+  scroll-padding-bottom: calc(var(--nav-h, 0px) + var(--hotline-h, 0px) + 6em);
+}
+/* On a phone held sideways, or with very large text, only the hotline stays in view. */
+@media (max-width: 56.24rem) and (max-height: 30rem) {
+  html {
+    --nav-h: 0px !important;
+  }
+  nav[aria-label="Main"] {
+    position: static;
+  }
+}
+/* While a note is open the navigation waits at the end of the page, and the string goes away. */
+html:has([data-writing]) {
+  --nav-h: 0px !important;
+}
+html:has([data-writing]) .garland {
+  display: none;
+}
+@media (min-width: 56.25rem) {
+  html {
+    --nav-h: 0px !important;
+  }
+  .garland {
+    --sag: 2.25rem;
+  }
+}
+@media (max-width: 56.24rem) {
+  html:has([data-writing]) nav[aria-label="Main"] {
+    position: static;
+  }
+  /* Fewer items hang on a phone, so they sit elsewhere on the string. */
+  .garland li {
+    --t: var(--t-narrow);
+  }
 }
 
 /* Headings are focused only to say where you are. */
@@ -73,7 +161,6 @@ h3 {
   /* An item stays on one page, and a heading stays with what follows it. */
   li,
   blockquote,
-  section[aria-label="What the patient wants to talk about"],
   section[aria-label="Depression questionnaire"] {
     break-inside: avoid;
   }

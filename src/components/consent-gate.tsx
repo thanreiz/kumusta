@@ -8,7 +8,7 @@ import { useTop } from "@/lib/use-top";
 import { Parol } from "./art";
 import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
-import { Button, Card, HotlineBanner, Screen } from "./ui";
+import { Button, HotlineBanner, Screen } from "./ui";
 
 const promises = [
   {
@@ -32,17 +32,19 @@ const promises = [
 function Opener({ onStart }: { onStart: () => void }) {
   useTop();
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-6 py-6">
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <Parol className="w-52 max-w-full" />
-        <Heading className="text-[length:min(3rem,17vw)] leading-none font-bold">Kumusta?</Heading>
-        <p className="text-lg text-muted">One tap about your day. You decide what your doctor sees.</p>
-      </div>
-      <Button className="min-h-14 text-base!" onClick={onStart}>
-        Start
-      </Button>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <Parol look="awake" className="w-44 max-w-full" />
+          <Heading className="text-[length:min(3rem,17vw)]">Kumusta?</Heading>
+          <p className="text-lg text-muted">One tap about your day. You decide what your doctor sees.</p>
+        </div>
+        <Button className="min-h-14" onClick={onStart}>
+          Start
+        </Button>
+      </main>
       <HotlineBanner />
-    </main>
+    </>
   );
 }
 
@@ -68,18 +70,18 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
   if (deletion !== "none") return <DeletionScreen deletion={deletion} />;
   if (!started) return <Opener onStart={() => setStarted(true)} />;
   return (
-    <Screen title="How are you?" intro="Before we start, here is what to agree on.">
-      {promises.map((p) => (
-        <Card key={p.title}>
-          <h2 className="font-semibold">{p.title}</h2>
-          <p className="mt-1 text-sm text-muted">{p.body}</p>
-        </Card>
-      ))}
-      <p className="text-sm text-muted">
-        I&apos;m not a doctor and I don&apos;t diagnose. This is a demo: no real clinic is alerted.
-      </p>
-      <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
+    <>
+      <Screen title="How are you?" intro="Before we start, here is what to agree on.">
+        {promises.map((p) => (
+          <section key={p.title}>
+            <h2 className="text-lg">{p.title}</h2>
+            <p className="mt-1 text-muted">{p.body}</p>
+          </section>
+        ))}
+        <p className="text-sm text-muted">I&apos;m not a doctor and I don&apos;t diagnose. This is a demo: no real clinic is alerted.</p>
+        <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
+      </Screen>
       <HotlineBanner />
-    </Screen>
+    </>
   );
 }

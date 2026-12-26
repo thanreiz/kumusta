@@ -19,3 +19,7 @@
 
 ## Backend 2
 - should-fix before real use: anyone can create demo invites, so strangers could use up the 100 AI calls of a day. The app then falls back to fixed rules.
+
+## Lantern look
+- should-fix: on My notes at 200% text, the approve button, hotline and navigation cover most of a 360 x 740 screen.
+- nice-to-have: with 200% text the string of lanterns takes two rows, and the second row hangs from nothing.

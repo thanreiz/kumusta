@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check-in, Kumusta</title>
+<link rel="icon" href="../logo/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+main { flex: 1; width: 100%; max-width: var(--column); margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-4); display: flex; flex-direction: column; justify-content: center; gap: var(--space-8); }
+body:not(.quiet, .writing) main { justify-content: flex-start; padding-top: var(--space-12); }
+.writing main { justify-content: flex-start; }
+.ask { position: relative; display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+.ask h1 { font-size: var(--text-3xl); margin: 0 var(--space-3) var(--space-3); }
+.ask h1.long { font-size: var(--text-xl); margin-inline: var(--space-8); }
+.writing .ask h1 { font-size: var(--text-lg); margin: 0 var(--space-6) var(--space-1); }
+.writing label { font-size: var(--text-sm); font-weight: var(--weight-body); }
+.skip { position: absolute; right: calc(-1 * var(--space-2)); top: calc(-1 * var(--space-3)); }
+.ask .field { width: 100%; margin-bottom: var(--space-2); }
+.more { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); }
+.short { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-6); padding-top: var(--space-3); border-top: var(--border) solid var(--color-line); font-size: var(--text-sm); }
+.quiet h1 { font-size: var(--text-2xl); }
+.quiet main .parol { width: 9rem; }
+@media (min-width: 900px) {
+  .ask h1 { font-size: var(--text-4xl); } .ask h1.long, .quiet h1 { font-size: var(--text-2xl); }
+  main { padding-top: var(--space-8); }
+}
+</style>
+</head>
+<body>
+<script src="../art.js"></script>
+<script>
+// ?state=normal | long | empty | loading | error | saved. Synthetic data only.
+const state = new URLSearchParams(location.search).get("state") || "normal";
+const view = { step: { empty: "nothing", loading: "loading", error: "ask", saved: "saved" }[state] || "ask", open: state === "long", error: state === "error", mood: "good" };
+const line = state === "long" ? "They kept asking about work and the wedding and I kept smiling, then I washed the dishes for an hour so nobody would see me. Aaaaaaahhhhhhhaaaaaaahhhhhhhaaaaaaahhhhhhhaaaaaaahhhhhhh I am home now, I am tired, and the house is quiet. Maybe tomorrow I can call Bea and tell her all of it".slice(0, 280) : "";
+const question = state === "long" ? "How was your get-together with friends in BGC and the whole Mendoza side of the family after the late Sunday mass?" : "How was your dinner?";
+// Only answered days hang on the string, plus today, so a quiet day never shows up as a gap.
+const days = [["Mon 21", "okay"], ["Wed 23", "good"], ["Thu 24", "okay"], ["Fri 25", "hard"], ["Sat 26", "good"]];
+const garland = () => Art.garland([...days.map(([d, t]) => ({ art: Art.face(t), top: d, sub: Art.words[t] })), view.step === "saved" ? { art: Art.face(view.mood), top: "Today", sub: Art.words[view.mood], now: true } : { art: Art.parol(), top: "Today", now: true }], "Days you checked in");
+const note = () => `<div class="field"><label for="line">One line, if you like. Then tap an answer to save it.</label><textarea id="line" class="input" maxlength="280" aria-describedby="count">${line}</textarea><p class="help"><span></span><span id="count">${line.length}/280</span></p></div>`;
+const screens = {
+  ask: () => `<section class="ask"><button class="btn btn-icon skip" type="button" data-do="skip" aria-label="Skip this check-in">${Art.icon("close")}</button>
+    <p class="muted small">Sun, Dec 27, 7:30 PM</p><h1${question.length > 40 ? ' class="long"' : ""}>${question}</h1>
+    ${view.error ? `<p class="notice notice-error" role="alert">${Art.icon("alert")}<span>That didn't save. Please tap your answer again.</span></p>` : ""}
+    ${view.open ? note() : ""}${Art.answers(view.open)}
+    <div class="more">${view.open ? "" : `<button type="button" class="btn btn-secondary" data-do="open">${Art.icon("pencil")}Add a line</button>`}<button type="button" class="btn btn-quiet small" data-do="skip">Don't bring this up again</button></div></section>`,
+  saved: () => `<section class="empty" role="status">${Art.parol(view.mood === "good" ? "content" : "blank")}<h1>Saved.</h1><p>Today: ${Art.words[view.mood]}</p><button type="button" class="btn btn-primary" data-do="reset">Done</button></section>`,
+  nothing: () => `<section class="empty">${Art.parol("awake")}<h1>Nothing to ask right now. I'm here.</h1><p>Next on your calendar: Commute to work, Mon, Dec 28, 7:30 AM.</p></section>`,
+  loading: () => `<section class="empty" role="status">${Art.parol()}<p>Loading…</p></section>`,
+};
+const short = () => `<section class="short" aria-label="Weekly questions"><p>I have a short check, just 2 questions.</p><div><button type="button" class="btn btn-quiet">Answer now</button> <button type="button" class="btn btn-quiet">Not now</button></div></section>`;
+function draw() {
+  const ask = view.step === "ask";
+  document.body.className = !ask ? "quiet" : view.open ? "writing" : "";
+  document.body.innerHTML = `<header class="sky"><div class="top">${Art.logo()}${Art.doctor()}</div>${(ask && !view.open) || view.step === "saved" ? garland() : ""}</header>
+<main>${screens[view.step]()}${ask ? "" : short()}</main><div class="dock">${Art.hotline()}${Art.nav()}</div>`;
+}
+document.addEventListener("input", (e) => { if (e.target.id === "line") document.getElementById("count").textContent = `${e.target.value.length}/280`; });
+document.addEventListener("click", (e) => {
+  if (e.target.closest('a[href="#"]')) e.preventDefault();
+  const b = e.target.closest("[data-do]");
+  if (!b) return;
+  ({ save: () => { view.step = "saved"; view.mood = b.dataset.mood; }, open: () => (view.open = true), skip: () => (view.step = "nothing"), reset: () => (view.step = "ask") })[b.dataset.do]();
+  draw();
+  (document.querySelector("textarea") || document.querySelector('[data-do="reset"]'))?.focus();
+});
+draw();
+</script>
+</body>
+</html>

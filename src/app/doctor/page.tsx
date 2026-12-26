@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Icon, Parol } from "@/components/art";
+import { Parol } from "@/components/art";
 import { Approved } from "@/components/doctor/approved";
 import { Header } from "@/components/doctor/header";
 import { InviteForm, InviteOpen } from "@/components/doctor/invite";
@@ -17,13 +17,11 @@ const Page = ({ approval, nested }: { approval: Approval | null; nested?: boolea
   approval ? (
     <Approved approval={approval} nested={nested} />
   ) : (
-    <Card label="Waiting">
-      <div className="flex flex-col items-center gap-2 py-6 text-center">
-        <Icon name="notes" className="size-10 text-accent" />
-        <h2 className="text-lg font-semibold">Waiting for the patient</h2>
-        <p className="max-w-sm text-sm text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
-      </div>
-    </Card>
+    <section aria-label="Waiting" className="flex flex-col items-center gap-3 py-12 text-center">
+      <Parol />
+      <h2 className="text-xl">Waiting for the patient</h2>
+      <p className="max-w-[34ch] text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
+    </section>
   );
 
 /** This browser's own patient, when no patient is connected or the server cannot be reached. */

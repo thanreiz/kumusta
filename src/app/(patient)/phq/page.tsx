@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Parol } from "@/components/art";
 import { Heading } from "@/components/focus";
-import { Button, Card, Screen } from "@/components/ui";
+import { Button, Screen, buttonClass } from "@/components/ui";
 import { ITEMS, OPTIONS, saveScore, type Form } from "@/lib/phq";
 import { update, useAppState } from "@/lib/store";
 
@@ -33,13 +33,13 @@ export default function Phq() {
       <>
         {announce}
         <Screen title="Thank you">
-          <Card>
-            <Parol lit className="mx-auto w-32" />
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+            <Parol className="w-36" />
             <p>Saved. Your doctor sees it once you approve your notes.</p>
-            <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-accent underline">
+            <Link href="/" className={buttonClass("primary")}>
               Back to check-in
             </Link>
-          </Card>
+          </div>
         </Screen>
       </>
     );
@@ -63,29 +63,29 @@ export default function Phq() {
     <>
       {announce}
       <Screen title={form === 2 ? "Two questions" : "Nine questions"} intro="There are no right or wrong answers.">
-        <Card label="Question">
-          <p className="text-xs text-muted">
+        <section aria-label="Question">
+          <p className="text-sm text-muted">
             {answers.length + 1} of {form}
           </p>
-          <p className="mt-1 text-sm">Over the last 2 weeks, how often have you been bothered by:</p>
-          <Heading as="h2" step={answers.length} onlyChanges className="mt-2 text-2xl font-bold">
+          <p className="mt-1">Over the last 2 weeks, how often have you been bothered by:</p>
+          <Heading as="h2" step={answers.length} onlyChanges className="mt-2 text-xl wide:text-2xl">
             {ITEMS[answers.length]}
           </Heading>
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-4 flex flex-col gap-2">
             {OPTIONS.map((label, value) => (
-              <Button key={`${answers.length}-${label}`} variant="secondary" className="min-h-14 text-left text-base!" onClick={() => pick(value)}>
+              <Button key={`${answers.length}-${label}`} variant="choice" className="min-h-13" onClick={() => pick(value)}>
                 {label}
               </Button>
             ))}
           </div>
           {answers.length ? (
-            <Button variant="quiet" className="mt-2 px-0" onClick={() => setAnswers(answers.slice(0, -1))}>
+            <Button variant="quiet" className="mt-2 justify-start! px-0!" onClick={() => setAnswers(answers.slice(0, -1))}>
               Back
             </Button>
           ) : null}
-        </Card>
+        </section>
         {answers.length === 0 ? (
-          <Button variant="quiet" className="self-start px-0" onClick={() => setForm(form === 2 ? 9 : 2)}>
+          <Button variant="quiet" className="self-start px-0!" onClick={() => setForm(form === 2 ? 9 : 2)}>
             {form === 2 ? "Use the 9 questions (every 2 weeks)" : "Use the 2 questions (weekly)"}
           </Button>
         ) : null}

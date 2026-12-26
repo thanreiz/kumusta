@@ -37,7 +37,7 @@ test("focus follows the setup steps, a check-in, and the tabs", async ({ page })
   await press(button(page, "Okay"));
   await expect(heading(page, "Saved.")).toBeFocused();
   await press(button(page, "Done"));
-  await expect(heading(page, "Kumusta")).toBeFocused();
+  await expect(heading(page, "How was your Sunday mass?")).toBeFocused();
 
   for (const [tab, title] of [
     ["My notes", "Your notes for the consult"],
@@ -55,7 +55,7 @@ test("focus follows the setup steps, a check-in, and the tabs", async ({ page })
 test("focus is kept when a note is removed, restored, edited or skipped", async ({ page }) => {
   await start(page);
   await press(button(page, "Skip this check-in"));
-  await expect(heading(page, "Kumusta")).toBeFocused();
+  await expect(heading(page, "How was your Sunday mass?")).toBeFocused();
   await press(page.getByRole("link", { name: "My notes" }));
   const note = page.getByRole("region", { name: "Family dinner" });
   await press(button(note, "Remove"));
@@ -75,6 +75,7 @@ test("focus is kept when a note is removed, restored, edited or skipped", async 
 
 test("focus follows the questionnaire and the safety screen", async ({ page }) => {
   await start(page);
+  await press(button(page, "Good"));
   await press(page.getByRole("link", { name: "Answer now" }));
   await expectHeading(page, "Two questions");
   const question = page.getByRole("region", { name: "Question" }).getByRole("heading");
@@ -187,7 +188,7 @@ test("the longest notes print compactly, with nothing cut", async ({ page, brows
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText("Sent to your doctor")).toBeVisible();
   await page.goto("/doctor");
-  const tap = page.getByRole("region", { name: "Tap and words" });
+  const tap = page.getByRole("list", { name: "All shared check-ins" });
   await expect(tap.getByRole("listitem")).toHaveCount(calendar.length);
   const pdf = await page.pdf({ format: "A4", margin, path: info.outputPath("long.pdf") });
   console.log(`longest notes: ${calendar.length} check-ins print on ${pages(pdf)} page(s)`);
@@ -242,12 +243,12 @@ test("home holds together at 200% text", async ({ page }) => {
     expect(await collisions(week.getByRole("listitem")), `week, ${state}`).toEqual(clean);
     expect(await collisions(week.locator("li > span[aria-hidden] > *")), `week parts, ${state}`).toEqual(clean);
     expect(await collisions(page.getByRole("navigation", { name: "Main" }).getByRole("link")), `nav, ${state}`).toEqual(clean);
-    const hotline = page.locator("main p").filter({ hasText: "Need to talk" });
+    const hotline = page.getByRole("complementary", { name: "Crisis hotline" });
     expect(await hotline.evaluate((p) => p.getBoundingClientRect().right - p.querySelector("a")!.getBoundingClientRect().right), `hotline, ${state}`).toBeGreaterThanOrEqual(0);
     // The fixed bar must not hide the end of the page. Its new height arrives a frame after the text grows, so this is retried.
     await expect(async () => {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
+      const bar = (await hotline.boundingBox())!;
       const last = (await page.locator("details summary").boundingBox())!;
       expect(last.y + last.height, state).toBeLessThanOrEqual(bar.y + 1);
     }).toPass({ timeout: 3000 });
@@ -267,7 +268,7 @@ test("home holds together at 200% text", async ({ page }) => {
   await big(page);
   await expect(async () => {
     const approve = (await button(page, "Approve and show my doctor").boundingBox())!;
-    const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
+    const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
     expect(approve.y + approve.height, "approve button above the bar").toBeLessThanOrEqual(bar.y + 1);
     // A control focused by keyboard must scroll in clear of the button and the bar.
     const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));

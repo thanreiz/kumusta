@@ -24,6 +24,6 @@ test("three demo moments, end to end", async ({ page }) => {
   await page.getByRole("button", { name: "Open the doctor page" }).click();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
   expect(Date.now() - started).toBeLessThan(15_000);
-  await expect(page.getByRole("region", { name: "Tap and words" })).toContainText("really tired");
+  await expect(page.getByRole("region", { name: "Shared check-ins" })).toContainText("really tired");
   expect(errors).toEqual([]);
 });

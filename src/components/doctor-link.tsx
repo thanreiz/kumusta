@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { LINK_KEY } from "@/lib/session-types";
 import { useStored } from "@/lib/store";
@@ -16,34 +15,32 @@ export function SyncStarter() {
 export const BAD_INVITE = "That invite didn't work. It may have ended or been used. Ask your doctor for a new one.";
 
 /** Says who can see the approved notes, and lets the patient leave. */
-export function DoctorLink({ home }: { home?: boolean }) {
-  const onHome = usePathname() === "/";
+export function DoctorLink() {
   const link = parseLink(useStored(LINK_KEY));
   const { waiting, failed } = useSyncStatus();
   const dialog = useRef<HTMLDialogElement>(null);
-  // The check-in page shows it in its own header.
-  if (onHome !== Boolean(home) || (!link && !waiting && !failed)) return null;
+  if (!link && !waiting && !failed) return null;
 
   return (
-    <div className={`no-print flex flex-wrap items-center justify-end gap-2 ${home ? "ml-auto" : "mx-auto w-full max-w-md px-4 pt-3"}`}>
+    <>
       {link ? (
         <button
           type="button"
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-xs font-semibold text-accent-strong"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-field text-left text-xs text-on-night-muted hover:text-on-night wide:text-sm"
           onClick={() => dialog.current?.showModal()}
         >
           <Icon name="person" className="size-4" />
           Connected to {link.doctor}
         </button>
       ) : null}
-      <p role="status" className="w-full text-sm text-muted empty:hidden">
+      <p role="status" className="w-full pb-2 text-sm text-on-night-muted empty:hidden">
         {waiting ? "Saved on this device. We'll keep trying to send it to the doctor page." : failed ? BAD_INVITE : null}
       </p>
       {link ? (
-        <dialog ref={dialog} aria-labelledby="leave-title" className="m-auto w-[calc(100%-2rem)] max-w-sm bg-transparent text-ink backdrop:bg-black/50">
+        <dialog ref={dialog} aria-labelledby="leave-title" className="m-auto w-[calc(100%-2rem)] max-w-sm bg-transparent text-ink backdrop:bg-backdrop">
           <Card>
-            <h2 id="leave-title" className="font-semibold">
+            <h2 id="leave-title" className="text-lg">
               Leave {link.doctor}? They will no longer see your notes.
             </h2>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -55,6 +52,6 @@ export function DoctorLink({ home }: { home?: boolean }) {
           </Card>
         </dialog>
       ) : null}
-    </div>
+    </>
   );
 }

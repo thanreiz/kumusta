@@ -4,6 +4,7 @@ import { expectFits, start, watchConsole } from "./helpers";
 test("two questions, no score shown to the patient; item 9 opens the safety screen", async ({ page }) => {
   const errors = watchConsole(page);
   await start(page);
+  await page.getByRole("button", { name: "Good", exact: true }).click();
   await page.getByRole("link", { name: "Answer now" }).click();
   await page.getByRole("button", { name: "Several days" }).click();
   await expect(page.getByText("2 of 2")).toBeVisible();

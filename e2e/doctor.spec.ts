@@ -19,8 +19,9 @@ test("doctor sees nothing until approval, then one page", async ({ page, browser
   await starters.getByText("Why this?").first().click();
   await expect(starters.locator("details[open] li").first()).toBeVisible();
   await expect(page.getByText("1 withheld by the patient")).toBeVisible();
-  await expect(page.getByRole("region", { name: "What the patient wants to talk about" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Tap and words" })).toBeVisible();
+  const list = page.getByRole("list", { name: "All shared check-ins" }).getByRole("listitem");
+  await expect(list.filter({ hasText: "The patient wants to talk about this" })).toHaveCount(1);
+  await expect(list.filter({ hasText: "Tap and words differ" }).first()).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/\b(Bea|Paolo|Migs|Liza|Pasig|Kapitolyo|EDSA|BGC)\b/);
   await expectFits(page);
   await page.screenshot({ path: `test-results/shots/doctor-${info.project.name}.png`, fullPage: true });

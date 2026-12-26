@@ -15,9 +15,9 @@ export function Steps({ reached }: { reached: 1 | 2 }) {
           aria-current={i === reached - 1 ? "step" : undefined}
           className={`relative flex flex-1 flex-col items-center gap-2 text-center text-sm font-semibold ${
             i < reached ? "" : "text-muted"
-          } ${i ? "before:absolute before:top-[17px] before:right-[calc(50%+24px)] before:left-[calc(-50%+24px)] before:h-0.5 before:bg-line" : ""}`}
+          } ${i ? "before:absolute before:top-[17px] before:right-[calc(50%+24px)] before:left-[calc(-50%+24px)] before:h-0.5 before:bg-field" : ""}`}
         >
-          <span className={`grid size-9 place-items-center rounded-full border-2 ${i < reached ? "border-accent bg-accent text-white" : "border-line bg-surface"}`}>
+          <span className={`grid size-9 place-items-center rounded-full border-2 ${i < reached ? "border-accent bg-accent text-on-accent" : "border-field bg-surface"}`}>
             {i < reached ? <Icon name="check" className="size-5" /> : <span aria-hidden="true">{i + 1}</span>}
           </span>
           <span data-label={label} className="after:content-[attr(data-label)]" />

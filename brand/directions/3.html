@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Direction 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=block"><link rel="stylesheet" href="base.css">
+<style>
+:root{--ink:#14181f;--red:#c8201f;--blue:#1d3f94;--muted:#525a66;--rule:#14181f;--good:#a5dcae;--okay:#ffdc7a;--hard:#bcc8f5}
+body{background:var(--blue);color:var(--ink);font:400 15px/1.35 Archivo,sans-serif;display:flex;flex-direction:column}
+::selection{background:var(--okay)}:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
+.good{--c:var(--good)}.okay{--c:var(--okay)}.hard{--c:var(--hard)}
+.face circle{fill:var(--c)}.face path{stroke:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:0 16px;height:50px}
+.top h1{font-size:21px;font-weight:800;font-stretch:110%}.doctor{gap:6px;font-size:14px}.doctor .i{width:18px}
+.leaf{margin:0 12px;background:#fff;position:relative;box-shadow:0 5px 0 -1px #d5dcec,0 10px 0 -2px #a9b6d6,0 18px 24px #0b1c4a66}
+.stub{height:16px;background:var(--red);position:relative}
+.stub:after{content:"";position:absolute;inset:100% 0 auto;height:8px;background:radial-gradient(circle at 8px 0,var(--red) 4px,#0000 4.6px) 0 0/16px 8px repeat-x}
+.page{padding:20px 16px 16px;position:relative}
+.date{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted);line-height:1.25}
+.num{font-size:60px;line-height:.8;font-weight:900;font-stretch:68%;letter-spacing:-.03em;color:var(--red);padding:5px 0}
+.date b{display:block;color:var(--red);font-size:18px;font-weight:800}
+.skip{position:absolute;right:6px;top:14px;width:44px;color:var(--muted)}
+h2{font-size:49px;line-height:.98;font-weight:900;font-stretch:80%;letter-spacing:-.02em;margin-top:14px}
+[data-state=long] .page h2{font-size:27px;line-height:1.05}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);border-block:2px solid var(--rule)}
+.answer{background:var(--c);height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:800;font-size:24px;font-stretch:88%;transition:filter .15s}
+.answer+.answer{border-left:2px solid var(--rule)}.answer:hover{filter:saturate(1.35) brightness(.97)}.answer .bare{width:62px}
+.more{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 16px}
+.add{gap:8px;font-weight:700;font-size:16px;color:var(--blue)}.mute,.later{color:#414957;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.line{padding-top:12px}.line .box{margin-top:4px;border:1.5px solid var(--ink);padding:10px;font-size:16px}.count{text-align:right;color:var(--muted);font-size:14px}
+.days{list-style:none;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin:28px 12px 12px}
+.days li{background:#fff;text-align:center;font-size:12.500px;line-height:1.3;padding:10px 2px 6px;mask:radial-gradient(circle at 5px 0,#0000 2.6px,#000 3.1px) 0 0/10px 100% repeat-x}
+.days .face{width:26px;display:block;margin:3px auto 1px}.days b{font-weight:800}
+.short{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 12px 10px;padding:0 0 0 4px;color:#fff;font-size:14px}.short div{display:flex;flex:none;gap:4px}.now{font-weight:700}.short .later{color:#dfe6fa}
+.dock{position:sticky;bottom:0;margin-top:auto;background:#fff}
+.hotline{gap:8px;justify-content:center;border-bottom:1px solid #b9bec6;font-size:14px;padding:0 10px}.hotline .i{width:20px}.hotline a{font-weight:800;line-height:48px;color:var(--blue)}
+nav{display:grid;grid-template-columns:repeat(4,1fr)}nav a{flex-direction:column;justify-content:center;min-height:58px;font-size:12px;color:var(--muted);gap:1px;font-weight:500}nav a[aria-current]{color:var(--blue);font-weight:800;box-shadow:inset 0 3px var(--blue)}
+[data-state=empty] .leaf{flex:1;margin-bottom:36px;display:flex;flex-direction:column}.nothing,.saved{margin:auto 0;padding:24px 16px 56px}.nothing p{margin-top:14px;font-size:17px;color:var(--muted);text-wrap:balance}.nothing h2,.saved h2{margin:0}.saved .add{margin-top:16px;border:1.5px solid var(--blue);padding:0 20px}
+@media(min-width:900px){
+ body{min-height:100vh}.top{height:72px;padding:0 40px}.top h1{font-size:27px}.doctor{margin:0 auto 0 28px}
+ nav{display:flex;align-self:stretch}nav a{flex-direction:row;gap:8px;padding:0 16px;color:#fff!important;font-size:15px}nav a[aria-current]{box-shadow:inset 0 -4px #fff}
+ .wall{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:36px;padding:8px 40px 32px;align-items:stretch}
+ .leaf{margin:0;display:flex;flex-direction:column}.stub{height:20px}
+ .page{flex:1;padding:24px 36px;display:flex;flex-direction:column;justify-content:center}.num{font-size:84px}.date{font-size:18px}.date b{font-size:25px}h2{font-size:92px;margin-top:20px}[data-state=long] .page h2{font-size:42px}.skip{right:20px;top:24px}
+ .answer{height:168px;font-size:34px}.answer .bare{width:88px}.more{padding:6px 36px}
+ .days{margin:0;grid-auto-flow:row;gap:10px}.days li{display:grid;grid-template-columns:62px 1fr auto;align-items:center;text-align:left;gap:8px;padding:12px 14px 10px;min-height:70px;font-size:15px}.days .m{display:flex;align-items:center;gap:6px}.days .face{margin:0;width:30px}
+ .side{display:flex;flex-direction:column;gap:14px}.short{margin:0;padding:0;flex-direction:column;align-items:flex-start;gap:0;font-size:15px}.short div{gap:18px}.hotline{margin-top:auto;border:0;background:#fff;padding:8px 14px;flex-wrap:wrap;justify-content:flex-start;font-size:15px}.hotline a{width:100%;text-align:center;border:2px solid;line-height:42px;text-decoration:none}
+ [data-state=empty] .leaf{margin:0}[data-state=empty] .page{flex:none}.nothing,.saved{padding:0 36px 48px}.nothing p{font-size:22px}
+}
+</style></head><body><script src="core.js"></script><script>
+const wide=()=>matchMedia("(min-width:900px)").matches;
+// Only days with a check-in are kept as torn leaves, so a quiet day never shows up as a gap.
+const days=()=>K.state==="empty"?"":`<ul class="days" aria-label="This week">${K.week.filter(d=>d.tap).map(d=>wide()?`<li><b>${d.d} ${d.n}</b><span>${d.title}</span><span class="m">${K.face(d.tap)}${K.words[d.tap]}</span></li>`:`<li><b>${d.d} ${d.n}</b>${K.face(d.tap)}${K.words[d.tap]}</li>`).join("")}</ul>`;
+const leaf=(s)=>`<main class="leaf"><div class="stub" aria-hidden="true"></div><section class="page">${s==="ask"?K.skip():""}<div class="date"><span class="num">27</span><p><b>Sunday</b>December 2026${s==="ask"?`, ${K.time}`:""}</p></div>${s==="ask"?`<h2>${K.question}</h2>${K.note()}`:""}</section>${s==="ask"?`${K.answers(K.bareFace)}<div class="more">${K.add()}${K.mute()}</div>`:s==="saved"?K.done():K.nothing()}</main>`;
+K.mount((s)=>`<header class="top"><h1>Kumusta</h1>${K.doctor()}${wide()?K.nav():""}</header>
+${wide()?`<div class="wall">${leaf(s)}<div class="side">${days()}${K.short()}${K.hotline()}</div></div>`:`${leaf(s)}${days()}${K.short()}<div class="dock">${K.hotline()}${K.nav()}</div>`}`)
+</script></body></html>

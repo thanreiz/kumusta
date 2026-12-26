@@ -239,7 +239,7 @@ test("delete: the card is last before the hotline, and Keep and Escape change no
     await page.evaluate(() => {
       const cards = [...document.querySelectorAll("main section")].filter((s) => !s.closest("dialog"));
       const last = cards[cards.length - 1];
-      const phone = document.querySelector('main a[href="tel:1553"]')!;
+      const phone = document.querySelector('a[href="tel:1553"]')!;
       return { title: last.querySelector("h2, h3")?.textContent, beforeHotline: Boolean(last.compareDocumentPosition(phone) & Node.DOCUMENT_POSITION_FOLLOWING) };
     }),
   ).toEqual({ title: "Delete my data", beforeHotline: true });

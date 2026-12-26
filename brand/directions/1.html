@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Direction 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600&display=block"><link rel="stylesheet" href="base.css">
+<style>
+:root{--night:#123f3d;--bg:#f3f8f7;--ink:#17302f;--muted:#4d6361;--teal:#1f6f6a;--gold:#f2a93b;--pale:#fdeccb;--good:#8fcf9f;--okay:#f6cf73;--hard:#a9b8ea;--edge:#5f7d7a}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 Poppins,sans-serif;padding-bottom:130px}
+h1,h2{font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.12}
+::selection{background:var(--pale)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.face circle{fill:var(--c)}.face path{stroke:var(--ink)}
+.good{--c:var(--good)}.okay{--c:var(--okay)}.hard{--c:var(--hard)}
+.sky{background:var(--night);color:#fff;padding:2px 0 12px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:48px}
+.top h1{font-size:21px}
+.doctor{gap:6px;font-size:13px;font-weight:500;color:#d5e8e5}.doctor .i{width:18px}
+.strand{position:relative;padding:0 8px}
+.strand>svg{position:absolute;inset:0 0 auto;width:100%;height:40px}
+.days{list-style:none;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center;position:relative}
+.days li{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.35;color:#d5e8e5}
+.days .cord{width:2px;height:9px;background:var(--gold)}
+.days .face,.days .parol{width:32px;margin-bottom:2px}.days .parol{width:34px;margin:0 auto 1px}.days .parol .ring{stroke:#8fd0c8}
+.days .today{color:#fff;font-weight:600}
+main{padding:26px 16px 16px;position:relative}
+.ask{text-align:center;position:relative}
+.skip{position:absolute;right:-8px;top:-10px;width:44px;color:var(--muted)}
+.when{color:var(--muted);font-size:14px}
+.ask h2,.nothing h2{font-size:36px;margin:4px 12px 18px}.nothing h2{font-size:30px;margin-inline:0}
+[data-state=long] .ask h2{font-size:21px;margin-inline:24px}.line~.mute{min-height:44px}.ask>.line{margin-bottom:14px}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.answer{padding:0 0 8px;display:flex;flex-direction:column;align-items:center;font:700 20px Montserrat;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.answer:hover{transform:translateY(-4px)}.answer:active{transform:scale(.96)}
+.star{width:100%;max-width:124px}.star .body{fill:var(--c);stroke:var(--c)}.star .edge{fill:none;stroke:var(--teal)}.star .disc{fill:#fff;stroke:var(--teal);stroke-width:3.5}.star .ink{stroke:var(--ink)}
+.more{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:16px;flex-wrap:wrap}
+.add{gap:8px;border:1.5px solid var(--teal);color:var(--teal);border-radius:14px;padding:0 18px;font-weight:600}
+.mute,.later{color:var(--muted);text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.line{text-align:left;font-size:14px;width:100%}.line .box{margin-top:4px;padding:10px;border:1.5px solid var(--edge);border-radius:12px;background:#fff;font-size:16px}.count{text-align:right;color:var(--muted)}
+.short{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:24px;padding-top:14px;border-top:1px solid #cfdfdc;font-size:14px}
+.short div{display:flex;gap:10px;flex:none}.now{font-weight:600;color:var(--teal)}
+.hotline{gap:10px;background:#fdf5f3;border-top:1px solid #ecd5d0;color:#8f281c;padding:4px 12px 4px 16px;font-size:14px}.hotline span{flex:1;line-height:1.25}.hotline a{font-weight:600;line-height:44px;padding:0 14px;white-space:nowrap;text-decoration:none;border:1.5px solid;background:#fff;border-radius:12px;line-height:42px!important}
+.dock{position:fixed;inset:auto 0 0}nav{background:#fff;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #cfdfdc;padding:4px 8px}
+nav a{flex-direction:column;justify-content:center;min-height:56px;font-size:12px;color:var(--muted);font-weight:500;gap:2px}
+nav a[aria-current]{color:var(--teal);font-weight:600}
+.nothing,.saved{text-align:center;padding:16px 0}[data-state=empty] main{min-height:calc(100dvh - 360px);display:grid;align-items:center}.nothing p{color:var(--muted);max-width:34ch;margin:auto}
+.parol{width:150px;display:block;margin:0 auto 8px}.parol .ring{stroke:var(--teal)}.parol .gold{fill:var(--gold);stroke:var(--gold)}.parol .disc{fill:var(--pale)}.parol .ink{stroke:var(--ink)}
+.saved h2{font-size:36px;margin-bottom:12px}.saved .add{margin:auto}
+@media(min-width:900px){
+ body{padding:0;min-height:100vh;display:flex;flex-direction:column}
+ .sky{padding:0 0 24px}.top{height:76px;padding:0 330px 0 48px}.top h1{font-size:26px}
+ nav{position:absolute;inset:14px 48px auto auto;background:none;border:0;display:flex;gap:4px}nav a{flex-direction:row;min-height:48px;padding:0 12px;color:#d5e8e5;font-size:14px;border-radius:12px}nav a[aria-current]{color:#fff;background:#1f5c58}
+ nav{z-index:1}.top{padding-right:560px}
+ .strand{padding:0 48px;margin-top:8px}.days .face{width:50px}.days .parol{width:56px}.days li{font-size:14px}
+ main{flex:1;display:grid;grid-template-columns:1fr;align-content:space-between;padding:32px 48px 24px;gap:20px}
+ .ask{width:760px;margin:auto}.ask h2,.nothing h2{font-size:48px;margin-bottom:20px}[data-state=long] .ask h2{font-size:30px}
+ .star{max-width:168px}.answer{font-size:24px}
+ .dock{display:contents}.foot{width:760px;margin:0 auto}.short{margin:0;padding:12px 0 0}.hotline{order:3;justify-content:center;position:sticky;bottom:0}.hotline span{flex:none}
+ [data-state=long] .star{max-width:130px}
+}
+.host{padding-top:22px}.host .parol{width:120px;margin:auto}.host .ring{stroke:#8fd0c8!important}
+</style></head><body><script src="core.js"></script><script>
+// Only days with a check-in hang on the string, plus today, so a quiet day never shows up as a gap.
+const shown=K.week.filter(d=>d.tap||d.today);
+K.mount((s)=>`<header class="sky"><div class="top"><h1>Kumusta</h1>${K.doctor()}</div>
+<div class="strand"><svg viewBox="0 0 700 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q350 44 700 4" fill="none" stroke="#f2a93b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+${s==="empty"&&K.state==="empty"?`<div class="host">${K.parol()}</div>`:`<ul class="days" aria-label="This week">${shown.map((d,i)=>{const t=(i+.5)/shown.length;return `<li class="${d.today?"today":""}" style="padding-top:${Math.round(4+80*t*(1-t))}px"><i class="cord"></i>${d.tap?K.face(d.tap):K.parol()}<span>${d.l} ${d.n}</span><span>${d.tap?K.words[d.tap]:"Today"}</span></li>`}).join("")}</ul>`}</div></header>
+<main>${s==="ask"?`<section class="ask">${K.skip()}<p class="when">${K.when}</p><h2>${K.question}</h2>${K.note()}${K.answers(K.star)}<div class="more">${K.add()}${K.mute()}</div></section>`:s==="saved"?`<section class="ask">${K.parol(1)}${K.done()}</section>`:`<section class="ask">${K.state==="empty"?"":K.parol()}${K.nothing()}</section>`}
+<div class="foot">${K.short()}</div></main><div class="dock">${K.hotline()}${K.nav()}</div>`)
+</script></body></html>

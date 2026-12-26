@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before the consult, Kumusta</title>
+<link rel="icon" href="../logo/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+.side { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); }
+.side ul { display: flex; gap: var(--space-1); }
+.side li a { min-height: var(--tap); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-field); text-decoration: none; font-size: var(--text-sm); color: var(--color-on-night-muted); }
+.side li a:hover, .side li a[aria-current] { background: var(--color-night-raised); color: var(--color-on-night); }
+.side .status, .side .who { display: none; }
+.head { padding: var(--space-3) var(--space-4) var(--space-5); display: grid; gap: var(--space-1); }
+.head h1 { font-size: var(--text-2xl); }
+.head p { font-size: var(--text-sm); color: var(--color-on-night-muted); }
+.head { grid-template-columns: minmax(0, 1fr) auto; }
+.head p { grid-column: 1 / -1; text-wrap: pretty; }
+.head .btn { grid-column: 2; grid-row: 1; width: var(--tap); padding: 0; }
+.head .btn span { display: none; }
+.shared { padding: 0; overflow: hidden; }
+.shared h2 { padding: var(--space-4) var(--space-4) var(--space-3); }
+.shared .sky p { padding: 0 var(--space-4) var(--space-3); margin-top: calc(-1 * var(--space-2)); font-size: var(--text-sm); color: var(--color-on-night-muted); }
+.shared .entries { padding: var(--space-2) var(--space-4); }
+.body { display: grid; gap: var(--space-8); padding: var(--space-5) var(--space-4) var(--space-8); }
+.body > * { min-width: 0; }
+.main, .aside { display: contents; }
+.main > .card { order: 1; } .foot { order: 2; }
+@media (min-width: 900px) { .main, .aside { display: grid; gap: var(--space-8); align-content: start; } }
+h2 { font-size: var(--text-xl); }
+.aside h2 { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+.foot { font-size: var(--text-sm); color: var(--color-muted); }
+.waiting { min-height: 50vh; align-content: center; }
+@media (min-width: 900px) {
+  body { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .side { grid-row: 1 / -1; position: sticky; top: 0; height: 100dvh; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--space-6); padding: var(--space-5) var(--space-3); }
+  .side .logo { padding-left: var(--space-2); font-size: var(--text-xl); } .side .logo svg { width: 2rem; }
+  .side ul { flex-direction: column; }
+  .side li a { padding-block: var(--space-2); }
+  .side .status, .side .who { display: block; font-size: var(--text-xs); color: var(--color-on-night-muted); }
+  .side .who { margin-top: auto; padding: 0 var(--space-2); }
+  .head { padding: var(--space-6) var(--space-8) var(--space-5); }
+  .head .btn { width: auto; padding: 0 var(--space-5); } .head .btn span { display: inline; }
+  .shared .garland { padding-inline: var(--space-4); }
+  .shared h2, .shared .sky p, .shared .entries { padding-inline: var(--space-6); }
+  .body { grid-template-columns: minmax(0, 1fr) 19rem; gap: var(--space-8); padding: var(--space-6) var(--space-8) var(--space-10); max-width: var(--page); }
+}
+</style>
+</head>
+<body>
+<script src="../art.js"></script>
+<script>
+// Stress test for data. ?state=normal | long (30 check-ins, long words) | empty (nothing approved) | loading
+// Ana is made up. Names and places are already replaced, as they are for the doctor.
+const state = new URLSearchParams(location.search).get("state") || "normal";
+const long = state === "long";
+let entries = [
+  ["Mon, Dec 14", "Commute home", "hard", "Packed MRT, two hours before I got home."],
+  ["Tue, Dec 15", "Client presentation", "okay", "We got through it. I'm really tired, I barely slept last night."],
+  ["Wed, Dec 16", "Lunch with a friend", "good", "So nice talking with a friend, it had been a long time."],
+  ["Thu, Dec 17", "Overtime", "hard", "I did the report for a coworker again."],
+  ["Fri, Dec 18", "Office Christmas party", "okay", "Kept smiling, but I wanted to go home to a place."],
+  ["Sun, Dec 20", "Family dinner", "okay", ""],
+  ["Wed, Dec 23", "Coffee with a friend", "good", "Had coffee with a friend in a place, I felt lighter."],
+  ["Thu, Dec 24", "Christmas Eve dinner", "okay", "They all looked happy. I just felt not myself."],
+  ["Fri, Dec 25", "Lunch with a relative", "hard", "Tita asked again when I am getting married. I cried in the restroom."],
+  ["Sat, Dec 26", "Get-together with friends in a place", "good", ""],
+];
+if (long) entries = [...entries, ...entries, ...entries].map((e, i) => (i % 7 === 3 ? [e[0], "Get-together with friends in a place and the whole family after the late Sunday mass, then the drive home", e[2], "Aaaaaaahhhhhhh".repeat(20)] : e));
+const quote = (e) => (e[3] ? `“${e[3]}”` : "No note");
+const hung = matchMedia("(min-width: 900px)").matches ? 10 : 6; // as many as fit on one string
+const starters = [
+  ["They marked this as what they most want to talk about:", "Lunch with a relative", quote(entries[8]), "Start there?", [8]],
+  ["They tapped “okay” after Christmas Eve dinner but wrote", "", quote(entries[7]), "How was that for them?", [7, 4]],
+  ["Sleep came up:", "", long ? `“${"Aaaaaaahhhhhhh".repeat(20)}”` : quote(entries[1]), "How has sleep been?", [1]],
+];
+const mood = (t) => `<span class="mood">${Art.face(t)}${Art.words[t]}</span>`;
+const tag = (i) => (i === 8 ? "The patient wants to talk about this" : i === 7 || i === 4 ? "Tap and words differ" : "");
+const entry = (e, i) => `<li id="e${i}">${mood(e[2])}<div>${Art.fold(quote(e), `<p class="muted small">${e[0]}, ${e[1]}</p>`)}${tag(i) ? `<p class="tag">${tag(i)}</p>` : ""}</div></li>`;
+const side = `<aside class="side sky no-print">${Art.logo()}<nav aria-label="Patients"><ul><li><a href="#" aria-current="page">${Art.icon("people")}<span>Ana<span class="status">${state === "empty" ? "Connected, no notes yet" : "Notes ready"}</span></span></a></li><li><a href="#">${Art.icon("clipboard")}Staff log</a></li></ul></nav><p class="who">Dr. Lim<br>Demo data</p></aside>`;
+const band = (after) => `<header class="band sky"><div class="head"><h1>Before the consult</h1><p>Ana (made-up patient). Consult Tue, Dec&nbsp;29, 10:00&nbsp;AM.</p>${after}</div></header>`;
+const string = () => Art.garland(entries.slice(-hung).map((e, i) => ({ art: Art.face(e[2]), top: e[0].slice(0, 3) + " " + e[0].slice(-2), sub: Art.words[e[2]], href: "#e" + (entries.length - hung + i) })), "Shared check-ins, jump to one");
+const ready = () => `${band(`<p>${entries.length} check-ins shared, 1 withheld by the patient. Approved Sun, Dec 27, 8:10&nbsp;PM.</p><button type="button" class="btn btn-secondary no-print" onclick="print()" aria-label="Print">${Art.icon("print")}<span>Print</span></button>`)}
+<main class="body"><div class="main"><section aria-labelledby="h1"><h2 id="h1">Conversation starters</h2><ol class="starters">${starters.map(([lead, topic, words, ask, src], i) => `<li${i ? "" : ' class="first"'}><span class="n" aria-hidden="true">${i + 1}</span><div><p class="lead">${lead}</p>${topic ? `<p class="ask">${topic}</p>` : ""}${Art.fold(words)}<p class="ask">${ask}</p><details class="why no-print"${long && i === 1 ? " open" : ""}><summary>Why this?${Art.icon("chevron")}</summary><ul>${src.map((s) => `<li style="display:block;padding:0;border:0"><span class="muted">${entries[s][0]}, ${entries[s][1]}, tapped “${entries[s][2]}”:</span> ${entries[s][3] || "no note"}</li>`).join("")}</ul></details></div></li>`).join("")}</ol></section>
+<section class="card shared" aria-labelledby="h5"><div class="sky"><h2 id="h5">Shared check-ins</h2>${entries.length > hung ? `<p class="no-print">The latest ${hung} hang here. All ${entries.length} are below.</p>` : ""}${string()}</div><ol class="entries">${entries.map((e, i) => entry(e, i)).reverse().join("")}</ol></section></div>
+<div class="aside"><section><h2>In the patient's own words</h2><blockquote>“I get nervous when I have to explain everything from the start.”</blockquote></section>
+<section><h2>PHQ-2</h2><dl class="totals"><div><dt class="muted small">Latest, Sun, Dec 20</dt><dd>3 <span>of 6</span></dd></div><div><dt class="muted small">Before that, Sun, Dec 13</dt><dd>2 <span>of 6</span></dd></div></dl></section>
+<p class="foot">Written from the patient's own check-ins. Not a diagnosis. Names and places are replaced.</p></div></main>`;
+const waiting = () => `${band("")}<main class="empty waiting">${Art.parol("blank")}<h2>Waiting for the patient</h2><p>Nothing is shown until the patient reviews their notes and approves them.</p></main>`;
+const loading = () => `${band("")}<main class="body" role="status" aria-label="Loading"><div class="main">${"<p class='skeleton'></p>".repeat(6)}</div></main>`;
+document.body.innerHTML = side + (state === "empty" ? waiting() : state === "loading" ? loading() : ready());
+</script>
+</body>
+</html>

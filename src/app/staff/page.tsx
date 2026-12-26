@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/art";
+import { StaffHeader } from "@/components/doctor/header";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
-import { Heading } from "@/components/focus";
 import { Card } from "@/components/ui";
 import { useCare, type Care } from "@/lib/care";
 import { swapped } from "@/lib/deidentify";
@@ -16,7 +16,7 @@ import { formatWhen } from "@/lib/time";
 function List({ title, items, empty }: { title: string; items: Log[]; empty: string }) {
   return (
     <Card label={title}>
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="text-lg">{title}</h2>
       <div aria-live="polite">
         {items.length === 0 ? (
           <p className="mt-2 flex items-center gap-2 text-sm text-muted">
@@ -26,7 +26,7 @@ function List({ title, items, empty }: { title: string; items: Log[]; empty: str
         ) : (
           <ul className="mt-2 flex flex-col gap-2 text-sm">
             {items.map((l, i) => (
-              <li key={i} className="rounded-btn border border-line p-2">
+              <li key={i} className="border-line py-2 not-first:border-t">
                 Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : l.eventId === "phq" ? "depression questionnaire" : l.eventId === "about" ? "their own words at the start" : "an edit to a learned pattern"}
               </li>
             ))}
@@ -86,10 +86,7 @@ export default function Staff() {
   if (!state || !care) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
   return (
     <Shell current="staff" care={care} state={state}>
-      <div>
-        <Heading className="text-2xl font-bold md:text-[28px]">Clinic staff log</Heading>
-        <p className="mt-1 text-sm text-muted">Demo view. Ana is made up, and nobody is contacted.</p>
-      </div>
+      <StaffHeader />
       <Body care={care} state={state} />
     </Shell>
   );
