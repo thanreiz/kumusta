@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DeleteData } from "@/components/delete-data";
 import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
 import { editPattern, forgetPattern, patterns, type Pattern } from "@/lib/learned";
 import { update, useAppState } from "@/lib/store";
@@ -80,6 +81,7 @@ export default function Learned() {
         </fieldset>
       </Card>
       {list.length ? list.map((p) => <Item key={p.id} pattern={p} />) : <Card>Nothing to say yet.</Card>}
+      <DeleteData />
       <HotlineBanner />
     </Screen>
   );

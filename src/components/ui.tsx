@@ -1,20 +1,21 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 import { Icon } from "./art";
 import { Heading } from "./focus";
 
-type Variant = "primary" | "secondary" | "quiet";
+type Variant = "primary" | "secondary" | "quiet" | "danger";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-white hover:bg-accent-strong shadow-soft",
   secondary: "bg-surface text-ink border border-line hover:border-accent",
   quiet: "text-muted hover:text-ink underline underline-offset-4",
+  danger: "bg-danger text-white shadow-soft",
 };
 
 export function Button({
   variant = "primary",
   className = "",
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+}: ComponentProps<"button"> & { variant?: Variant }) {
   return (
     <button
       type="button"

@@ -53,4 +53,4 @@ The build plan asks for an owner approval before each design and merge. The firs
 ## 2026-12-25: Safe live AI and deleting data
 
 - Live AI needs both an API key and `KUMUSTA_LIVE_AI=on`, and works only for a connected patient: 5 calls per connection and 100 per Manila day, counted in the database before each call. Anything else gets the fixed-rule starters.
-- "Delete my data" clears the browser at once and deletes the server copy, retrying while offline. It has no button yet.
+- "Delete my data" clears the browser at once and deletes the server copy, retrying while offline.
