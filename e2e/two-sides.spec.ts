@@ -43,13 +43,15 @@ test("doctor invites, patient accepts and approves, doctor sees it, an edit clos
   await patient.getByRole("button", { name: /jump to the evening before/ }).click();
   await patient.getByRole("region", { name: "Commute home" }).last().getByRole("button", { name: "Remove" }).click();
   await patient.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await patient.getByRole("button", { name: "Back to my notes" }).click();
   await expect(doctor.getByText("Notes ready")).toBeVisible({ timeout: 5000 });
   await expect(doctor.getByRole("region", { name: "Conversation starters" })).toBeVisible();
-  await expect(doctor.getByText("1 withheld by the patient")).toBeVisible();
+  await expect(doctor.getByText("1 withheld").filter({ visible: true })).toBeVisible();
   await expect(doctor.locator("main")).not.toContainText(names);
 
   await patient.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: "Remove" }).click();
-  await expect(doctor.getByText("Waiting for the patient")).toBeVisible({ timeout: 5000 });
+  await expect(doctor.getByText("Ana changed the notes. Waiting for a new OK.")).toBeVisible({ timeout: 5000 });
+  await expect(doctor.getByText("Waiting for a new OK", { exact: true })).toBeVisible();
   await expect(doctor.getByRole("region", { name: "Conversation starters" })).toHaveCount(0);
 
   expect(sent.join("\n")).not.toContain("Packed MRT");
@@ -107,7 +109,7 @@ test("one browser: starting over after an ended session still reaches the doctor
   await page.goto("/demo");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.goto("/demo");
   await page.getByRole("button", { name: "Open the doctor page" }).click();
   await expect(page.getByText("This demo session has ended.")).toBeVisible();
@@ -171,7 +173,7 @@ test("approving while switching to another doctor sends that doctor nothing", as
 
   release();
   await expect(patient.getByRole("button", { name: "Approve and show my doctor" })).toBeEnabled();
-  await expect(patient.getByText("Your doctor has not seen anything yet.")).toBeVisible();
+  await expect(patient.getByText("Dr. Lim has not seen anything.")).toBeVisible();
   await expect(doctor.getByRole("region", { name: "Conversation starters" })).toHaveCount(0);
   await patient.waitForTimeout(4000); // longer than one poll of the doctor page
   await expect(next.getByText("Connected, no notes yet")).toBeVisible();

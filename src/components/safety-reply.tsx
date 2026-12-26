@@ -5,6 +5,9 @@ import { createContext, useContext } from "react";
 /** The answer just given on the safety screen, if any. */
 export const SafetyAnswer = createContext<"yes" | "no" | null>(null);
 
+/** True once something risky was heard. It outlasts the reply, so no lantern smiles straight after. */
+export const Heard = createContext(false);
+
 /** Put it right under the header, so it is in view on every page. */
 export function SafetyReply() {
   const answer = useContext(SafetyAnswer);

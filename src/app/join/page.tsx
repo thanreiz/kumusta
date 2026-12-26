@@ -8,8 +8,9 @@ import { BAD_INVITE } from "@/components/doctor-link";
 import { HotlineBanner } from "@/components/hotline";
 import { BrandBar } from "@/components/nav";
 import { Button, Card, Screen } from "@/components/ui";
-import { PENDING_KEY, inviteFromHash, type PreviewReply } from "@/lib/session-types";
-import { setStored } from "@/lib/store";
+import { LINK_KEY, PENDING_KEY, inviteFromHash, type PreviewReply } from "@/lib/session-types";
+import { setStored, useStored } from "@/lib/store";
+import { mark, parseLink, startSync } from "@/lib/sync";
 
 const onHash = (listener: () => void) => {
   window.addEventListener("hashchange", listener);
@@ -27,6 +28,12 @@ export default function Join() {
   const [result, setResult] = useState<{ key: string; reply: PreviewReply } | null>(null);
   const [declined, setDeclined] = useState<string | null>(null);
   const key = `${invite}:${attempt}`;
+  const link = parseLink(useStored(LINK_KEY));
+  // This device used the code itself. Copying once also finds out whether the doctor has ended the session since.
+  const mine = invite && link?.invite === mark(invite) ? link : null;
+  useEffect(() => {
+    if (mine) startSync();
+  }, [mine]);
 
   useEffect(() => {
     if (!invite) return;
@@ -58,7 +65,12 @@ export default function Join() {
     <>
       <BrandBar />
       <Screen title="Invitation">
-        {invite && declined === invite ? (
+        {mine ? (
+          <>
+            <p role="status">You&apos;re connected to {mine.doctor}.</p>
+            {home}
+          </>
+        ) : invite && declined === invite ? (
           <>
             <p role="status">Okay. Nothing was shared.</p>
             {home}

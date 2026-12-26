@@ -3,38 +3,43 @@
 import Link from "next/link";
 import { Parol } from "@/components/art";
 import { Approved } from "@/components/doctor/approved";
+import { Confirm, Finished } from "@/components/doctor/finish";
 import { Header } from "@/components/doctor/header";
 import { InviteForm, InviteOpen } from "@/components/doctor/invite";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
 import { Steps } from "@/components/doctor/steps";
 import { Card } from "@/components/ui";
-import { useCare, type Care } from "@/lib/care";
+import { CLOSED_KEY, cancelInvite, useCare, type Care } from "@/lib/care";
 import type { Approval, AppState } from "@/lib/state";
-import { useAppState } from "@/lib/store";
+import { PATIENT } from "@/lib/session-types";
+import { useAppState, useStored } from "@/lib/store";
 
-const Page = ({ approval, nested }: { approval: Approval | null; nested?: boolean }) =>
+const Page = ({ approval, nested, changed }: { approval: Approval | null; nested?: boolean; changed?: boolean }) =>
   approval ? (
     <Approved approval={approval} nested={nested} />
   ) : (
     <section aria-label="Waiting" className="flex flex-col items-center gap-3 py-12 text-center">
       <Parol />
-      <h2 className="text-xl">Waiting for the patient</h2>
+      <h2 className="text-xl">{changed ? `${PATIENT} changed the notes. Waiting for a new OK.` : "Waiting for the patient"}</h2>
       <p className="max-w-[34ch] text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
     </section>
   );
 
 /** This browser's own patient, when no patient is connected or the server cannot be reached. */
-const SameDevice = ({ state, nested }: { state: AppState; nested?: boolean }) => (
-  <>
-    <Page approval={state.approval} nested={nested} />
-    <p className="no-print text-sm">
-      <Link href="/notes" className="inline-flex min-h-11 items-center text-muted underline">
-        Back to the patient view (demo)
-      </Link>
-    </p>
-  </>
-);
+function SameDevice({ state, nested }: { state: AppState; nested?: boolean }) {
+  const closed = useStored(CLOSED_KEY);
+  return (
+    <>
+      <Page approval={state.approval} nested={nested} changed={state.everSent && !closed} />
+      <p className="no-print text-sm">
+        <Link href="/notes" className="inline-flex min-h-11 items-center text-muted underline">
+          Back to the patient view (demo)
+        </Link>
+      </p>
+    </>
+  );
+}
 
 /** The approval that is the page's main content, if any. It then brings its own heading. */
 function mainApproval({ session, reply, ended, stale }: Care, state: AppState) {
@@ -101,12 +106,18 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
             <InviteOpen key={session.inviteToken} inviteToken={session.inviteToken} />
           </div>
           <Steps reached={1} />
-          {state.approval ? <SameDevice state={state} nested /> : null}
         </>
       ) : (
         <>
-          <Page approval={reply.approval} />
-          {reply.approval ? null : <Steps reached={2} />}
+          <Page approval={reply.approval} changed={session.ready} />
+          {reply.approval ? null : (
+            <>
+              <Steps reached={2} />
+              <div className="no-print self-center text-center">
+                <Confirm quiet action="End session" question={`End the session with ${PATIENT}? Anything sent, and the staff log, is deleted.`} run={cancelInvite} />
+              </div>
+            </>
+          )}
         </>
       )}
     </>
@@ -120,6 +131,8 @@ export default function Doctor() {
   const { session, reply, ended } = care;
   const inviting = session ? ended || reply?.status === "invited" : !state.consentAt;
   const step = !session ? "none" : ended ? "ended" : reply?.status;
+
+  if (care.finished && !session && !state.approval) return <Finished />;
 
   return (
     <Shell current="patient" care={care} state={state}>

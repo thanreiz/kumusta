@@ -21,6 +21,11 @@
 ## Lantern look
 - nice-to-have: with 200% text the string of lanterns takes two rows, and the second row hangs from nothing.
 
+## One connected story
+- nice-to-have: the doctor cannot send the patient a message. It needs a database change.
+- nice-to-have: "go home to Pasig" becomes "go home somewhere". The place is hidden, but it reads oddly.
+- needs a clinician: a line from the safety screen can appear in the second starter, under one where tap and words differ. Decide whether it should come first.
+
 ## Hackathon polish
 - nice-to-have: no script rule in the Content-Security-Policy, because Next.js uses inline scripts. It needs a nonce per request.
 - nice-to-have: "Mondays / Thursdays / Fridays look harder" are three cards on Learned. They could be one.

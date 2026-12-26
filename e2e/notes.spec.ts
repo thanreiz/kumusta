@@ -19,8 +19,8 @@ test("remove with undo, mark a topic, send the evening before", async ({ page })
   await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: /talk about this/ }).click();
   await expectFits(page);
   await send.click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sent to Dr. Lim." })).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Sent to Dr. Lim." })).toBeVisible();
   expect(errors).toEqual([]);
 });

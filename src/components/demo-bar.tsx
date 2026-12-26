@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { events } from "@/lib/events";
+import { askableEvents } from "@/lib/checkin";
 import { initialState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { leave } from "@/lib/sync";
@@ -13,6 +13,7 @@ export function DemoBar() {
   const state = useAppState();
   if (!state) return null;
   const jump = (now: string) => update((s) => ({ ...s, now }));
+  const askable = askableEvents(state);
   return (
     <details className="no-print mx-auto mb-2 w-full max-w-xl px-4">
       <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">
@@ -28,8 +29,8 @@ export function DemoBar() {
           value=""
           onChange={(e) => e.target.value && jump(e.target.value)}
         >
-          <option value="">Choose an event</option>
-          {events.map((e) => (
+          <option value="">{askable.length ? "Choose an event" : "No event left to ask about"}</option>
+          {askable.map((e) => (
             <option key={e.id} value={e.end}>
               {formatWhen(e.end)}: {e.title}
             </option>

@@ -51,6 +51,13 @@ type Hit = { start: number; end: number; label: string };
 
 const FRIEND = "a friend";
 const PLACE = "a place";
+// A listed place after one of these reads better as "somewhere": "friends somewhere", not "friends in a place".
+const SOMEWHERE = "somewhere";
+const dropped = /(?<!\p{L})(?:in|at|on|to|along|sa) +$/iu; // the word goes with the place
+const stays = /(?<!\p{L})(?:from|near|taga) +$/iu;
+// Only when the place ends the thought. Before a noun ("in Makati office") the old wording stays.
+const ends =
+  /^(?:$|[.,;!?)"”\n]| +(?:i|we|it|they|to|and|then|but|so|with|after|before|again|all|today|tonight|yesterday|earlier|last|this|for|when|while|because|nung|noong|kanina|kahapon|kagabi|ako|kami|tapos|pero|kasi|na|lang|ng)(?!\p{L}))/iu;
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const edge = (inner: string, flags: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${inner})(?![\\p{L}\\p{N}])`, flags);
 const listRule = (list: string[], flags: string) => edge([...list].sort((a, b) => b.length - a.length).map(escape).join("|"), flags);
@@ -66,7 +73,17 @@ export function deidentify(text: string): Part[] {
   };
 
   each(/[\w.+-]+@[\w-]+\.[\w.]+|(?:\+?63|0)9\d{2}[ -]?\d{3}[ -]?\d{4}/g, (m) => add(m.index, m[0], "a contact detail"));
-  each(listRule(places, "giu"), (m) => add(m.index, m[0], PLACE));
+  const place = (at: number, value: string) => {
+    const before = text.slice(0, at);
+    const word = ends.test(text.slice(at + value.length)) ? (dropped.exec(before) ?? stays.exec(before)) : null;
+    if (!word) return add(at, value, PLACE);
+    // "from somewhere to somewhere": the "to" between two places stays.
+    const second = /^to /i.test(word[0]) && hits.some((h) => h.label === SOMEWHERE && h.end === word.index - 1);
+    const start = dropped.test(before) && !second ? word.index : at;
+    const label = /^\p{Lu}[\p{Ll} ]/u.test(text.slice(start, at)) ? "Somewhere" : SOMEWHERE;
+    hits.push({ start, end: at + value.length, label });
+  };
+  each(listRule(places, "giu"), (m) => place(m.index, m[0]));
   each(listRule(names, "giu"), (m) => add(m.index, m[0], FRIEND));
 
   // "Tita Liza", "Sir Dela Cruz"
@@ -90,7 +107,10 @@ export function deidentify(text: string): Part[] {
     const before = text.slice(0, m.index).trimEnd();
     if (!before || /[.!?\n:(“"]$/.test(before) || keep.has(m[0])) return;
     if (m[0] === "Eve" && /(?:Christmas|New Year['’]?s)$/.test(before)) return;
-    add(m.index, m[0], /(?<!\p{L})(?:sa|in|at|to|from|taga)$/iu.test(before) ? PLACE : FRIEND);
+    // A listed place was handled above.
+    if (hits.some((h) => h.start <= m.index && h.end > m.index)) return;
+    if (/(?<!\p{L})(?:sa|in|at|to|from|taga)$/iu.test(before)) place(m.index, m[0]);
+    else add(m.index, m[0], FRIEND);
   });
 
   // Words that are both names and everyday words, at the start of a sentence, stay.

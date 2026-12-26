@@ -64,3 +64,10 @@ Ethan asked for this to be finished and merged unattended, so these were not sho
 - My notes shows a face instead of an event icon, like the doctor page. Every check-in stays visible, because the patient approves exactly what is sent.
 - With very large text the approve button sits at the end of the page instead of floating.
 - The two-device flow is now on the demo page. It existed but could only be found from the doctor page.
+
+## 2026-12-27: One connected story
+
+- The patient can check in any time with "Check in anyway", not only after a calendar event.
+- "Finish consult" deletes the shared notes from the server. The patient keeps every check-in.
+- "Talked about" stays in the doctor's browser. It is never sent.
+- No messages from doctor to patient: that needs a database change.
