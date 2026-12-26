@@ -5,6 +5,7 @@ import { acceptConsent } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { useTop } from "@/lib/use-top";
 import { Parol } from "./art";
+import { Heading } from "./focus";
 import { Button, Card, HotlineBanner, Screen } from "./ui";
 
 const promises = [
@@ -31,8 +32,8 @@ function Opener({ onStart }: { onStart: () => void }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-6 py-6">
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <Parol className="w-52" />
-        <h1 className="text-5xl font-bold">Kumusta?</h1>
+        <Parol className="w-52 max-w-full" />
+        <Heading className="text-[length:min(3rem,17vw)] leading-none font-bold">Kumusta?</Heading>
         <p className="text-lg text-muted">One tap about your day. You decide what your doctor sees.</p>
       </div>
       <Button className="min-h-14 text-base!" onClick={onStart}>

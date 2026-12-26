@@ -10,7 +10,7 @@ function Item({ pattern }: { pattern: Pattern }) {
   return (
     <Card label="Pattern">
       {draft === null ? (
-        <p className="font-medium">{pattern.text}</p>
+        <p className="font-medium wrap-anywhere">{pattern.text}</p>
       ) : (
         <>
           <label htmlFor={pattern.id} className="sr-only">
@@ -23,7 +23,7 @@ function Item({ pattern }: { pattern: Pattern }) {
             maxLength={200}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="w-full rounded-btn border border-line bg-surface p-2 text-base"
+            className="w-full rounded-btn border border-field bg-surface p-2 text-base"
           />
         </>
       )}

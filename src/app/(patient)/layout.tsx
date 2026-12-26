@@ -12,7 +12,7 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
       <SyncStarter />
       <ConsentGate>
         {/* Room for the fixed navigation. */}
-        <div className="pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+        <div className="pb-[calc(var(--nav-h,4.0625rem)+1.4375rem)]">
           <CrisisGate>
             <SetupGate>
               <Nav />

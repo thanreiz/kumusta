@@ -14,16 +14,23 @@ export function bearer(request: Request): string | null {
   return TOKEN.test(token) ? token : null;
 }
 
-export async function inviteBody(request: Request): Promise<string | null> {
+const isToken = (v: unknown): v is string => typeof v === "string" && TOKEN.test(v);
+
+/** `patientToken` is made by the browser, so that a join can be repeated. Without one the server makes it. */
+export async function joinBody(request: Request): Promise<{ invite: string; patientToken?: string } | null> {
   try {
     const raw = await request.text();
     if (raw.length > 1000) return null;
-    const invite = JSON.parse(raw)?.invite;
-    return typeof invite === "string" && TOKEN.test(invite) ? invite : null;
+    const { invite, patientToken } = JSON.parse(raw) ?? {};
+    if (!isToken(invite)) return null;
+    if (patientToken === undefined) return { invite };
+    return isToken(patientToken) && patientToken !== invite ? { invite, patientToken } : null;
   } catch {
     return null;
   }
 }
+
+export const inviteBody = async (request: Request) => (await joinBody(request))?.invite ?? null;
 
 /** Runs the work against the store. No store, or a failing one, is `unavailable`. */
 export async function withStore(work: (store: SessionStore) => Promise<object>): Promise<Response> {

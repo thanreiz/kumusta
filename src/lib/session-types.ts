@@ -8,6 +8,10 @@ export const PATIENT_EMAIL = "ana@example.com";
 export const SESSION_HOURS = 24;
 export const POLL_MS = 3000;
 export const MAX_LOGS = 50;
+/** Stored lengths of shared text. Longer text is shortened after names are swapped. */
+export const MAX_TITLE = 200;
+export const MAX_SHARED_LINE = 840;
+export const MAX_STARTER_TEXT = 1000;
 
 /** Browser storage keys. The inbox holds the newest invite token, so both sides also work in one browser. */
 export const LINK_KEY = "kumusta:link:v1"; // patient
@@ -30,7 +34,7 @@ export type Snapshot = { rev: number; approval: Approval | null; alerts: Log[]; 
 
 export type InviteReply = { status: "ok"; doctorToken: string; inviteToken: string; expiresAt: string } | { status: "unavailable" } | { status: "busy" }; // POST /api/invite
 export type PreviewReply = { status: "ok"; doctor: string; patient: string } | Gone; // POST /api/join/preview { invite }
-export type JoinReply = { status: "ok"; patientToken: string; doctor: string; expiresAt: string } | Gone; // POST /api/join { invite }
+export type JoinReply = { status: "ok"; patientToken: string; doctor: string; expiresAt: string } | Gone; // POST /api/join { invite, patientToken? }
 export type SaveReply = { status: "saved" | "stale"; rev: number } | Gone; // PUT /api/session, patient token, Snapshot
 export type CareReply = ({ status: "invited" | "connected" | "ready"; expiresAt: string } & Omit<Snapshot, "rev">) | Gone; // GET /api/care, doctor token
 // DELETE /api/invite (doctor token) and DELETE /api/session (patient token) reply with Gone.

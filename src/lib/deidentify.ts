@@ -122,3 +122,10 @@ export function deidentify(text: string): Part[] {
 }
 
 export const swapped = (text: string) => deidentify(text).map((p) => p.text).join("");
+
+/** Swapping can lengthen text. Cuts at a space, so no word is left half, and never inside a surrogate pair. */
+export function clip(text: string, max: number) {
+  if (text.length <= max) return text;
+  const space = text.slice(0, max + 1).search(/\s+\S*$/);
+  return space > 0 ? text.slice(0, space) : text.slice(0, max).replace(/[\uD800-\uDBFF]$/, "");
+}

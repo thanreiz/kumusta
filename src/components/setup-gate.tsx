@@ -8,6 +8,7 @@ import type { AppState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { useTop } from "@/lib/use-top";
 import { Icon, Parol } from "./art";
+import { Heading } from "./focus";
 import { Button, HotlineBanner } from "./ui";
 
 const screen = "mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-6 py-6";
@@ -21,7 +22,7 @@ function QuietQuestion() {
     <main className={screen}>
       <div className={middle}>
         <Parol className="w-24" />
-        <h1 className="text-2xl font-bold">If I don&apos;t hear from you, what should I do?</h1>
+        <Heading className="text-2xl font-bold">If I don&apos;t hear from you, what should I do?</Heading>
         <button type="button" className={choice} onClick={() => choose("nothing")}>
           <Icon name="check" className="size-7 shrink-0 text-accent" />
           Nothing, that&apos;s okay
@@ -48,9 +49,9 @@ function AboutQuestion() {
     <main className={screen}>
       <div className={middle}>
         <Parol className="w-24" />
-        <h1 className="text-2xl font-bold">
+        <Heading className="text-2xl font-bold">
           <label htmlFor="about">Anything you want {DOCTOR} to know first?</label>
-        </h1>
+        </Heading>
         <textarea
           id="about"
           aria-describedby="about-note"
@@ -58,7 +59,7 @@ function AboutQuestion() {
           maxLength={MAX_LINE}
           value={words}
           onChange={(e) => setWords(e.target.value)}
-          className="w-full rounded-btn border border-line bg-surface p-3 text-base"
+          className="w-full rounded-btn border border-field bg-surface p-3 text-base"
         />
         <p id="about-note" className="text-sm text-muted">
           In your own words. {DOCTOR} sees it only when you approve your notes.

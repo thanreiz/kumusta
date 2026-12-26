@@ -51,5 +51,18 @@ Invitations, never tasks ("do this today"). Never predicts or diagnoses. Mood is
 - [x] All earlier end-to-end tests pass with the new opening steps.
 - [x] Opener, then consent, then the setup question; a reload never repeats an answered step.
 - [x] Week strip and gentle hello follow the rules above (unit tests).
-- [x] No sideways scroll at 360 px on any screen; doctor page fits 1280 by 800 and prints one page.
+- [ ] No sideways scroll at 360 px on any screen; doctor page fits 1280 by 800 and prints one page. (True with the demo data. With 19 check-ins of 280 characters it prints two pages.)
 - [x] No console errors.
+
+## Front-end round: to fix before merging
+
+From a tester's pass on 2026-12-25. No blockers.
+
+- [x] Keyboard focus is lost when a screen changes. Screen and step headings take focus (never on first load), and when a focused control disappears the nearest heading or control takes over (`src/components/focus.tsx`).
+- [x] A 280-character text without spaces makes My notes scroll sideways. It now wraps on My notes, AI view, Learned, the doctor page and in print.
+- [x] Very long notes print on 3 to 4 pages. Printing keeps each item on one page. Nothing is shortened or hidden, unlike the one page with shortened text first noted here. Long notes print in one column with the words in two and slightly smaller text. The demo data and a few 280-character notes print one page; 19 check-ins of 280 characters run on to two.
+- [x] At 200% text size home scrolls sideways and labels collide. The week strip, navigation and answer buttons now wrap onto more rows; checked by setting the root font size to 200%.
+- [x] Field borders too faint. New `--color-field` token, over 3:1 against the field and the page; card borders unchanged.
+- [x] "Saved." may not be announced. A live region is on the page before its text changes (home and questionnaire).
+
+Not checked yet: a real screen reader, a real phone, Safari by hand, and the "still trying to send" line while offline.

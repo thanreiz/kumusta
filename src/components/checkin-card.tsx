@@ -37,16 +37,17 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
       <span className="flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
         <Icon name={eventIcon(event.title)} className="size-8" />
       </span>
-      <div>
+      {/* A long word at large text breaks rather than leaving the card. */}
+      <div className="w-full wrap-anywhere">
         <p className="text-xs text-muted">{formatWhen(event.end)}</p>
         <h2 className="text-2xl font-bold">{promptText(event)}</h2>
       </div>
-      <div className="flex w-full gap-3">
+      <div className="flex w-full flex-wrap gap-3">
         {answers.map((a) => (
           <button
             key={a.tap}
             type="button"
-            className="flex flex-1 flex-col items-center gap-2 rounded-card border-2 border-line py-3 text-lg font-semibold hover:border-accent hover:bg-accent-soft"
+            className="flex grow basis-[4.5rem] flex-col items-center gap-2 rounded-card border-2 border-line py-3 text-lg font-semibold hover:border-accent hover:bg-accent-soft"
             onClick={() => {
               update((s) => saveCheckin(s, event.id, a.tap, line));
               onDone(null);
@@ -69,7 +70,7 @@ export function CheckinCard({ event, onDone }: { event: CalEvent; onDone: (messa
             maxLength={MAX_LINE}
             value={line}
             onChange={(e) => setLine(e.target.value)}
-            className="mt-1 w-full rounded-btn border border-line bg-surface p-2 text-base"
+            className="mt-1 w-full rounded-btn border border-field bg-surface p-2 text-base"
           />
           <p className="text-right text-xs text-muted">
             {line.length}/{MAX_LINE}

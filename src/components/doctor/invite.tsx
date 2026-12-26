@@ -21,7 +21,7 @@ export function InviteForm() {
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-0 flex-col gap-1 text-left text-sm text-muted">
           Patient email
-          <input readOnly value={PATIENT_EMAIL} className="min-h-11 rounded-btn border border-line bg-bg px-3 text-ink" />
+          <input readOnly value={PATIENT_EMAIL} className="min-h-11 rounded-btn border border-field bg-bg px-3 text-ink" />
         </label>
         <Button
           disabled={sending}

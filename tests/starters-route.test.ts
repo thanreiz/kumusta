@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { POST as invite } from "@/app/api/invite/route";
+import { POST as join } from "@/app/api/join/route";
 import { POST } from "@/app/api/starters/route";
 import { shareable } from "@/lib/notes";
 import { toShared } from "@/lib/payload";
@@ -6,8 +8,24 @@ import { initialState } from "@/lib/state";
 
 const secrets = /\b(Bea|Paolo|Migs|Liza|Pasig|Kapitolyo|EDSA|BGC)\b/i;
 const entries = toShared(shareable(initialState()));
+let token: string | undefined;
 const post = (body: unknown) =>
-  POST(new Request("http://localhost/api/starters", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }));
+  POST(
+    new Request("http://localhost/api/starters", {
+      method: "POST",
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+  );
+
+/** The AI is only for a connected patient with the switch on. See ai-limits.test.ts. */
+async function connect() {
+  vi.stubEnv("KUMUSTA_STORE", "memory");
+  vi.stubEnv("KUMUSTA_LIVE_AI", "on");
+  const req = (body?: unknown) => new Request("http://localhost/api/x", { method: "POST", body: body ? JSON.stringify(body) : undefined });
+  const made = await (await invite(req())).json();
+  token = (await (await join(req({ invite: made.inviteToken }))).json()).patientToken;
+}
 
 const reply = (starters: unknown, stop_reason = "end_turn") =>
   new Response(
@@ -25,7 +43,8 @@ const reply = (starters: unknown, stop_reason = "end_turn") =>
 
 const three = [1, 2, 3].map((n) => ({ text: `From the model ${n}`, source_ids: [entries[0].id] }));
 
-function fakeAi(response: () => Response) {
+async function fakeAi(response: () => Response) {
+  await connect();
   vi.stubEnv("ANTHROPIC_API_KEY", "test-key-not-real");
   const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
     void init;
@@ -36,6 +55,7 @@ function fakeAi(response: () => Response) {
 }
 
 afterEach(() => {
+  token = undefined;
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -57,13 +77,13 @@ describe("POST /api/starters", () => {
   });
 
   test("no entries: no AI call", async () => {
-    const fetch = fakeAi(() => reply(three));
+    const fetch = await fakeAi(() => reply(three));
     expect((await (await post({ entries: [], topicId: null })).json()).starters).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();
   });
 
   test("what leaves the server carries no names or places, even from raw input", async () => {
-    const fetch = fakeAi(() => reply(three));
+    const fetch = await fakeAi(() => reply(three));
     const raw = [{ ...entries[0], title: "Lunch with Bea", line: "kasama si Zyrelle sa Kapitolyo" }, ...entries.slice(1)];
     const body = await (await post({ entries: raw, topicId: null })).json();
     const sent = String(fetch.mock.calls[0][1]?.body);
@@ -80,7 +100,7 @@ describe("POST /api/starters", () => {
     ["a refusal", () => reply(three, "refusal")],
     ["a server error", () => new Response("{}", { status: 500 })],
   ])("%s falls back to fixed rules", async (_name, response) => {
-    fakeAi(response);
+    await fakeAi(response);
     const body = await (await post({ entries, topicId: null })).json();
     expect(body.mode).toBe("mock");
     expect(body.starters).toHaveLength(3);

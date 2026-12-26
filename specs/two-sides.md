@@ -39,7 +39,7 @@ The staff log (`/staff`) uses the doctor's session: alerts and reach-out request
 
 - Check-ins stay in the patient's browser. Only the approved snapshot and the alert log are copied to the server.
 - A session starts when the doctor creates an invite. The doctor gets a token that can read and manage the invite, but never write notes.
-- Accepting swaps the one-time invite code for a patient token, the only one that can send notes.
+- Accepting swaps the one-time invite code for a patient token, the only one that can send notes. The patient's browser makes the token, so a join whose reply was lost can be repeated (see `backend-2.md`).
 - Codes in links sit after `#`, so they never reach server logs. Wrong codes are rate limited.
 - Sessions stop working 24 hours after they start, by real time, not the demo clock.
 - Every copy carries a revision number. An older one can never overwrite a newer one.
@@ -61,7 +61,7 @@ Supabase Postgres, one table (`sessions`), in a project used only by Kumusta. On
 | `POST /api/invite` | none, rate limited | Creates the session and code, returns the doctor token |
 | `DELETE /api/invite` | doctor | Cancels the invite or ends the session |
 | `POST /api/join/preview` | code, rate limited | Returns the doctor's display name, or ended |
-| `POST /api/join` | code, rate limited | Uses up the code, returns the patient token |
+| `POST /api/join` | code, rate limited | Uses up the code and stores the hash of the patient token. The same code and token may repeat it |
 | `PUT /api/session` | patient | Saves revision, approved snapshot or none, alerts, requests |
 | `DELETE /api/session` | patient | Leaves the doctor and deletes what was sent |
 | `GET /api/care` | doctor | Returns invited, connected, ready or ended, plus the approved snapshot and logs |

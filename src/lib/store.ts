@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 import { initialState, parseState, type AppState } from "./state";
 
 const KEY = "kumusta:v3";
+/** Keys of earlier versions, which may still hold check-ins. */
+const OLD_KEYS = ["kumusta:v1", "kumusta:v2"];
 let cache: AppState | null = null;
 const listeners = new Set<() => void>();
 
@@ -40,6 +42,17 @@ export function update(fn: (s: AppState) => AppState) {
     window.localStorage.setItem(KEY, JSON.stringify(cache));
   } catch {
     // storage full or blocked: the change stays for this visit
+  }
+  emit();
+}
+
+/** Removes the patient's check-ins from this browser and starts fresh. */
+export function resetState() {
+  cache = initialState();
+  try {
+    for (const key of [KEY, ...OLD_KEYS]) window.localStorage.removeItem(key);
+  } catch {
+    // storage blocked: nothing was saved there
   }
   emit();
 }

@@ -1,6 +1,7 @@
 // The only shape of a check-in that leaves the patient's screen: names and places already swapped.
-import { swapped } from "./deidentify";
+import { clip, swapped } from "./deidentify";
 import { eventById } from "./events";
+import { MAX_SHARED_LINE, MAX_TITLE } from "./session-types";
 import type { Entry, Tap } from "./state";
 
 export type Shared = { id: string; title: string; tap: Tap; line: string; at: string };
@@ -8,8 +9,8 @@ export type Shared = { id: string; title: string; tap: Tap; line: string; at: st
 export const toShared = (entries: Entry[]): Shared[] =>
   entries.map((e) => ({
     id: e.eventId,
-    title: swapped(eventById(e.eventId)?.title ?? "Check-in"),
+    title: clip(swapped(eventById(e.eventId)?.title ?? "Check-in"), MAX_TITLE),
     tap: e.tap,
-    line: swapped(e.line ?? ""),
+    line: clip(swapped(e.line ?? ""), MAX_SHARED_LINE),
     at: e.at,
   }));
