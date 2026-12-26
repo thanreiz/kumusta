@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { events } from "@/lib/events";
-import { initialState } from "@/lib/state";
+import { restartDemo } from "@/lib/care";
+import { askableEvents } from "@/lib/checkin";
 import { update, useAppState } from "@/lib/store";
-import { leave } from "@/lib/sync";
 import { atHour, dayKey, formatWhen } from "@/lib/time";
 import { Button, fieldClass } from "./ui";
 
@@ -13,6 +12,7 @@ export function DemoBar() {
   const state = useAppState();
   if (!state) return null;
   const jump = (now: string) => update((s) => ({ ...s, now }));
+  const askable = askableEvents(state);
   return (
     <details className="no-print mx-auto mb-2 w-full max-w-xl px-4">
       <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">
@@ -28,8 +28,8 @@ export function DemoBar() {
           value=""
           onChange={(e) => e.target.value && jump(e.target.value)}
         >
-          <option value="">Choose an event</option>
-          {events.map((e) => (
+          <option value="">{askable.length ? "Choose an event" : "No event left to ask about"}</option>
+          {askable.map((e) => (
             <option key={e.id} value={e.end}>
               {formatWhen(e.end)}: {e.title}
             </option>
@@ -38,11 +38,7 @@ export function DemoBar() {
         <Button variant="secondary" onClick={() => jump(atHour(dayKey(state.now), 20))}>
           Set to 8 PM (end of day)
         </Button>
-        <Button variant="secondary" onClick={() => {
-            leave();
-            update(() => initialState());
-          }}
-        >
+        <Button variant="secondary" onClick={restartDemo}>
           Reset the demo
         </Button>
         <Link href="/demo" className="inline-flex min-h-11 items-center text-sm text-muted underline">

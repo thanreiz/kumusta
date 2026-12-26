@@ -3,13 +3,35 @@
 // The doctor's client: one session in browser storage, the replies only in memory.
 import { useSyncExternalStore } from "react";
 import { DOCTOR_KEY, INBOX_KEY, POLL_MS, TOKEN, type CareReply, type Gone, type InviteReply } from "./session-types";
+import { initialState, type AppState, type Approval } from "./state";
+import { getState, setStored, subscribe as onPatientChange, update } from "./store";
+import { leave, mark, markEnded } from "./sync";
 
-export type Session = { doctorToken: string; inviteToken: string; expiresAt: string };
+/** `ready`: notes have arrived at least once, so their absence now means the patient changed them. */
+export type Session = { doctorToken: string; inviteToken: string; expiresAt: string; ready?: boolean };
 export type Seen = Extract<CareReply, { expiresAt: string }>;
 /** `stale`: the last request failed, so `reply` (if any) is the last good one. */
-export type Care = { session: Session | null; reply: Seen | null; ended: boolean; stale: boolean };
+/** `finished`: the doctor has just ended the consult here. A reload forgets it. */
+export type Care = { session: Session | null; reply: Seen | null; ended: boolean; stale: boolean; finished: boolean };
 
-const fresh = { reply: null, ended: false, stale: false };
+/** Which starters the doctor has marked as talked about. It holds a fingerprint of the approval, never its words. */
+export const TALKED_KEY = "kumusta:talked:v1";
+/** Set by Finish, so the approval it removed from this browser does not read as changed by the patient. */
+export const CLOSED_KEY = "kumusta:closed:v1";
+
+export const fingerprint = (approval: Approval) => mark(approval.at + approval.starters.map((s) => s.text).join("|"));
+
+/** What the staff log holds, for the page and for the count beside its link. */
+export function staffLogs({ session, reply, ended, stale }: Care, state: AppState) {
+  const local = state.consentAt ? { alerts: state.alerts, requests: state.requests } : null;
+  const none = { alerts: [], requests: [] };
+  if (!session) return { alerts: state.alerts, requests: state.requests };
+  if (ended) return local ?? none;
+  if (reply) return reply.status === "invited" && local ? local : { alerts: reply.alerts, requests: reply.requests };
+  return stale && local ? local : none;
+}
+
+const fresh = { reply: null, ended: false, stale: false, finished: false };
 const listeners = new Set<() => void>();
 let care: Care | null = null;
 let inflight = false;
@@ -70,7 +92,12 @@ export async function poll() {
   }
   inflight = false;
   // The invite may have been cancelled or replaced while we waited.
-  if (getCare().session?.doctorToken === session.doctorToken) set(next);
+  if (getCare().session?.doctorToken !== session.doctorToken) return;
+  if (next.reply?.status === "ready" && !session.ready) {
+    next.session = { ...session, ready: true };
+    keep((s) => s.setItem(DOCTOR_KEY, JSON.stringify(next.session)));
+  }
+  set(next);
 }
 
 async function tick() {
@@ -120,14 +147,15 @@ export async function createInvite(): Promise<InviteReply["status"]> {
     const session = { doctorToken, inviteToken, expiresAt };
     unsaved = !keep((s) => s.setItem(DOCTOR_KEY, JSON.stringify(session)));
     keep((s) => s.setItem(INBOX_KEY, inviteToken));
-    set({ session, reply: { status: "invited", expiresAt, approval: null, alerts: [], requests: [] }, ended: false, stale: false });
+    set({ session, reply: { status: "invited", expiresAt, approval: null, alerts: [], requests: [] }, ended: false, stale: false, finished: false });
     return "ok";
   } catch {
     return "unavailable";
   }
 }
 
-export async function cancelInvite(): Promise<boolean> {
+/** Deletes the session on the server and forgets it here. False when the server did not confirm. */
+async function drop(): Promise<boolean> {
   const { session } = getCare();
   if (!session) return true;
   try {
@@ -136,11 +164,57 @@ export async function cancelInvite(): Promise<boolean> {
   } catch {
     return false;
   }
+  forget(session);
+  return true;
+}
+
+function forget(session: Session) {
   keep((s) => s.removeItem(DOCTOR_KEY));
   keep((s) => {
     if (s.getItem(INBOX_KEY) === session.inviteToken) s.removeItem(INBOX_KEY);
   });
   unsaved = false;
+}
+
+/** A clean run in this browser, for the patient and the doctor. It never waits for the server, which deletes a session it missed within a day. */
+export function restartDemo() {
+  if (!unsaved) reread(); // another tab may have made the invite
+  const { session } = getCare();
+  if (session) {
+    void api("/api/invite", "DELETE", session.doctorToken).catch(() => {});
+    forget(session);
+  }
+  setStored(TALKED_KEY, null);
+  setStored(CLOSED_KEY, null);
   set({ session: null, ...fresh });
+  leave();
+  update(() => initialState());
+}
+
+export async function cancelInvite(): Promise<boolean> {
+  if (!(await drop())) return false;
+  set({ session: null, ...fresh });
+  return true;
+}
+
+/** Ends the consult. On one device the approval is in this browser too, so it goes as well. Check-ins stay. */
+export async function finishConsult(): Promise<boolean> {
+  if (!(await drop())) return false;
+  const { approval, everSent } = getState();
+  if (approval || everSent) {
+    // My notes must not say the patient took anything back.
+    update((s) => ({ ...s, approval: null, everSent: false }));
+    markEnded();
+  }
+  setStored(TALKED_KEY, null);
+  setStored(CLOSED_KEY, "1");
+  set({ session: null, ...fresh, finished: true });
+  // On one device the next approval happens here too, and ends the finished screen.
+  const stop = onPatientChange(() => {
+    if (!getState().approval) return;
+    stop();
+    setStored(CLOSED_KEY, null);
+    set({ finished: false });
+  });
   return true;
 }

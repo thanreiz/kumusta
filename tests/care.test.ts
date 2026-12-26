@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { DOCTOR_KEY, INBOX_KEY } from "@/lib/session-types";
+import { initialState } from "@/lib/state";
 
 const doctorToken = "d".repeat(32);
 const inviteToken = "i".repeat(32);
@@ -17,6 +18,8 @@ beforeEach(() => {
   saved = new Map();
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("window", {
+    addEventListener() {},
+    removeEventListener() {},
     localStorage: {
       getItem: (k: string) => saved.get(k) ?? null,
       setItem: (k: string, v: string) => void saved.set(k, v),
@@ -109,5 +112,90 @@ describe("doctor client", () => {
     c.subscribe(() => {})();
     c.subscribe(() => {})();
     expect(c.getCare().session?.inviteToken).toBe(inviteToken);
+  });
+
+  const approval = { at: "2026-01-01T00:00:00Z", entries: [], starters: [], scores: [], topicId: null, removedCount: 0, about: "" };
+  const entries = [{ eventId: "e1", tap: "okay", at: "2026-01-01T00:00:00Z" }];
+  const patient = () => saved.set("kumusta:v3", JSON.stringify({ ...initialState(), consentAt: "2026-01-01T00:00:00Z", entries, approval }));
+
+  test("notes that were ready and are gone are told apart from notes never sent", async () => {
+    const c = await load();
+    answer(made);
+    await c.createInvite();
+    answer(connected);
+    await c.poll();
+    expect(c.getCare().session?.ready).toBeUndefined();
+    answer({ ...connected, status: "ready", approval });
+    await c.poll();
+    answer(connected);
+    await c.poll();
+    expect(c.getCare().session?.ready).toBe(true);
+    expect(JSON.parse(saved.get(DOCTOR_KEY)!).ready).toBe(true); // also after a reload
+  });
+
+  test("finishing deletes the session, this browser's approval and the marks, and keeps the check-ins", async () => {
+    patient();
+    saved.set("kumusta:talked:v1", "x");
+    const c = await load();
+    const { getState } = await import("@/lib/store");
+    answer(made);
+    await c.createInvite();
+    answer({ status: "ended" });
+    expect(await c.finishConsult()).toBe(true);
+    expect(fetch.mock.calls.at(-1)![1].method).toBe("DELETE");
+    expect(c.getCare()).toMatchObject({ session: null, reply: null, finished: true });
+    expect(saved.has(DOCTOR_KEY)).toBe(false);
+    expect(saved.has("kumusta:talked:v1")).toBe(false);
+    expect(getState().approval).toBeNull();
+    expect(getState().entries).toHaveLength(1);
+    answer(made);
+    await c.createInvite();
+    expect(c.getCare().finished).toBe(false);
+  });
+
+  test("a finish the server never got deletes nothing", async () => {
+    patient();
+    const c = await load();
+    const { getState } = await import("@/lib/store");
+    answer(made);
+    await c.createInvite();
+    fetch.mockRejectedValueOnce(new Error("offline"));
+    expect(await c.finishConsult()).toBe(false);
+    expect(c.getCare()).toMatchObject({ finished: false });
+    expect(c.getCare().session?.doctorToken).toBe(doctorToken);
+    expect(getState().approval).not.toBeNull();
+  });
+
+  test("on one device with no session, finishing only clears the approval", async () => {
+    patient();
+    const c = await load();
+    const { getState } = await import("@/lib/store");
+    expect(await c.finishConsult()).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(getState().approval).toBeNull();
+    expect(c.getCare().finished).toBe(true);
+    // My notes must not say Ana took it back.
+    const { getSyncStatus } = await import("@/lib/sync");
+    expect(getSyncStatus().ended).toBe(true);
+    const { update } = await import("@/lib/store");
+    update((s) => ({ ...s, approval }));
+    expect(c.getCare().finished).toBe(false);
+  });
+
+  test("finishing on a browser that holds no approval marks nothing", async () => {
+    const c = await load();
+    expect(await c.finishConsult()).toBe(true);
+    const { getSyncStatus } = await import("@/lib/sync");
+    expect(getSyncStatus().ended).toBeUndefined();
+  });
+
+  test("after finishing, nothing reads as taken back, even if the notes were already changed", async () => {
+    saved.set("kumusta:v3", JSON.stringify({ ...initialState(), consentAt: "2026-01-01T00:00:00Z", entries, approval: null, everSent: true }));
+    const c = await load();
+    const { getState } = await import("@/lib/store");
+    expect(await c.finishConsult()).toBe(true);
+    expect(getState().everSent).toBe(false);
+    const { getSyncStatus } = await import("@/lib/sync");
+    expect(getSyncStatus().ended).toBe(true);
   });
 });

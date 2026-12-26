@@ -154,7 +154,7 @@ test("a long word with no spaces wraps everywhere", async ({ page }) => {
   await button(page, /jump to the evening before/).click();
   await button(page.getByRole("region", { name: "Dinner", exact: true }), /talk about this/).click();
   await button(page, "Approve and show my doctor").click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   expect(await overflow(page), "sent").toBeLessThanOrEqual(0);
   await page.goto("/doctor");
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
@@ -186,7 +186,7 @@ test("the longest notes print compactly, with nothing cut", async ({ page, brows
   await button(page, /jump to the evening before/).click();
   await button(page.getByRole("region", { name: "Dinner", exact: true }), /talk about this/).click();
   await button(page, "Approve and show my doctor").click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   await page.goto("/doctor");
   const tap = page.getByRole("list", { name: "All shared check-ins" });
   await expect(tap.getByRole("listitem")).toHaveCount(calendar.length);
@@ -205,7 +205,7 @@ test("a few long notes still print on one page", async ({ page, browserName }) =
   await button(page, /jump to the evening before/).click();
   await button(page.getByRole("region", { name: "Family dinner" }), /talk about this/).click();
   await button(page, "Approve and show my doctor").click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   await page.goto("/doctor");
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
   expect(pages(await page.pdf({ format: "A4", margin })), "demo data").toBe(1);

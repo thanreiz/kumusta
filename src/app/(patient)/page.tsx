@@ -1,19 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useContext, useState } from "react";
 import { Icon, Logo, Parol, eventIcon } from "@/components/art";
 import { CheckinCard } from "@/components/checkin-card";
+import { DemoNext } from "@/components/demo-next";
 import { DoctorLink } from "@/components/doctor-link";
 import { Heading } from "@/components/focus";
 import { logoText, topRow } from "@/components/nav";
-import { SafetyAnswer, SafetyReply } from "@/components/safety-reply";
+import { Heard, SafetyReply } from "@/components/safety-reply";
 import { Button, Card } from "@/components/ui";
 import { WeekStrip, words } from "@/components/week-strip";
-import { duePrompt, endOfDay, markAsked, nextEvent } from "@/lib/checkin";
+import { duePrompt, endOfDay, markAsked, newAnytimeId, nextEvent, pickSkipped, revisited } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
 import { acknowledgeHello, showHello } from "@/lib/hello";
-import { reviewOpen } from "@/lib/notes";
+import { reviewFrom, reviewOpen } from "@/lib/notes";
 import { phqDue } from "@/lib/phq";
 import type { Tap } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
@@ -22,23 +24,26 @@ import { weekOf } from "@/lib/week";
 
 export default function Home() {
   const state = useAppState();
-  const afterSafety = useContext(SafetyAnswer) !== null;
+  const afterSafety = useContext(Heard);
   const [message, setMessage] = useState("");
-  const [revisit, setRevisit] = useState<string | null>(null);
+  // The check-in the patient started. Moving the clock puts it away.
+  const [anytime, setAnytime] = useState<{ at: string; id: string } | null>(null);
+  const router = useRouter();
   // The last tap and its demo time. Moving the clock puts the panel away.
   const [last, setLast] = useState<{ at: string; tap: Tap } | null>(null);
   if (!state) return null;
   const saved = last?.at === state.now ? last.tap : null;
   const skippedToday = endOfDay(state);
   // An event picked from the end-of-day card stays up until it is answered or skipped again.
-  const picked = revisit && !state.entries.some((e) => e.eventId === revisit) ? eventById(revisit) : undefined;
-  const due = picked ?? (skippedToday.length ? null : duePrompt(state));
+  const picked = revisited(state);
+  const own = anytime?.at === state.now ? eventById(anytime.id) : undefined;
+  const due = own ?? picked ?? (skippedToday.length ? null : duePrompt(state));
   const next = nextEvent(state);
   // No smile when something hard was just said.
   const heavy = afterSafety || weekOf(state).some((d) => d.today && d.tap === "hard");
 
   // Offered after an answer or when nothing is asked, so a question always stands alone.
-  const shortCheck = phqDue(state) && !skippedToday.length && (saved || !due);
+  const shortCheck = phqDue(state) && !skippedToday.length && !own && (saved || !due);
 
   return (
     <main className="flex flex-1 flex-col">
@@ -90,9 +95,21 @@ export default function Home() {
                 Saved.
               </Heading>
               <p className="text-muted">Today: {words[saved]}</p>
-              <Button onClick={() => setLast(null)}>Done</Button>
+              <Button variant="secondary" onClick={() => setLast(null)}>
+                Done
+              </Button>
+              {state.approval ? null : (
+                <DemoNext
+                  text="Skip ahead to the evening before the consult."
+                  action="Next: Ana’s notes"
+                  onNext={() => {
+                    update((s) => (Date.parse(s.now) < Date.parse(reviewFrom()) ? { ...s, now: reviewFrom() } : s));
+                    router.push("/notes");
+                  }}
+                />
+              )}
             </section>
-          ) : skippedToday.length && !picked ? (
+          ) : skippedToday.length && !due ? (
             <section aria-label="End of day" className="flex flex-col items-center gap-3">
               <Parol className="w-24" />
               <h2 className="text-center text-xl">Before the day ends, want to go back to any of these?</h2>
@@ -102,9 +119,8 @@ export default function Home() {
                     key={e.id}
                     variant="choice"
                     onClick={() => {
-                      setRevisit(e.id);
                       setMessage("");
-                      update(markAsked);
+                      update((s) => pickSkipped(s, e.id));
                     }}
                   >
                     <Icon name={eventIcon(e.title)} className="size-5 shrink-0 text-accent" />
@@ -121,12 +137,12 @@ export default function Home() {
               key={due.id}
               event={due}
               onSaved={(tap) => {
-                setRevisit(null);
+                setAnytime(null);
                 setMessage("");
                 setLast({ at: state.now, tap });
               }}
               onSkipped={(text) => {
-                setRevisit(null);
+                setAnytime(null);
                 setMessage(text);
               }}
             />
@@ -139,6 +155,15 @@ export default function Home() {
                   Next on your calendar: {next.title}, {formatWhen(next.start)}.
                 </p>
               ) : null}
+              <Button
+                className="mt-2"
+                onClick={() => {
+                  setMessage("");
+                  setAnytime({ at: state.now, id: newAnytimeId(state) });
+                }}
+              >
+                Check in anyway
+              </Button>
             </section>
           )}
           {shortCheck ? (

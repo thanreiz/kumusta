@@ -6,21 +6,22 @@ import { Icon, Parol } from "@/components/art";
 import { Heading } from "@/components/focus";
 import { BrandBar } from "@/components/nav";
 import { Button, buttonClass } from "@/components/ui";
+import { restartDemo } from "@/lib/care";
 import { reviewFrom } from "@/lib/notes";
-import { initialState } from "@/lib/state";
-import { update } from "@/lib/store";
-import { leave } from "@/lib/sync";
+import { update, useAppState } from "@/lib/store";
 
 export default function Demo() {
   const router = useRouter();
+  const started = Boolean(useAppState()?.consentAt);
   const steps = [
     {
       title: "Check in",
       about: "Be Ana. One tap after dinner.",
       action: "Start as Ana",
+      // Said by the button, so nobody loses a run by surprise.
+      note: started ? "Starts over. Clears progress so far." : undefined,
       go: () => {
-        leave();
-        update(() => initialState());
+        restartDemo();
         router.push("/");
       },
     },
@@ -60,9 +61,14 @@ export default function Demo() {
                   {s.title}
                 </h2>
                 <p className="mt-2 mb-4 text-muted">{s.about}</p>
-                <Button variant={i ? "secondary" : "primary"} className="mt-auto w-full" onClick={s.go}>
+                <Button variant={i ? "secondary" : "primary"} className="mt-auto w-full" aria-describedby={s.note ? "starts-over" : undefined} onClick={s.go}>
                   {s.action}
                 </Button>
+                {s.note ? (
+                  <p id="starts-over" className="mt-2 text-center text-sm text-muted">
+                    {s.note}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ol>

@@ -12,11 +12,12 @@ Built for E-Konsulta Medical Clinic's Christmas Hackathon '26.
 
 ## What it does
 
-- **One-tap check-in** after a calendar event: good, okay or hard, with an optional line. X skips. No streaks or scores.
+- **One-tap check-in** after a calendar event: good, okay or hard, with an optional line. X skips. "Check in anyway" adds one any time. No streaks or scores.
 - **One gentle question at 8 PM** about events skipped that day. "Don't bring this up again" keeps a topic out for good.
 - **Safety rules in plain code:** a risky answer shows the NCMH crisis hotline at once and offers a reach-out. The most serious answers also alert clinic staff (simulated in this demo).
 - **The patient is in charge:** see, edit and remove anything before the doctor sees it, see exactly what the AI would see, and edit or delete what the app learned.
 - **One page for the doctor:** three conversation starters with "why this?", taps shown next to heavy words, the PHQ total, and how many check-ins were withheld.
+- **A consult that ends:** "Talked about" ticks, then "Finish consult" deletes the shared notes from the server. The patient keeps every check-in.
 
 ## Run it
 
@@ -30,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000/demo> to walk the three demo steps, or to try it on two devices. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
+Open <http://localhost:3000/demo> to walk the demo from check-in to finished consult, or to try it on two devices. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
 
 ## Tests
 
@@ -65,15 +66,7 @@ More in [BACKLOG.md](BACKLOG.md), [DECISIONS.md](DECISIONS.md), [QA-REPORT.md](Q
 
 ## Deploy
 
-The demo runs on Vercel, deployed by hand. Sign in once, then deploy:
-
-```bash
-npx vercel login
-```
-
-```bash
-npx vercel --prod
-```
+Merging to `main` updates the public site through Vercel.
 
 Live AI stays off unless both `ANTHROPIC_API_KEY` and `KUMUSTA_LIVE_AI=on` are set. Leave them out of a public demo: anyone can create an invite and use up the day's calls.
 

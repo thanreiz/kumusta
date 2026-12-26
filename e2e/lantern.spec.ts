@@ -100,7 +100,7 @@ test("doctor: a failed refresh is said under the page heading", async ({ page })
   await page.goto("/notes");
   await page.getByRole("button", { name: /jump to the evening before/ }).click();
   await button(page, "Approve and show my doctor").click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.route("**/api/care", (route) => route.fulfill({ status: 500, body: "" }));
   await page.goto("/doctor");
   const notice = page.getByText("Can't refresh right now.");
@@ -172,7 +172,7 @@ test("doctor: the lanterns stay on one string at every width", async ({ page }) 
   await page.goto("/notes");
   await page.getByRole("button", { name: /jump to the evening before/ }).click();
   await button(page, "Approve and show my doctor").click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.goto("/doctor");
   const hung = page.getByRole("list", { name: "Latest check-ins, jump to one" }).getByRole("listitem");
   for (const [width, count] of [[360, 6], [900, 6], [1024, 6], [1280, 10]]) {
