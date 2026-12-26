@@ -32,6 +32,10 @@ export type AppState = {
   removed: string[];
   topicId: string | null;
   approval: Approval | null;
+  /** Something was approved once, so a missing approval means it was taken back. */
+  everSent: boolean;
+  /** The skipped event picked from the end-of-day card, until it is answered. */
+  revisit: string | null;
   /** What to do when the patient is quiet. null: not asked yet. */
   quiet: "nothing" | "hello" | null;
   /** What the patient wants the doctor to know first, in their own words. null: not asked yet, "": skipped. */
@@ -60,6 +64,8 @@ export function initialState(): AppState {
     removed: [],
     topicId: null,
     approval: null,
+    everSent: false,
+    revisit: null,
     quiet: null,
     about: null,
     greetedFor: null,
@@ -75,7 +81,8 @@ export function parseState(raw: string | null): AppState {
   try {
     const data = JSON.parse(raw);
     if (data?.v !== 1 || !Array.isArray(data.entries)) return initialState();
-    return { ...initialState(), ...data };
+    // Saved before `everSent` existed: an approval in place was sent.
+    return { ...initialState(), everSent: Boolean(data.approval), ...data };
   } catch {
     return initialState();
   }

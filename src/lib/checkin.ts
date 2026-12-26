@@ -1,5 +1,5 @@
 import { classify, raise } from "./safety";
-import { eventById, events, type CalEvent } from "./events";
+import { anytimeId, eventById, events, type CalEvent } from "./events";
 import type { AppState, Tap } from "./state";
 import { atHour, dayKey } from "./time";
 import { isMuted } from "./topics";
@@ -33,6 +33,27 @@ export function endOfDay(s: AppState): CalEvent[] {
 
 export const markAsked = (s: AppState): AppState => ({ ...s, asked: [...s.asked, ...endOfDay(s).map((e) => e.id)] });
 
+/** The event picked from the end-of-day card. It is still asked after a reload, on the same day. */
+export function revisited(s: AppState): CalEvent | null {
+  const event = s.revisit ? eventById(s.revisit) : undefined;
+  if (!event || !ended(event, s.now) || dayKey(event.end) !== dayKey(s.now) || isMuted(s, event.id)) return null;
+  return s.entries.some((e) => e.eventId === event.id) ? null : event;
+}
+
+export const pickSkipped = (s: AppState, eventId: string): AppState => ({ ...markAsked(s), revisit: eventId });
+
+/** The calendar events that would be asked about if the clock stood at their end. */
+export const askableEvents = (s: AppState) => events.filter((e) => duePrompt({ ...s, now: e.end })?.id === e.id);
+
+/** A check-in with no event. Counting the ones at this time keeps each id apart. */
+export function newAnytimeId(s: AppState): string {
+  const prefix = anytimeId(s.now, 0).slice(0, -1);
+  return anytimeId(s.now, s.entries.filter((e) => e.eventId.startsWith(prefix)).length);
+}
+
+/** Closed with nothing saved, but any words already typed are still checked for risk. */
+export const closeAnytime = (s: AppState, id: string, typed = ""): AppState => raise(s, classify(typed), id);
+
 const properStart = /^(Sunday|Christmas)\b/;
 
 export function promptText(e: CalEvent) {
@@ -52,6 +73,7 @@ export function saveCheckin(s: AppState, eventId: string, tap: Tap, line = ""): 
 
 /** X: nothing is saved, but any words already typed are still checked for risk. */
 export function skipEvent(s: AppState, eventId: string, typed = ""): AppState {
-  const next = s.skipped.includes(eventId) ? s : { ...s, skipped: [...s.skipped, eventId] };
+  const skipped = s.skipped.includes(eventId) ? s : { ...s, skipped: [...s.skipped, eventId] };
+  const next = skipped.revisit === eventId ? { ...skipped, revisit: null } : skipped;
   return raise(next, classify(typed), eventId);
 }

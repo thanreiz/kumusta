@@ -1,16 +1,23 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { answerReachOut } from "@/lib/safety";
-import { update, useAppState } from "@/lib/store";
+import type { AppState } from "@/lib/state";
+import { getState, update, useAppState } from "@/lib/store";
 import { focusOn } from "./focus";
-import { SafetyAnswer } from "./safety-reply";
+import { Heard, SafetyAnswer } from "./safety-reply";
 import { Button, Card, HotlineNumbers, Screen } from "./ui";
 
 /** Takes over the patient screens whenever an answer looks risky. */
 export function CrisisGate({ children }: { children: React.ReactNode }) {
-  const crisis = useAppState()?.crisis;
-  const [asked, setAsked] = useState<"yes" | "no" | null>(null);
+  const state = useAppState();
+  const crisis = state?.crisis;
+  const path = usePathname();
+  // The reply stays until the next action: anything that changes what is saved, or another page.
+  const [asked, setAsked] = useState<{ answer: "yes" | "no"; after: AppState; path: string } | null>(null);
+  if (asked && (asked.after !== state || asked.path !== path)) setAsked(null);
+  const [heard, setHeard] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,12 +28,17 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
   }, [crisis]);
 
   if (!crisis) {
-    return <SafetyAnswer value={asked}>{children}</SafetyAnswer>;
+    return (
+      <Heard value={heard}>
+        <SafetyAnswer value={asked?.answer ?? null}>{children}</SafetyAnswer>
+      </Heard>
+    );
   }
 
   const answer = (yes: boolean) => {
-    setAsked(yes ? "yes" : "no");
+    setHeard(true);
     update((s) => answerReachOut(s, yes));
+    setAsked({ answer: yes ? "yes" : "no", after: getState(), path });
   };
 
   return (

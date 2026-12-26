@@ -7,7 +7,7 @@ test("shows each entry with names and places swapped", async ({ page }) => {
   await page.getByRole("link", { name: "AI view" }).click();
   const coffee = page.getByRole("region", { name: "Coffee with Migs" });
   await expect(coffee).toContainText("Coffee with a friend");
-  await expect(coffee).toContainText("Had coffee with a friend in a place");
+  await expect(coffee).toContainText("Had coffee with a friend somewhere");
   await expectFits(page);
   expect(errors).toEqual([]);
 });

@@ -16,7 +16,7 @@ import { Button, Screen } from "./ui";
 const promises: { icon: IconName; title: string; body: string }[] = [
   { icon: "eye", title: "What I read", body: "Calendar titles and times, not who is invited. Your answers and short mood questions (PHQ)." },
   { icon: "person", title: "What your doctor sees", body: "Only what you approve. You can remove anything first. Other people’s names and places are replaced." },
-  { icon: "phone", title: "If your life may be at risk", body: "You see the hotline, and on-duty clinic staff are alerted even if you don’t ask." },
+  { icon: "phone", title: "If your life may be at risk", body: "Any answer that sounds risky shows the hotline. For the most serious ones, on-duty clinic staff are alerted even if you don’t ask." },
   {
     icon: "clipboard",
     title: "This is a demo",

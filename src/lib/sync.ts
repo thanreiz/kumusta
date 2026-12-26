@@ -6,7 +6,8 @@ import { INBOX_KEY, LINK_KEY, MAX_LOGS, PENDING_KEY, TOKEN, type JoinReply, type
 import type { AppState, Log } from "./state";
 import { getState, getStored, resetState, setStored, subscribe, update } from "./store";
 
-export type Link = { token: string; doctor: string; expiresAt: string; rev: number };
+/** `invite`: a mark of the code this connection was made with, so opening it again here is not an error. */
+export type Link = { token: string; doctor: string; expiresAt: string; rev: number; invite?: string };
 
 /** Sessions left but not yet deleted on the server. Kept so a reload does not forget them. */
 const LEAVING_KEY = "kumusta:leaving:v1";
@@ -15,6 +16,17 @@ const JOINING_KEY = "kumusta:joining:v1";
 const FIRST_RETRY = 2000;
 const LAST_RETRY = 30_000;
 const TIMEOUT = 8000;
+/** How often a visible page with sent notes asks whether the doctor still has them. */
+const CHECK_EVERY = 10_000;
+/** Kept, so a reload after the session ended does not read as if the patient took the notes back. */
+const ENDED_KEY = "kumusta:ended:v1";
+
+/** A short mark of a text, to compare it later without keeping it. */
+export function mark(text: string) {
+  let hash = 0;
+  for (const char of text) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0;
+  return hash.toString(36);
+}
 
 export function parseLink(raw: string | null | undefined): Link | null {
   try {
@@ -30,25 +42,63 @@ const readLink = () => parseLink(getStored(LINK_KEY));
 export const connectionId = () => JSON.stringify([getState().consentAt, getStored(PENDING_KEY), readLink()?.token]);
 const writeLink = (link: Link | null) => setStored(LINK_KEY, link && JSON.stringify(link));
 
-/** `waiting`: a copy or a join failed and will be retried. `failed`: the accepted invite or the connection no longer works. */
-let status = { waiting: false, failed: false };
+/**
+ * `waiting`: a copy or a join failed and will be retried. `failed`: the accepted invite no longer works.
+ * `ended`: a connection that worked is gone, or the consult was finished in this browser. Kept across reloads.
+ * `unsaved`: the server has not yet confirmed the latest copy, so the doctor page may still show the one before.
+ */
+export type SyncStatus = { waiting: boolean; failed: boolean; ended?: true; unsaved?: true };
+let status: SyncStatus = { waiting: false, failed: false };
 const statusListeners = new Set<() => void>();
 const noStatus = status;
+let snapshot = status;
 
-function setStatus(next: Partial<typeof status>) {
+const tellStatus = () => statusListeners.forEach((l) => l());
+
+function setStatus(next: Partial<SyncStatus>) {
   const merged = { ...status, ...next };
   if (merged.waiting === status.waiting && merged.failed === status.failed) return;
   status = merged;
-  statusListeners.forEach((l) => l());
+  tellStatus();
 }
 
-export const getSyncStatus = () => status;
+function setEnded(on: boolean) {
+  if ((getStored(ENDED_KEY) === "1") === on) return;
+  setStored(ENDED_KEY, on ? "1" : null, true);
+  tellStatus();
+}
+
+export const markEnded = () => setEnded(true);
+
+/** Something new is approved, so a later absence is the patient's doing. */
+const settleEnded = () => {
+  if (getState().approval) setEnded(false);
+};
+
+export function getSyncStatus(): SyncStatus {
+  const ended = getStored(ENDED_KEY) === "1";
+  // The same object until something changes, as React needs.
+  const link = started ? readLink() : null;
+  const unsaved = link !== null && keyFor(link) !== sent;
+  if (snapshot.waiting !== status.waiting || snapshot.failed !== status.failed || Boolean(snapshot.ended) !== ended || Boolean(snapshot.unsaved) !== unsaved)
+    snapshot = { ...status, ...(ended && { ended }), ...(unsaved && { unsaved }) };
+  return snapshot;
+}
 
 export function useSyncStatus() {
   return useSyncExternalStore(
     (l) => {
       statusListeners.add(l);
-      return () => statusListeners.delete(l);
+      // Also hears another tab, and an approval made with no doctor connected.
+      const stop = subscribe(() => {
+        settleEnded();
+        l();
+      });
+      settleEnded();
+      return () => {
+        stop();
+        statusListeners.delete(l);
+      };
     },
     getSyncStatus,
     () => noStatus,
@@ -212,11 +262,12 @@ async function join() {
     // Another tab may have finished this same join already.
     if (old?.token !== token) {
       if (old || attempt.switching) withdraw();
-      writeLink({ token, doctor: reply.doctor, expiresAt: reply.expiresAt, rev: 0 });
+      writeLink({ token, doctor: reply.doctor, expiresAt: reply.expiresAt, rev: 0, invite: mark(invite) });
     }
     setStored(PENDING_KEY, null);
     forget(attempt.token);
     setStatus({ failed: false });
+    setEnded(false);
     if (old && old.token !== token) void drop(old.token).catch(retryLater);
   } else {
     setStored(PENDING_KEY, null);
@@ -230,6 +281,9 @@ const content = (s: AppState) => ({ approval: s.approval, alerts: bare(s.alerts)
 
 /** What the server last saved from this tab. */
 let sent: string | null = null;
+const keyFor = (link: Link) => link.token + JSON.stringify(content(getState()));
+/** Send once more even though nothing changed, to hear whether the session is still there. */
+let checking = false;
 
 async function copy() {
   for (;;) {
@@ -237,19 +291,31 @@ async function copy() {
     if (!link) return;
     const body = content(getState());
     const key = link.token + JSON.stringify(body);
-    if (key === sent) return;
+    const repeat = key === sent;
+    if (repeat && !checking) return;
+    checking = false;
     const rev = link.rev + 1;
     writeLink({ ...link, rev });
     // If the reply is lost the server may or may not have this copy, so the next one is sent whatever it holds.
-    sent = null;
-    const reply = await call<SaveReply>("/api/session", "PUT", link.token, { rev, ...body });
+    if (!repeat) sent = null;
+    let reply: SaveReply;
+    try {
+      reply = await call<SaveReply>("/api/session", "PUT", link.token, { rev, ...body });
+    } catch (error) {
+      if (repeat) return; // The server already has this. The next check asks again.
+      throw error;
+    }
     const now = readLink();
     if (now?.token !== link.token) continue; // left while waiting: do not bring the link back
-    if (reply.status === "saved") sent = key;
-    else if (reply.status === "stale") writeLink({ ...now, rev: Math.max(now.rev, reply.rev) });
+    if (reply.status === "saved") {
+      sent = key;
+      tellStatus();
+    } else if (reply.status === "stale") writeLink({ ...now, rev: Math.max(now.rev, reply.rev) });
     else {
       writeLink(null);
-      setStatus({ failed: true });
+      // What was approved is no longer with anyone, and the patient did not take it back.
+      update((s) => ({ ...s, approval: null, everSent: false }));
+      setEnded(true);
     }
   }
 }
@@ -331,6 +397,7 @@ export function startSync() {
   let seen = wakeKey();
   subscribe(() => {
     settle();
+    settleEnded();
     const key = wakeKey();
     if (key === seen) return;
     seen = key;
@@ -340,7 +407,16 @@ export function startSync() {
     delay = FIRST_RETRY;
     void run();
   });
+  const check = () => {
+    // A failure already has its own retry, and a run in progress is asking now.
+    if (busy || status.waiting || globalThis.document?.visibilityState === "hidden" || !readLink() || !getState().approval) return;
+    checking = true;
+    void run();
+  };
+  setInterval(check, CHECK_EVERY);
+  globalThis.document?.addEventListener("visibilitychange", check);
   void run();
+  tellStatus();
 }
 
 /** Every session the server may hold for this browser's patient. */
@@ -357,6 +433,7 @@ export function leave() {
   writeLink(null);
   sent = null;
   setStatus({ waiting: false, failed: false });
+  setEnded(false);
   for (const token of tokens) void remove(token).catch(retryLater);
 }
 
@@ -379,6 +456,7 @@ async function deleteEverything() {
   sent = null;
   resetState();
   setStatus({ waiting: false, failed: false });
+  setEnded(false);
   // Set before the first wait, so the opener is never shown in between.
   setDeletion(leaving().length ? "deleting" : "done");
   try {

@@ -5,7 +5,7 @@ import { latestScores, total } from "./phq";
 import { classify, raise } from "./safety";
 import { MAX_SHARED_LINE } from "./session-types";
 import type { Starter } from "./starters";
-import type { AppState, Entry } from "./state";
+import type { AppState, Entry, Tap } from "./state";
 import { atHour, dayKey } from "./time";
 import { isMuted } from "./topics";
 import consult from "../../data/consult.json";
@@ -38,9 +38,9 @@ export function setTopic(s: AppState, id: string | null): AppState {
   return { ...s, topicId: id, approval: null };
 }
 
-export function editLine(s: AppState, id: string, line: string): AppState {
+export function editLine(s: AppState, id: string, line: string, tap?: Tap): AppState {
   const text = line.trim().slice(0, MAX_LINE);
-  const entries = s.entries.map((e) => (e.eventId === id ? { ...e, line: text || undefined } : e));
+  const entries = s.entries.map((e) => (e.eventId === id ? { ...e, tap: tap ?? e.tap, line: text || undefined } : e));
   return raise({ ...s, entries, approval: null }, classify(text), id);
 }
 
@@ -55,5 +55,12 @@ export function approve(s: AppState, starters: Starter[]): AppState {
   const entries = toShared(shareable(s));
   const allowed = new Set(entries.map((e) => e.id));
   if (starters.some((x) => x.sourceIds.some((id) => !allowed.has(id)))) return s;
-  return { ...s, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores).map((x) => ({ id: x.id, at: x.at, form: x.form, total: total(x) })) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length, about: clip(swapped(s.about ?? ""), MAX_SHARED_LINE) } };
+  return { ...s, everSent: true, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores).map((x) => ({ id: x.id, at: x.at, form: x.form, total: total(x) })) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length, about: clip(swapped(s.about ?? ""), MAX_SHARED_LINE) } };
+}
+
+/** What My notes says. `waiting`: the connected doctor page could not be reached yet. */
+export function sendStatus(s: AppState, waiting: boolean): "unsent" | "sending" | "sent" | "taking-back" | "back" {
+  if (s.approval) return waiting ? "sending" : "sent";
+  if (!s.everSent) return "unsent";
+  return waiting ? "taking-back" : "back";
 }

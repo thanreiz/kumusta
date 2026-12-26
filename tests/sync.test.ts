@@ -161,7 +161,20 @@ describe("copying to the doctor page", () => {
     startSync();
     await tick();
     expect(link()).toBeNull();
-    expect(getSyncStatus().failed).toBe(true); // the patient is told, not left thinking it was sent
+    // the patient is told, not left thinking it was sent; no invite failed, the session ended
+    expect(getSyncStatus()).toMatchObject({ ended: true, failed: false });
+  });
+
+  test("an approval sent to an ended session is withdrawn, and the check-ins stay", async () => {
+    linked();
+    reply = () => ({ status: "ended" });
+    const entries = [{ eventId: "e1", tap: "okay" as const, at: "2026-01-01T00:00:00Z" }];
+    const approval = { at: "2026-01-01T00:00:00Z", entries: [], starters: [], scores: [], topicId: null, removedCount: 0, about: "" };
+    const { startSync, getState } = await load({ entries, approval });
+    startSync();
+    await tick();
+    expect(getState().approval).toBeNull();
+    expect(getState().entries).toEqual(entries);
   });
 
   test("consent given before anything was copied to a server does not count", async () => {
@@ -246,5 +259,134 @@ describe("joining", () => {
     setStored(PENDING_KEY, INVITE);
     await tick();
     expect(sent.map((s) => s.url)).toEqual(["/api/join", "/api/session"]);
+  });
+});
+
+describe("a session that ended", () => {
+  const approval = { at: "2026-01-01T00:00:00Z", entries: [], starters: [], scores: [], topicId: null, removedCount: 0, about: "" };
+  const end = async () => {
+    linked();
+    reply = () => ({ status: "ended" });
+    const api = await load();
+    api.startSync();
+    await tick();
+    reply = ok;
+    return api;
+  };
+
+  test("is still known after a reload", async () => {
+    await end();
+    vi.resetModules();
+    const { getSyncStatus } = await import("@/lib/sync");
+    expect(getSyncStatus().ended).toBe(true);
+    expect(getSyncStatus()).toBe(getSyncStatus()); // one object, so React does not loop
+  });
+
+  test("is forgotten once something new is approved, so a later take-back is Ana's own", async () => {
+    const { update, getSyncStatus } = await end();
+    update((s) => ({ ...s, approval }));
+    update((s) => ({ ...s, approval: null }));
+    expect(getSyncStatus().ended).toBeUndefined();
+  });
+
+  test("is forgotten when the data is deleted", async () => {
+    const { deleteMyData, getSyncStatus } = await end();
+    await deleteMyData();
+    expect(getSyncStatus().ended).toBeUndefined();
+  });
+});
+
+describe("a copy the server has not confirmed", () => {
+  const approval = { at: "2026-01-01T00:00:00Z", entries: [], starters: [], scores: [], topicId: null, removedCount: 0, about: "" };
+
+  test("is said at once, before any failure, until the server says saved", async () => {
+    linked();
+    const { startSync, update, getSyncStatus } = await load();
+    startSync();
+    await tick();
+    expect(getSyncStatus().unsaved).toBeUndefined();
+    let release = () => {};
+    reply = (s) => new Promise((r) => (release = () => r(ok(s))));
+    update((s) => ({ ...s, approval }));
+    expect(getSyncStatus()).toMatchObject({ unsaved: true, waiting: false });
+    await tick();
+    expect(getSyncStatus().unsaved).toBe(true);
+    release();
+    await tick();
+    expect(getSyncStatus().unsaved).toBeUndefined();
+  });
+
+  test("is not said with no doctor connected", async () => {
+    const { startSync, update, getSyncStatus } = await load();
+    startSync();
+    update((s) => ({ ...s, approval }));
+    expect(getSyncStatus().unsaved).toBeUndefined();
+  });
+
+  test("an ended session leaves nothing that reads as taken back", async () => {
+    linked();
+    reply = () => ({ status: "ended" });
+    const { startSync, getState } = await load({ everSent: true });
+    startSync();
+    await tick();
+    expect(getState().everSent).toBe(false);
+  });
+});
+
+describe("finding out that the session ended", () => {
+  const approval = { at: "2026-01-01T00:00:00Z", entries: [], starters: [], scores: [], topicId: null, removedCount: 0, about: "" };
+  let page: EventTarget & { visibilityState: string };
+  beforeEach(() => {
+    page = Object.assign(new EventTarget(), { visibilityState: "visible" });
+    vi.stubGlobal("document", page);
+  });
+  const show = (state: string) => {
+    page.visibilityState = state;
+    page.dispatchEvent(new Event("visibilitychange"));
+  };
+  const sentOnce = async (state: Partial<AppState> = { approval }) => {
+    linked();
+    const api = await load(state);
+    api.startSync();
+    await tick();
+    sent = [];
+    return api;
+  };
+
+  test("an approved, visible page asks again every 10 seconds with a newer rev", async () => {
+    const { getSyncStatus } = await sentOnce();
+    await tick(30_000);
+    expect(puts().map((s) => s.body?.rev)).toEqual([2, 3, 4]);
+    expect(getSyncStatus().unsaved).toBeUndefined();
+    reply = () => ({ status: "ended" });
+    await tick(10_000);
+    expect(getSyncStatus().ended).toBe(true);
+    expect(link()).toBeNull();
+    sent = [];
+    await tick(60_000);
+    expect(sent).toEqual([]);
+  });
+
+  test("a hidden page does not ask, and asks as soon as it is seen again", async () => {
+    await sentOnce();
+    show("hidden");
+    await tick(60_000);
+    expect(sent).toEqual([]);
+    show("visible");
+    await tick();
+    expect(puts()).toHaveLength(1);
+  });
+
+  test("nothing is asked when nothing was approved", async () => {
+    await sentOnce({});
+    await tick(60_000);
+    expect(sent).toEqual([]);
+  });
+
+  test("a check that fails says nothing, because what was sent is still there", async () => {
+    const { getSyncStatus } = await sentOnce();
+    reply = () => ({ status: "unavailable" });
+    await tick(10_000);
+    expect(getSyncStatus()).toEqual({ waiting: false, failed: false });
   });
 });

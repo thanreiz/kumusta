@@ -1,26 +1,69 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Icon, MoodFace } from "@/components/art";
-import { Button, Card, Screen, fieldClass } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Icon, MoodFace, Parol } from "@/components/art";
+import { DemoNext } from "@/components/demo-next";
+import { Heading, focusOn } from "@/components/focus";
+import { Button, Card, Screen, buttonClass, fieldClass } from "@/components/ui";
+import { words } from "@/components/week-strip";
 import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
-import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, setAbout, setTopic, shareable } from "@/lib/notes";
+import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, sendStatus, setAbout, setTopic, shareable } from "@/lib/notes";
 import { toShared } from "@/lib/payload";
-import type { AppState, Entry } from "@/lib/state";
-import { update, useAppState } from "@/lib/store";
-import { connectionId } from "@/lib/sync";
+import { DOCTOR, LINK_KEY } from "@/lib/session-types";
+import type { AppState, Entry, Tap } from "@/lib/state";
+import { getState, update, useAppState, useStored } from "@/lib/store";
+import { connectionId, parseLink, useSyncStatus } from "@/lib/sync";
+import { useTop } from "@/lib/use-top";
 import { formatDay, formatWhen } from "@/lib/time";
 import { deleteScore } from "@/lib/phq";
 import { isMuted, unmute } from "@/lib/topics";
 import { requestStarters } from "@/lib/request-starters";
 import { makeStarters, type Starter } from "@/lib/starters";
 
+const taps: Tap[] = ["good", "okay", "hard"];
+
+const statusLines = {
+  unsent: `Not sent yet. ${DOCTOR} has not seen anything.`,
+  sending: `Not sent yet. We can't reach our server, so we'll keep trying.`,
+  sent: `Sent to ${DOCTOR}.`,
+  "taking-back": `Not taken back yet. This device is offline or can't reach our server, so ${DOCTOR} may still see the earlier notes.`,
+  back: `Taken back. ${DOCTOR} can't see your notes until you send again.`,
+};
+
+/** Takes the page over right after sending, so the answer is in view without scrolling. */
+function Sent({ count, pending, waiting, onBack }: { count: number; pending: boolean; waiting: boolean; onBack: () => void }) {
+  useTop();
+  const router = useRouter();
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+        <Parol className="w-32" />
+        <Heading step={waiting ? "waiting" : pending ? "sending" : "sent"} className="text-2xl">
+          {waiting ? "Not sent yet." : pending ? "Sending…" : `Sent to ${DOCTOR}.`}
+        </Heading>
+        <p className="max-w-[34ch] text-muted">
+          {waiting
+            ? "We can't reach our server. Keep Kumusta open and we'll keep trying."
+            : pending
+              ? "Keep Kumusta open for a moment."
+            : `${count} ${count === 1 ? "check-in" : "check-ins"}, with names and places replaced. Change anything and it comes back to you.`}
+        </p>
+        <Button variant="secondary" onClick={onBack}>
+          Back to my notes
+        </Button>
+      </div>
+      <DemoNext text="Now be the doctor." action="Next: Dr. Lim’s page" onNext={() => router.push("/doctor")} />
+    </main>
+  );
+}
+
 const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-btn text-muted hover:bg-accent-soft hover:text-ink";
 
 function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isTopic: boolean }) {
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState<{ line: string; tap: Tap } | null>(null);
   const title = eventById(entry.eventId)?.title ?? "Check-in";
 
   if (removed) {
@@ -49,6 +92,20 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
       </div>
       {draft === null ? null : (
         <div className="mt-2">
+          <div role="group" aria-label="How it felt" className="mb-2 grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
+            {taps.map((tap) => (
+              <button
+                key={tap}
+                type="button"
+                aria-pressed={draft.tap === tap}
+                className={`flex min-h-11 flex-col items-center rounded-btn border-[1.5px] py-1 text-sm font-semibold ${draft.tap === tap ? "border-accent bg-accent-soft" : "border-field"}`}
+                onClick={() => setDraft({ ...draft, tap })}
+              >
+                <MoodFace tap={tap} className="size-7" />
+                {words[tap]}
+              </button>
+            ))}
+          </div>
           <label htmlFor={`edit-${entry.eventId}`} className="text-sm">
             Edit your line
           </label>
@@ -57,14 +114,14 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
             autoFocus
             rows={3}
             maxLength={MAX_LINE}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            value={draft.line}
+            onChange={(e) => setDraft({ ...draft, line: e.target.value })}
             className={`mt-2 ${fieldClass}`}
           />
           <Button
             className="mt-2 mr-2"
             onClick={() => {
-              update((s) => editLine(s, entry.eventId, draft));
+              update((s) => editLine(s, entry.eventId, draft.line, draft.tap));
               setDraft(null);
             }}
           >
@@ -86,7 +143,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
           Let&apos;s talk about this
         </Button>
         {draft === null ? (
-          <button type="button" aria-label="Edit" className={iconButton} onClick={() => setDraft(entry.line ?? "")}>
+          <button type="button" aria-label="Edit" className={iconButton} onClick={() => setDraft({ line: entry.line ?? "", tap: entry.tap })}>
             <Icon name="pencil" className="size-5" />
           </button>
         ) : null}
@@ -157,6 +214,13 @@ function NotesList({ state }: { state: AppState }) {
   const [review, setReview] = useState<{ key: string; starters: Starter[] } | null>(null);
   const pending = review?.key === key ? review.starters : null;
   const starters = state.approval?.starters ?? pending ?? draft;
+  // A rewritten draft is brought into view, so it is read before it is sent.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!pending) return;
+    heading.current!.scrollIntoView({ block: "start" });
+    focusOn(heading.current!);
+  }, [pending]);
   const withheld = state.entries.length - shared.length;
 
   const send = async () => {
@@ -169,19 +233,41 @@ function NotesList({ state }: { state: AppState }) {
     if (JSON.stringify(result) === JSON.stringify(draft)) approveIfUnchanged(result);
     else setReview({ key, starters: result });
   };
-  const approveIfUnchanged = (result: Starter[]) =>
+  const approveIfUnchanged = (result: Starter[]) => {
     update((s) => (JSON.stringify({ shared: toShared(shareable(s)), topicId: s.topicId, about: s.about }) === key ? approve(s, result) : s));
+    if (getState().approval) setJustSent(true);
+  };
   const open = reviewOpen(state);
+  const [justSent, setJustSent] = useState(false);
+  const { waiting, unsaved, ended } = useSyncStatus();
+  const linked = parseLink(useStored(LINK_KEY)) !== null;
+  // Until the server confirms the latest copy, nothing is called sent or taken back.
+  const status = sendStatus(state, linked && (waiting || !!unsaved));
   const approveButton = (
     <Button className="min-h-14 w-full" disabled={!open || draft.length === 0 || sending} onClick={send}>
       {sending ? "Preparing…" : "Approve and show my doctor"}
     </Button>
   );
 
+  if (justSent && state.approval) return <Sent count={state.approval.entries.length} waiting={status === "sending" && waiting} pending={status === "sending" && !waiting} onBack={() => setJustSent(false)} />;
+
   return (
     <Screen title="Your notes for the consult" intro={`Your consult: ${formatWhen(consultAt)}. Edit or remove anything.`}>
+      <p role="status" className="font-semibold text-accent">
+        {/* The doctor finished, or a day passed: the patient did not take anything back. */}
+        {ended && !state.approval
+          ? `Your session with ${DOCTOR} has ended. Your check-ins are still on this device.`
+          : !waiting && status === "sending"
+            ? "Not sent yet. Sending now."
+            : !waiting && status === "taking-back"
+              ? "Not taken back yet. Telling our server now."
+              : statusLines[status]}
+      </p>
+
       <Card label="Draft talking points">
-        <h2 className="text-lg">Draft talking points</h2>
+        <h2 ref={heading} className="scroll-mt-4 text-lg">
+          Draft talking points
+        </h2>
         {starters.length ? (
           <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm wrap-anywhere">
             {starters.map((s) => (
@@ -204,22 +290,23 @@ function NotesList({ state }: { state: AppState }) {
         <Note key={e.eventId} entry={e} removed={state.removed.includes(e.eventId)} isTopic={state.topicId === e.eventId} />
       ))}
 
-      {state.scores.length ? (
-        <Card label="Questionnaire answers">
-          <h2 className="text-lg wrap-anywhere">Questionnaire answers</h2>
-          <p className="text-xs text-muted">Your doctor sees only the last two totals.</p>
-          <ul>
-            {state.scores.map((x) => (
-              <li key={x.id} className="flex items-center justify-between gap-2 text-sm">
-                PHQ-{x.form}, {formatDay(x.at)}
-                <Button variant="quiet" onClick={() => update((s) => deleteScore(s, x.id))}>
-                  Delete
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
+      <Card label="Questionnaire answers">
+        <h2 className="text-lg wrap-anywhere">Questionnaire answers</h2>
+        <p className="text-xs text-muted">Your doctor sees only the last two totals.</p>
+        <ul>
+          {state.scores.map((x) => (
+            <li key={x.id} className="flex items-center justify-between gap-2 text-sm">
+              PHQ-{x.form}, {formatDay(x.at)}
+              <Button variant="quiet" onClick={() => update((s) => deleteScore(s, x.id))}>
+                Delete
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <Link href="/phq" className={`mt-2 ${buttonClass("secondary")}`}>
+          Answer the short check
+        </Link>
+      </Card>
 
       {state.muted.length ? (
         <Card label="Never bring up">
@@ -238,41 +325,37 @@ function NotesList({ state }: { state: AppState }) {
         </Card>
       ) : null}
 
-      <Card label="Send to your doctor">
-        {state.approval ? (
-          <p role="status" className="font-semibold text-accent">
-            Sent to your doctor. Any change takes it back until you send again.
-          </p>
-        ) : (
-          <>
-            <p className="text-sm">
-              Your doctor has not seen anything yet. {withheld ? `Left out: ${withheld}. Your doctor sees only the number.` : ""}
-            </p>
-            {pending ? (
-              <>
-                <p role="status" className="mt-2 font-semibold">Read the new draft above before sending.</p>
-                <Button className="mt-2 w-full" onClick={() => approveIfUnchanged(pending)}>
-                  Send this to my doctor
-                </Button>
-                <Button variant="quiet" className="w-full" onClick={() => setReview(null)}>
-                  Not yet
-                </Button>
-              </>
-            ) : open ? null : (
-              <div className="mt-2">{approveButton}</div>
-            )}
-            {!open ? (
-              <>
-                <p className="mt-2 text-xs text-muted">You can send this from {formatWhen(reviewFrom())}.</p>
-                <Button variant="secondary" className="mt-2 w-full" onClick={() => update((s) => ({ ...s, now: reviewFrom() }))}>
-                  Demo: jump to the evening before the consult
-                </Button>
-              </>
-            ) : null}
-          </>
-        )}
-      </Card>
-      {open && !state.approval && !pending ? <div data-approve className="z-10 @min-[15rem]/screen:sticky @min-[15rem]/screen:bottom-[calc(var(--nav-h,0px)+var(--hotline-h,0px)+0.5rem)]">{approveButton}</div> : null}
+      {!state.approval && (withheld || !open) ? (
+        <Card label="Send to your doctor">
+          {withheld ? <p className="text-sm">Left out: {withheld}. Your doctor sees only the number.</p> : null}
+          {open ? null : (
+            <>
+              <div className={withheld ? "mt-2" : undefined}>{approveButton}</div>
+              <p className="mt-2 text-xs text-muted">You can send this from {formatWhen(reviewFrom())}.</p>
+              <Button variant="secondary" className="mt-2 w-full" onClick={() => update((s) => ({ ...s, now: reviewFrom() }))}>
+                Demo: jump to the evening before the consult
+              </Button>
+            </>
+          )}
+        </Card>
+      ) : null}
+      {open && !state.approval ? (
+        <div data-approve className="z-10 @min-[15rem]/screen:sticky @min-[15rem]/screen:bottom-[calc(var(--nav-h,0px)+var(--hotline-h,0px)+0.5rem)]">
+          {pending ? (
+            <div className="rounded-card bg-surface p-3 shadow-soft">
+              <p role="status" className="font-semibold">Read the new draft above before sending.</p>
+              <Button className="mt-2 w-full" onClick={() => approveIfUnchanged(pending)}>
+                Send this to my doctor
+              </Button>
+              <Button variant="quiet" className="w-full" onClick={() => setReview(null)}>
+                Not yet
+              </Button>
+            </div>
+          ) : (
+            approveButton
+          )}
+        </div>
+      ) : null}
       <p className="text-center text-sm">
         <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
           Demo: open the doctor page

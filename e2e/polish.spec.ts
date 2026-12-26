@@ -45,7 +45,7 @@ test("notes: with 200% text the approve button is at the end, not floating, and 
   await expect(approve).not.toBeInViewport();
   await expectFits(page);
   await approve.click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 });
 
 test("AI view: a check-in with nothing replaced is shown once", async ({ page }) => {
@@ -71,7 +71,7 @@ test("demo: works from a fresh browser in any order", async ({ page }) => {
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await begin(page);
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 
   await page.goto("/demo");
   await page.getByRole("link", { name: "Try it on two devices" }).click();

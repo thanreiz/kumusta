@@ -8,7 +8,7 @@ import { Button, Card, buttonClass, fieldClass } from "@/components/ui";
 import { cancelInvite, createInvite } from "@/lib/care";
 import { PATIENT_EMAIL } from "@/lib/session-types";
 
-const problems = {
+export const inviteProblems = {
   busy: "Too many invites just now. Please wait a minute and try again.",
   unavailable: "Couldn't create the invite right now. Please try again.",
 };
@@ -31,7 +31,9 @@ export function InviteForm() {
             setProblem("");
             const result = await createInvite();
             setSending(false);
-            if (result !== "ok") setProblem(problems[result]);
+            if (result !== "ok") setProblem(inviteProblems[result]);
+            // The QR code is at the top, and this button may be far below it.
+            else window.scrollTo(0, 0);
           }}
         >
           Invite patient

@@ -34,8 +34,8 @@ describe("de-identification", () => {
 
   it("labels friends and places and reports what was swapped", () => {
     const parts = deidentify("Coffee with Migs sa Kapitolyo");
-    expect(parts.map((p) => p.text).join("")).toBe("Coffee with a friend sa a place");
-    expect(parts.filter((p) => p.from).map((p) => p.from)).toEqual(["Migs", "Kapitolyo"]);
+    expect(parts.map((p) => p.text).join("")).toBe("Coffee with a friend somewhere");
+    expect(parts.filter((p) => p.from).map((p) => p.from)).toEqual(["Migs", "sa Kapitolyo"]);
   });
 });
 
@@ -53,9 +53,9 @@ describe("ordinary words survive", () => {
     e03: "We got through it. I'm really tired, I barely slept last night.",
     e04: "So nice talking with a friend, it had been a long time.",
     e05: "I did the report for a friend again.",
-    e06: "Kept smiling, but I wanted to go home to a place.",
-    e09: "It was fine. Traffic on a place, then alone again when I got home.",
-    e11: "Had coffee with a friend in a place, I felt lighter.",
+    e06: "Kept smiling, but I wanted to go home somewhere.",
+    e09: "It was fine. Traffic somewhere, then alone again when I got home.",
+    e11: "Had coffee with a friend somewhere, I felt lighter.",
     e12: "They all looked happy. I just felt not myself.",
     e14: "Tita asked again when I am getting married. I cried in the restroom.",
   };
@@ -68,5 +68,31 @@ describe("ordinary words survive", () => {
   it("leaves the word after a kinship title alone when it is not a name", () => {
     for (const text of ["Tinanong ni Tita kung kailan", "kasama ni kuya kanina"]) expect(swapped(text)).toBe(text);
     expect(swapped("si tita jenrose")).not.toContain("jenrose");
+  });
+});
+
+describe("places read as normal English", () => {
+  it.each([
+    ["Get-together with friends in BGC", "Get-together with friends somewhere"],
+    ["Traffic on EDSA today", "Traffic somewhere today"],
+    ["Stuck along Commonwealth again", "Stuck somewhere again"],
+    ["We drove to Tagaytay.", "We drove somewhere."],
+    ["In Makati, it rained.", "Somewhere, it rained."],
+    ["We are from Cebu", "We are from somewhere"],
+    ["I stayed near Ortigas all day", "I stayed near somewhere all day"],
+    ["Nakita ko si ex sa trinoma", "Nakita ko si ex somewhere"],
+    ["We went to Vigan", "We went somewhere"],
+    ["Pumunta kami sa Vigan nung Sabado", "Pumunta kami somewhere nung Sabado"],
+    ["Commute from Makati to BGC", "Commute from somewhere to somewhere"],
+  ])("%s", (text, expected) => expect(swapped(text)).toBe(expected));
+
+  // Where "somewhere" would not fit, the old wording stays.
+  it.each([
+    ["I work in Makati office now", "I work in a place office now"],
+    ["BGC was crowded", "a place was crowded"],
+  ])("%s", (text, expected) => expect(swapped(text)).toBe(expected));
+
+  it("marks the whole phrase, so nothing of the place is left outside", () => {
+    expect(deidentify("friends in BGC").filter((p) => p.from)).toEqual([{ text: "somewhere", from: "in BGC" }]);
   });
 });

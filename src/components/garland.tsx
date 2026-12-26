@@ -32,7 +32,15 @@ export function Garland({ items, label, narrow = items.length, className = "" }:
               className={`text-center text-xs ${d.today ? "font-semibold text-on-night" : "text-on-night-muted"}`}
             >
               {d.href ? (
-                <a href={d.href} className="block min-h-11 rounded-field pb-1 hover:bg-night-raised hover:text-on-night">
+                <a
+                  href={d.href}
+                  // In place of a new history entry, so Back still leaves the page in one press.
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.location.replace(d.href!);
+                  }}
+                  className="block min-h-11 rounded-field pb-1 hover:bg-night-raised hover:text-on-night"
+                >
                   {inside}
                 </a>
               ) : (

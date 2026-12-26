@@ -6,7 +6,7 @@ import { StaffHeader } from "@/components/doctor/header";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
 import { Card } from "@/components/ui";
-import { useCare, type Care } from "@/lib/care";
+import { staffLogs, useCare, type Care } from "@/lib/care";
 import { swapped } from "@/lib/deidentify";
 import { eventById } from "@/lib/events";
 import type { AppState, Log } from "@/lib/state";
@@ -46,8 +46,9 @@ const Logs = ({ alerts, requests }: { alerts: Log[]; requests: Log[] }) => (
 
 function Body({ care, state }: { care: Care; state: AppState }) {
   const { session, reply, ended, stale } = care;
-  const local = state.consentAt ? <Logs alerts={state.alerts} requests={state.requests} /> : null;
-  if (!session) return <Logs alerts={state.alerts} requests={state.requests} />;
+  const logs = <Logs {...staffLogs(care, state)} />;
+  const local = state.consentAt ? logs : null;
+  if (!session) return logs;
   if (ended) {
     return (
       <>
@@ -67,7 +68,7 @@ function Body({ care, state }: { care: Care; state: AppState }) {
     return (
       <>
         <Notice show={stale} last />
-        {reply.status === "invited" && local ? local : <Logs alerts={reply.alerts} requests={reply.requests} />}
+        {logs}
       </>
     );
   }

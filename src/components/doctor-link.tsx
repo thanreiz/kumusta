@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LINK_KEY } from "@/lib/session-types";
+import { DOCTOR, LINK_KEY } from "@/lib/session-types";
 import { useStored } from "@/lib/store";
 import { leave, parseLink, startSync, useSyncStatus } from "@/lib/sync";
 import { Icon } from "./art";
@@ -17,9 +17,9 @@ export const BAD_INVITE = "That invite didn't work. It may have ended or been us
 /** Says who can see the approved notes, and lets the patient leave. */
 export function DoctorLink() {
   const link = parseLink(useStored(LINK_KEY));
-  const { waiting, failed } = useSyncStatus();
+  const { waiting, failed, ended } = useSyncStatus();
   const dialog = useRef<HTMLDialogElement>(null);
-  if (!link && !waiting && !failed) return null;
+  if (!link && !waiting && !failed && !ended) return null;
 
   return (
     <>
@@ -35,7 +35,7 @@ export function DoctorLink() {
         </button>
       ) : null}
       <p role="status" className="w-full pb-2 text-sm text-on-night-muted empty:hidden">
-        {waiting ? "Saved on this device. We'll keep trying to send it to the doctor page." : failed ? BAD_INVITE : null}
+        {waiting ? "Saved on this device. We'll keep trying to send it to the doctor page." : failed ? BAD_INVITE : ended ? `Session with ${DOCTOR} ended.` : null}
       </p>
       {link ? (
         <dialog ref={dialog} aria-labelledby="leave-title" className="m-auto w-[calc(100%-2rem)] max-w-sm bg-transparent text-ink backdrop:bg-backdrop">

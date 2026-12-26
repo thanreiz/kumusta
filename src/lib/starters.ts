@@ -1,12 +1,17 @@
 // Fixed-rule conversation starters: used in mock mode and whenever the AI call fails.
 import { clip } from "./deidentify";
+import { isAnytime } from "./events";
 import { isMismatch } from "./mismatch";
 import type { Shared } from "./payload";
 import { MAX_STARTER_TEXT } from "./session-types";
 
 export type Starter = { text: string; sourceIds: string[] };
 
-const quote = (e: Shared) => (e.line ? `“${e.line.replace(/\.+$/, "")}”` : "no note");
+const quoted = (e: Shared) => `“${e.line.replace(/\.+$/, "")}”`;
+/** The words in brackets after a title. A check-in with no line gets none. */
+const aside = (e: Shared) => (e.line ? ` (${quoted(e)})` : "");
+/** A check-in Ana starts herself has no event title to name. */
+const name = (e: Shared) => (isAnytime(e.id) ? "a quick check-in" : e.title);
 const ids = (list: Shared[]) => list.slice(0, 4).map((e) => e.id);
 
 export function makeStarters(entries: Shared[], topicId: string | null): Starter[] {
@@ -14,24 +19,34 @@ export function makeStarters(entries: Shared[], topicId: string | null): Starter
   const newest = [...entries].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const out: Starter[] = [];
   const add = (text: string, list: Shared[]) => out.push({ text: clip(text, MAX_STARTER_TEXT), sourceIds: ids(list) });
+  // Each check-in is quoted by one starter at most, the starred one first.
+  const used = new Set<string>();
+  const unused = (match: (e: Shared) => boolean) => newest.filter((e) => !used.has(e.id) && match(e));
+  const from = (match: (e: Shared) => boolean, text: (e: Shared) => string) => {
+    const list = unused(match);
+    if (!list.length) return;
+    add(text(list[0]), list);
+    used.add(list[0].id);
+  };
 
   const topic = newest.find((e) => e.id === topicId);
-  if (topic) add(`They marked this as what they most want to talk about: ${topic.title} (${quote(topic)}). Start there?`, [topic]);
+  if (topic) {
+    add(`They marked this as what they most want to talk about: ${name(topic)}${aside(topic)}. Start there?`, [topic]);
+    used.add(topic.id);
+  }
 
-  const mismatch = newest.filter(isMismatch);
-  if (mismatch.length) add(`They tapped “${mismatch[0].tap}” after ${mismatch[0].title} but wrote ${quote(mismatch[0])}. How was that for them?`, mismatch);
+  from(isMismatch, (e) => `They tapped “${e.tap}” ${isAnytime(e.id) ? "in" : "after"} ${name(e)} but wrote ${quoted(e)}. How was that for them?`);
+  from((e) => e.tap === "hard", (e) => `${isAnytime(e.id) ? "They tapped “hard” in a quick check-in" : `Some moments felt hard, such as ${e.title}`}${aside(e)}. What made it heavy?`);
+  from((e) => /tulog|puyat|sleep|slept|insomnia/i.test(e.line), (e) => `Sleep came up: ${quoted(e)}. How has sleep been?`);
+  from((e) => e.tap === "good", (e) => `${isAnytime(e.id) ? "They tapped “good” in a quick check-in" : `${e.title} felt good`}${aside(e)}. What helped there, and can there be more of it?`);
 
-  const hard = newest.filter((e) => e.tap === "hard");
-  if (hard.length) add(`Some moments felt hard, such as ${hard[0].title} (${quote(hard[0])}). What made it heavy?`, hard);
-
-  const sleep = newest.filter((e) => /tulog|puyat|sleep|slept|insomnia/i.test(e.line));
-  if (sleep.length) add(`Sleep came up: ${quote(sleep[0])}. How has sleep been?`, sleep);
-
-  const good = newest.filter((e) => e.tap === "good");
-  if (good.length) add(`${good[0].title} felt good (${quote(good[0])}). What helped there, and can there be more of it?`, good);
-
-  // Fill up to three from the latest check-ins.
-  add(`Latest check-in, ${newest[0].title}: ${quote(newest[0])}. How have things been since?`, [newest[0]]);
+  // Fill up to three from the latest check-in not yet quoted.
+  const latest = unused(() => true)[0];
+  if (latest) {
+    const which = isAnytime(latest.id) ? "Latest quick check-in" : `Latest check-in, ${latest.title}`;
+    const said = latest.line ? `: ${quoted(latest)}` : `, tapped “${latest.tap}”`;
+    add(`${which}${said}. How have things been since?`, [latest]);
+  }
   add(`Looking across these days, what do they wish had gone differently?`, newest);
   add(`What would they like the next two weeks to look like?`, newest);
 

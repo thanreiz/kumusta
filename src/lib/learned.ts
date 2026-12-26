@@ -1,5 +1,5 @@
 // Simple patterns from the patient's own check-ins. Fixed rules, on the device, seen only by the patient.
-import { eventById } from "./events";
+import { eventById, isAnytime } from "./events";
 import { isMismatch } from "./mismatch";
 import { classify, raise } from "./safety";
 import { shareable } from "./notes";
@@ -20,7 +20,7 @@ function found(entries: Entry[]): Pattern[] {
   add("sleep", "Sleep and late nights came up a few times.", entries.filter((e) => /tulog|puyat|sleep|slept|insomnia/i.test(line(e))));
   add("alone", "You mentioned being alone a few times.", entries.filter((e) => /mag-?isa|alone|lonely/i.test(line(e))));
   add("mismatch", "Sometimes you tap “good” or “okay” when your words sound heavy.", entries.filter((e) => isMismatch({ tap: e.tap, line: line(e) })));
-  const good = entries.filter((e) => e.tap === "good");
+  const good = entries.filter((e) => e.tap === "good" && !isAnytime(e.eventId));
   const title = good[0] && eventById(good[0].eventId)?.title;
   if (title) add("good", `You felt lighter after: ${title}.`, good.filter((e) => eventById(e.eventId)?.title === title), 1);
   return out;

@@ -11,7 +11,7 @@ test("nothing is sent before the patient taps OK, and removed entries never are"
   await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: /talk about this/ }).click();
   expect(sent).toHaveLength(0);
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   expect(sent).toHaveLength(1);
   expect(sent[0]).not.toContain("Packed MRT");
   expect(sent[0]).not.toMatch(/\b(Bea|Paolo|Migs|Liza|Pasig|Kapitolyo|EDSA|BGC)\b/i);
@@ -26,7 +26,7 @@ test("a rewritten draft is shown to the patient before it is sent", async ({ pag
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
   await expect(page.getByText("Rewritten 1")).toBeVisible();
-  await expect(page.getByText("Sent to your doctor")).toHaveCount(0);
+  await expect(page.getByText("Sent to Dr. Lim.")).toHaveCount(0);
   await page.getByRole("button", { name: "Send this to my doctor" }).click();
-  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 });

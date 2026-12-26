@@ -1,10 +1,19 @@
+"use client";
+
+import { useEffect } from "react";
 import { Icon, MoodFace } from "@/components/art";
+import { Button } from "@/components/ui";
 import { Garland } from "@/components/garland";
 import { words } from "@/components/week-strip";
+import { Confirm } from "./finish";
 import { Fold } from "./fold";
 import { Header } from "./header";
+import { Talked } from "./talked";
+import { CLOSED_KEY, finishConsult, fingerprint, useCare } from "@/lib/care";
+import { setStored } from "@/lib/store";
 import { isMismatch } from "@/lib/mismatch";
 import type { Shared } from "@/lib/payload";
+import { PATIENT } from "@/lib/session-types";
 import type { Approval } from "@/lib/state";
 import { formatDay, formatWhen } from "@/lib/time";
 
@@ -20,6 +29,8 @@ const Source = ({ e }: { e: Shared }) => (
 const ownWords = "In the patient's own words";
 const HUNG = 10;
 const HUNG_NARROW = 6;
+/** A card in the side column from 900 px. On a phone and on paper it is only a section. */
+const card = "wide:rounded-card wide:bg-surface wide:p-5 wide:shadow-soft print:rounded-none print:bg-transparent print:p-0 print:shadow-none";
 
 export function Approved({ approval, nested }: { approval: Approval; nested?: boolean }) {
   const byTime = [...approval.entries].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
@@ -30,6 +41,10 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
   ];
   const marked = byTime.filter((e) => tagsOf(e).length);
   const scores = approval.scores ?? [];
+  const key = fingerprint(approval);
+  const connected = Boolean(useCare()?.session);
+  // Notes are here again, so a later absence is the patient's doing.
+  useEffect(() => setStored(CLOSED_KEY, null), []);
   // Too long for the side column on paper: print one column, with the check-ins in two.
   // Each row also takes room for its face and date, counted as 60 characters.
   const sideText = (approval.about?.length ?? 0) + marked.reduce((sum, e) => sum + e.line.length + 60, 0);
@@ -41,24 +56,22 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
       <Header
         title="Before the consult"
         nested={nested}
-        after={`${byTime.length} check-ins shared, ${approval.removedCount} withheld by the patient`}
+        after={{ full: `${byTime.length} check-ins shared, ${approval.removedCount} withheld`, short: `${byTime.length} shared, ${approval.removedCount} withheld` }}
         action={
           <button
             type="button"
-            className="no-print inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn border-[1.5px] border-ring-night font-semibold hover:bg-night-raised wide:px-5"
+            className="no-print inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn border-[1.5px] border-ring-night font-semibold hover:bg-night-raised max-wide:hidden wide:px-5"
             onClick={() => window.print()}
           >
             <Icon name="print" className="size-5" />
-            <span className="max-wide:sr-only">Print</span>
+            Print
           </button>
         }
-      >
-        Approved {formatWhen(approval.at)}.{range}
-      </Header>
+      />
 
       <div
         data-long-print={long || undefined}
-        className={`grid max-w-6xl grid-cols-1 items-start gap-8 pt-2 wide:grid-cols-[minmax(0,1fr)_18rem] wide:grid-rows-[auto_1fr] print:gap-x-6 print:gap-y-2 print:pt-3 ${
+        className={`grid max-w-6xl grid-cols-1 items-start gap-8 pt-2 wide:grid-cols-[minmax(0,1fr)_18rem] wide:grid-rows-[auto_1fr] min-[80rem]:max-w-7xl min-[80rem]:grid-cols-[minmax(0,1fr)_22rem] print:gap-x-6 print:gap-y-2 print:pt-3 ${
           long ? "print:block print:*:mb-2" : "print:grid-cols-[minmax(0,1fr)_15rem] print:grid-rows-[auto_1fr]"
         }`}
       >
@@ -77,7 +90,9 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className={`max-w-[65ch] wrap-anywhere print:text-sm ${i ? "text-lg" : "text-lg wide:text-xl"}`}>{s.text}</p>
-                  <details className="no-print group">
+                  <div className="no-print mt-3 flex flex-wrap items-center gap-x-4">
+                  <Talked approvalKey={key} index={i} />
+                  <details className="group open:basis-full">
                     <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-accent-strong [&::-webkit-details-marker]:hidden">
                       Why this?
                       <Icon name="chevron" className="size-4 group-open:rotate-90" />
@@ -89,39 +104,47 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
                       })}
                     </ul>
                   </details>
+                  </div>
                 </div>
               </li>
             ))}
           </ol>
         </section>
 
-        {approval.about || scores.length ? (
-          <div className="flex min-w-0 flex-col gap-8 print:gap-2">
-            {approval.about ? (
-              <section aria-label={ownWords}>
-                <h2 className="text-lg print:text-sm">{ownWords}</h2>
-                <blockquote className="mt-2 whitespace-pre-line wrap-anywhere print:mt-1">“{approval.about}”</blockquote>
-              </section>
-            ) : null}
-            {scores.length ? (
-              <section aria-label="Depression questionnaire">
-                <h2 className="text-lg print:text-sm">PHQ-{scores[0].form}</h2>
-                <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2 print:mt-1">
-                  {scores.map((x, i) => (
-                    <div key={x.id} className="flex flex-col-reverse">
-                      <dt className="text-sm text-muted">
-                        {i ? "Before that" : "Latest"}, {formatDay(x.at)}
-                      </dt>
-                      <dd className="font-semibold">
-                        {x.total} <span className="text-sm font-normal text-muted">of {x.form * 3}</span>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            ) : null}
-          </div>
-        ) : null}
+        <div className={`flex min-w-0 flex-col gap-8 wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:gap-4 print:gap-2 ${approval.about || scores.length ? "" : "print:hidden"}`}>
+          {approval.about ? (
+            <section aria-label={ownWords} className={card}>
+              <h2 className="text-lg print:text-sm">{ownWords}</h2>
+              <blockquote className="mt-2 whitespace-pre-line wrap-anywhere print:mt-1">“{approval.about}”</blockquote>
+            </section>
+          ) : null}
+          {scores.length ? (
+            <section aria-label="Depression questionnaire" className={card}>
+              <h2 className="text-lg print:text-sm">PHQ-{scores[0].form}</h2>
+              <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2 print:mt-1">
+                {scores.map((x, i) => (
+                  <div key={x.id} className="flex flex-col-reverse">
+                    <dt className="text-sm text-muted">
+                      {i ? "Before" : "Latest"}, {formatDay(x.at).replace(/^\w+, /, "")}
+                    </dt>
+                    <dd className="font-heading text-3xl font-extrabold wide:text-4xl print:text-base">
+                      {x.total} <span className="font-sans text-sm font-normal text-muted">of {x.form * 3}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+          <section aria-label="After the consult" className={`no-print ${card}`}>
+            <h2 className="text-lg">After the consult</h2>
+            <p className="mt-2 mb-3 text-sm">{connected ? `Deletes ${PATIENT}'s shared notes from our server.` : `Removes ${PATIENT}'s shared notes from this page.`}</p>
+            <Confirm action="Finish consult" question={`Delete ${PATIENT}'s shared notes${connected ? " and this session's staff log" : ""}? This cannot be undone.`} run={finishConsult} />
+            {/* On a phone the header has no room for it. */}
+            <Button variant="quiet" className="mt-1 w-full wide:hidden" onClick={() => window.print()}>
+              Print this page
+            </Button>
+          </section>
+        </div>
 
         {byTime.length ? (
           <section
@@ -184,7 +207,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
         ) : null}
       </div>
 
-      <p className="text-sm text-muted print:text-xs">Written from the patient’s own check-ins. Not a diagnosis. Names and places are replaced.</p>
+      <p className="text-sm text-muted print:text-xs">Approved {formatWhen(approval.at)}.{range} Written from the patient’s own check-ins. Not a diagnosis. Names and places are replaced.</p>
     </>
   );
 }
