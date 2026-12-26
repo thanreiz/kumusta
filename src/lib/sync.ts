@@ -26,8 +26,8 @@ export function parseLink(raw: string | null | undefined): Link | null {
 }
 
 const readLink = () => parseLink(getStored(LINK_KEY));
-/** Changes when the patient accepts, joins or leaves, so a slow approval can tell that its doctor is no longer the same. */
-export const connectionId = () => JSON.stringify([getStored(PENDING_KEY), readLink()?.token]);
+/** Changes when the patient accepts, joins, leaves or deletes, so a slow approval can tell it must not be saved any more. */
+export const connectionId = () => JSON.stringify([getState().consentAt, getStored(PENDING_KEY), readLink()?.token]);
 const writeLink = (link: Link | null) => setStored(LINK_KEY, link && JSON.stringify(link));
 
 /** `waiting`: a copy or a join failed and will be retried. `failed`: the accepted invite or the connection no longer works. */
@@ -52,6 +52,32 @@ export function useSyncStatus() {
     },
     getSyncStatus,
     () => noStatus,
+  );
+}
+
+/** How far "delete my data" is, for the screens. Only in memory: a reload forgets it, never the pending delete itself. */
+export type Deletion = "none" | "deleting" | "waiting" | "done";
+let deletion: Deletion = "none";
+const deletionListeners = new Set<() => void>();
+
+function setDeletion(next: Deletion) {
+  if (next === deletion) return;
+  deletion = next;
+  deletionListeners.forEach((l) => l());
+}
+
+export const getDeletion = () => deletion;
+/** "Start again". A server delete that is still waiting carries on. */
+export const clearDeletion = () => setDeletion("none");
+
+export function useDeletion() {
+  return useSyncExternalStore(
+    (l) => {
+      deletionListeners.add(l);
+      return () => deletionListeners.delete(l);
+    },
+    getDeletion,
+    (): Deletion => "none",
   );
 }
 
@@ -80,6 +106,11 @@ function leaving(): string[] {
 }
 
 const setLeaving = (list: string[], quiet = false) => setStored(LEAVING_KEY, list.length ? JSON.stringify(list) : null, quiet);
+
+/** The server copy is gone once nothing is left to delete, whichever request or tab did it. */
+function settle() {
+  if ((deletion === "deleting" || deletion === "waiting") && !leaving().length) setDeletion("done");
+}
 
 /** `switching`: the patient was connected to someone when this join began. */
 type Attempt = { invite: string; token: string; switching: boolean };
@@ -113,6 +144,7 @@ function remove(token: string) {
       .then(() => {
         forget(token);
         setLeaving(leaving().filter((t) => t !== token));
+        settle();
       })
       .finally(() => removing.delete(token));
     removing.set(token, request);
@@ -298,6 +330,7 @@ export function startSync() {
   const wakeKey = () => JSON.stringify([readLink()?.token, getStored(PENDING_KEY), getState().consentAt, leaving(), content(getState())]);
   let seen = wakeKey();
   subscribe(() => {
+    settle();
     const key = wakeKey();
     if (key === seen) return;
     seen = key;
@@ -327,11 +360,17 @@ export function leave() {
   for (const token of tokens) void remove(token).catch(retryLater);
 }
 
+let erasing: Promise<boolean> | null = null;
+
 /**
  * Deletes everything the patient has: at once in this browser, and on the server now or as soon as it can be reached.
  * The doctor's own session in the same browser is left alone. Resolves to false while a server delete is still waiting.
  */
-export async function deleteMyData(): Promise<boolean> {
+export function deleteMyData(): Promise<boolean> {
+  return (erasing ??= deleteEverything().finally(() => (erasing = null)));
+}
+
+async function deleteEverything() {
   // Saved for retry before anything is cleared, so a closed tab cannot lose it.
   queue(sessionTokens());
   setStored(PENDING_KEY, null, true);
@@ -340,10 +379,14 @@ export async function deleteMyData(): Promise<boolean> {
   sent = null;
   resetState();
   setStatus({ waiting: false, failed: false });
+  // Set before the first wait, so the opener is never shown in between.
+  setDeletion(leaving().length ? "deleting" : "done");
   try {
     await removeAll();
     return true;
   } catch {
+    settle();
+    if (deletion === "deleting") setDeletion("waiting");
     retryLater();
     return false;
   }

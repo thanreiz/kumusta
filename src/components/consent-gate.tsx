@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { acceptConsent } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
+import { clearDeletion, useDeletion } from "@/lib/sync";
 import { useTop } from "@/lib/use-top";
 import { Parol } from "./art";
+import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
 import { Button, Card, HotlineBanner, Screen } from "./ui";
 
@@ -47,6 +49,12 @@ function Opener({ onStart }: { onStart: () => void }) {
 export function ConsentGate({ children }: { children: React.ReactNode }) {
   const state = useAppState();
   const [started, setStarted] = useState(false);
+  const deletion = useDeletion();
+  const consented = Boolean(state?.consentAt);
+  // Another tab may have started over meanwhile. The deletion screen is then out of date.
+  useEffect(() => {
+    if (consented) clearDeletion();
+  }, [consented]);
   // So that "Reset the demo" begins at the opener again.
   if (started && state?.consentAt) setStarted(false);
   if (!state) {
@@ -57,6 +65,7 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
     );
   }
   if (state.consentAt) return <>{children}</>;
+  if (deletion !== "none") return <DeletionScreen deletion={deletion} />;
   if (!started) return <Opener onStart={() => setStarted(true)} />;
   return (
     <Screen title="How are you?" intro="Before we start, here is what to agree on.">
