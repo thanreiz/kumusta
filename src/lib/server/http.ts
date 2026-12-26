@@ -46,7 +46,7 @@ export async function withStore(work: (store: SessionStore) => Promise<object>):
 // Per server instance only: enough to slow down guessing in a demo.
 const hits = new Map<string, { count: number; resetAt: number }>();
 
-export function limited(request: Request, bucket: "invite" | "join"): boolean {
+export function limited(request: Request, bucket: "invite" | "join" | "starters"): boolean {
   const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
   const key = `${bucket}:${ip}`;
   const now = Date.now();
@@ -56,5 +56,5 @@ export function limited(request: Request, bucket: "invite" | "join"): boolean {
     hit = { count: 0, resetAt: now + 60_000 };
     hits.set(key, hit);
   }
-  return ++hit.count > (bucket === "invite" ? 60 : 120);
+  return ++hit.count > (bucket === "join" ? 120 : 60);
 }

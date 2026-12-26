@@ -53,7 +53,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
           </button>
         }
       >
-        Approved by the patient {formatWhen(approval.at)}.{range}
+        Approved {formatWhen(approval.at)}.{range}
       </Header>
 
       <div

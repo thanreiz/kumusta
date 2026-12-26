@@ -17,7 +17,7 @@ export function InviteForm() {
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
   return (
-    <div className="no-print flex flex-col gap-2">
+    <div id="invite" className="no-print flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-0 flex-col gap-1 text-left text-sm text-muted">
           Patient email

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/components/art";
-import { Button, Card, Screen } from "@/components/ui";
+import { Icon, Parol } from "@/components/art";
+import { Heading } from "@/components/focus";
+import { BrandBar } from "@/components/nav";
+import { Button, buttonClass } from "@/components/ui";
 import { reviewFrom } from "@/lib/notes";
 import { initialState } from "@/lib/state";
 import { update } from "@/lib/store";
@@ -13,10 +15,9 @@ export default function Demo() {
   const router = useRouter();
   const steps = [
     {
-      title: "1. Check-in after an event",
-      icon: "check" as const,
-      about: "Starts over with Ana’s made-up data. Consent first, then one tap.",
-      action: "Start over",
+      title: "Check in",
+      about: "Be Ana. One tap after dinner.",
+      action: "Start as Ana",
       go: () => {
         leave();
         update(() => initialState());
@@ -24,9 +25,8 @@ export default function Demo() {
       },
     },
     {
-      title: "2. Notes, the evening before the consult",
-      icon: "notes" as const,
-      about: "Remove, mark a topic, approve.",
+      title: "Approve your notes",
+      about: "The evening before the consult. Edit, remove, send.",
       action: "Jump to the evening before",
       go: () => {
         update((s) => ({ ...s, now: reviewFrom() }));
@@ -34,30 +34,56 @@ export default function Demo() {
       },
     },
     {
-      title: "3. Doctor page",
-      icon: "clipboard" as const,
-      about: "Only what the patient approved.",
+      title: "Be the doctor",
+      about: "One page. Only what Ana approved in step 2.",
       action: "Open the doctor page",
       go: () => router.push("/doctor"),
     },
   ];
   return (
-    <Screen title="Kumusta demo" intro="Three moments. All data is made up. What the patient approves can be opened on your doctor's device for up to 24 hours.">
-      {steps.map((s) => (
-        <Card key={s.title} label={s.title}>
-          <h2 className="flex items-center gap-2 text-lg">
-            <Icon name={s.icon} className="size-6 shrink-0 text-accent" />
-            {s.title}
-          </h2>
-          <p className="mt-1 text-sm text-muted">{s.about}</p>
-          <Button className="mt-3 w-full" onClick={s.go}>
-            {s.action}
-          </Button>
-        </Card>
-      ))}
-      <Link href="/staff" className="inline-flex min-h-11 items-center self-start text-sm text-muted underline">
-        Clinic staff log (alerts and reach-out requests)
-      </Link>
-    </Screen>
+    <>
+      <BrandBar />
+      <main className="flex flex-1 flex-col">
+        <div className="bg-night px-4 pt-2 pb-8 text-center text-on-night wide:pb-12">
+          <Parol look="awake" night className="mx-auto w-28 wide:w-36" />
+          <Heading className="mx-auto mt-4 max-w-[12ch] text-3xl wide:max-w-none wide:text-4xl">More than “I’m okay”.</Heading>
+          <p className="mx-auto mt-3 max-w-[34ch] text-lg text-on-night-muted">One tap about your day. One page for your doctor, approved by you.</p>
+        </div>
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 wide:py-10">
+          <ol className="grid gap-4 wide:grid-cols-3">
+            {steps.map((s, i) => (
+              <li key={s.title} className="flex flex-col rounded-card bg-surface p-4 shadow-soft wide:p-5">
+                <h2 className="flex items-center gap-3 text-xl">
+                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg text-accent-strong">
+                    {i + 1}
+                  </span>
+                  {s.title}
+                </h2>
+                <p className="mt-2 mb-4 text-muted">{s.about}</p>
+                <Button variant={i ? "secondary" : "primary"} className="mt-auto w-full" onClick={s.go}>
+                  {s.action}
+                </Button>
+              </li>
+            ))}
+          </ol>
+          <section className="flex flex-col gap-3 rounded-card bg-parol-soft p-4 wide:flex-row wide:items-center wide:justify-between wide:p-5">
+            <div>
+              <h2 className="text-lg">Have a second phone?</h2>
+              <p className="mt-1">Invite Ana from the doctor page and scan the code. The approved notes appear live.</p>
+            </div>
+            <Link href="/doctor#invite" className={`shrink-0 ${buttonClass("secondary")}`}>
+              <Icon name="people" className="size-5" />
+              Try it on two devices
+            </Link>
+          </section>
+          <p className="text-center text-sm text-muted">
+            Ana and Dr. Lim are made up. Approved notes can be opened for up to 24 hours.{" "}
+            <Link href="/staff" className="inline-flex min-h-11 items-center underline">
+              Clinic staff log
+            </Link>
+          </p>
+        </div>
+      </main>
+    </>
   );
 }

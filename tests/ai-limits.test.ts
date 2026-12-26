@@ -18,7 +18,8 @@ const modelReply = () =>
 const req = (token?: string, body?: unknown) =>
   new Request("http://localhost/api/x", {
     method: "POST",
-    headers: token ? { authorization: `Bearer ${token}` } : {},
+    // One address per patient, so the per-address limit stays out of the way.
+    headers: { "x-real-ip": token ?? "local", ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 const ask = async (token?: string, body: unknown = { entries, topicId: null }) => (await (await POST(req(token, body))).json()) as { mode: string };

@@ -2,7 +2,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Shared } from "@/lib/payload";
 import { isText, parseEntry } from "@/lib/server/entry";
-import { bearer, hashToken } from "@/lib/server/http";
+import { bearer, hashToken, limited, reply } from "@/lib/server/http";
 import { getStore } from "@/lib/server/store";
 import { makeStarters, type Starter } from "@/lib/starters";
 
@@ -107,6 +107,7 @@ async function askModel(entries: Shared[], topicId: string | null, timeout: numb
 }
 
 export async function POST(request: Request) {
+  if (limited(request, "starters")) return reply({ error: "Too many requests" }, 429);
   const body = await parseBody(request);
   if (!body) return Response.json({ error: "Bad request" }, { status: 400 });
   const { entries, topicId } = body;

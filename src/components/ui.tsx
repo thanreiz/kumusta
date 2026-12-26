@@ -42,7 +42,7 @@ export function Card({ children, tone = "plain", label }: { children: ReactNode;
 
 export function Screen({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
+    <main className="@container/screen mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
       <header>
         <Heading step={title} className="text-2xl">
           {title}

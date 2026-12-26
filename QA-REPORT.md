@@ -47,3 +47,9 @@ Should-fix: highlighted cards lost their highlight; "what the AI sees" listed re
 Leftovers are in BACKLOG.md.
 
 After deploying to https://kumusta-eight.vercel.app, the three demo moments ran there in an emulated 360 px Chrome with no console errors.
+
+## 2026-12-27: Hackathon polish
+
+- 274 unit tests, type check and lint pass. 134 end-to-end tests pass on emulated Android and iPhone at 360 px, 2 are skipped on Safari as before.
+- Every item in `specs/hackathon-polish.md` has a test. The error page and its "Try again" were checked by hand with a page made to fail.
+- Not checked: a real phone, live AI, and the public site, which is deployed by hand.
