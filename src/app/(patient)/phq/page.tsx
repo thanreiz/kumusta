@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Parol } from "@/components/art";
 import { Heading } from "@/components/focus";
+import { Icon } from "@/components/icon";
 import { Button, Screen, buttonClass } from "@/components/ui";
 import { ITEMS, OPTIONS, saveScore, type Form } from "@/lib/phq";
 import { update, useAppState } from "@/lib/store";
@@ -80,6 +81,7 @@ export default function Phq() {
           </div>
           {answers.length ? (
             <Button variant="quiet" className="mt-2 justify-start! px-0!" onClick={() => setAnswers(answers.slice(0, -1))}>
+              <Icon name="back" className="size-5" />
               Back
             </Button>
           ) : null}

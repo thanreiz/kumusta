@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DeleteData } from "@/components/delete-data";
+import { Icon } from "@/components/icon";
 import { Button, Card, Screen, fieldClass } from "@/components/ui";
 import { editPattern, forgetPattern, patterns, type Pattern } from "@/lib/learned";
 import { update, useAppState } from "@/lib/store";
@@ -32,6 +33,7 @@ function Item({ pattern }: { pattern: Pattern }) {
       <div className="mt-1 flex flex-wrap gap-x-2">
         {draft === null ? (
           <Button variant="quiet" className="px-0!" onClick={() => setDraft(pattern.text)}>
+            <Icon name="edit" className="size-5" />
             Edit
           </Button>
         ) : (
@@ -45,6 +47,7 @@ function Item({ pattern }: { pattern: Pattern }) {
           </Button>
         )}
         <Button variant="quiet" className="px-2!" onClick={() => update((s) => forgetPattern(s, pattern.id))}>
+          <Icon name="forget" className="size-5" />
           Forget
         </Button>
       </div>

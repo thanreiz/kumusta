@@ -1,3 +1,4 @@
+import { Icon } from "./icon";
 import { Button } from "./ui";
 
 /** Demo only: leads the presenter to the next screen of the story. */
@@ -7,7 +8,10 @@ export function DemoNext({ text, action, onNext }: { text: string; action: strin
       <p className="text-sm">
         <strong className="font-semibold">Demo.</strong> {text}
       </p>
-      <Button onClick={onNext}>{action}</Button>
+      <Button onClick={onNext}>
+        {action}
+        <Icon name="next" className="size-5" />
+      </Button>
     </section>
   );
 }

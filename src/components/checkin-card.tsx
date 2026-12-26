@@ -7,8 +7,9 @@ import type { Tap } from "@/lib/state";
 import { update } from "@/lib/store";
 import { muteEvent } from "@/lib/topics";
 import { formatWhen } from "@/lib/time";
-import { Icon, StarFace } from "./art";
+import { StarFace } from "./art";
 import { Heading } from "./focus";
+import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
 import { words } from "./week-strip";
 
@@ -81,7 +82,7 @@ export function CheckinCard({ event, onSaved, onSkipped }: Props) {
       <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
         {open ? null : (
           <Button variant="secondary" onClick={() => setOpen(true)}>
-            <Icon name="pencil" className="size-5" />
+            <Icon name="edit" className="size-5" />
             Add a line
           </Button>
         )}
@@ -94,6 +95,7 @@ export function CheckinCard({ event, onSaved, onSkipped }: Props) {
               onSkipped("Okay, I won't bring this up again. You can undo it in My notes.");
             }}
           >
+            <Icon name="mute" className="size-5" />
             Don&apos;t bring this up again
           </Button>
         )}

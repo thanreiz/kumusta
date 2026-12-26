@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon, Logo } from "@/components/art";
+import { Logo } from "@/components/art";
+import { Icon } from "@/components/icon";
 import { staffLogs, type Care } from "@/lib/care";
 import { DOCTOR, PATIENT } from "@/lib/session-types";
 import type { AppState } from "@/lib/state";
@@ -31,7 +32,7 @@ export function Shell({ current, care, state, children }: { current: "patient" |
         </Link>
         <nav aria-label="Patients" className="flex min-w-0 flex-1 items-center gap-1 wide:flex-none wide:flex-col wide:items-stretch">
           <Link href="/doctor" aria-current={current === "patient" ? "page" : undefined} className={`${item} min-w-0 flex-1 py-1.5 wide:flex-none ${look(current === "patient")}`}>
-            <Icon name="people" className="size-5 shrink-0 max-wide:hidden" />
+            <Icon name="people" filled={current === "patient"} className="size-5.5 max-wide:hidden" />
             <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 leading-snug wide:block">
               <span className="block font-semibold">{PATIENT}</span>
               <span role="status" className="block text-xs">
@@ -40,7 +41,7 @@ export function Shell({ current, care, state, children }: { current: "patient" |
             </span>
           </Link>
           <Link href="/staff" aria-current={current === "staff" ? "page" : undefined} className={`${item} shrink-0 ${look(current === "staff")} max-wide:underline max-wide:underline-offset-4`}>
-            <Icon name="clipboard" className="size-5 shrink-0 max-wide:hidden" />
+            <Icon name="clipboard" filled={current === "staff"} className="size-5.5 max-wide:hidden" />
             Staff log{logged ? ` (${logged})` : ""}
           </Link>
         </nav>

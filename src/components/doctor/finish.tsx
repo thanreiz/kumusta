@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Logo, Parol } from "@/components/art";
 import { Heading } from "@/components/focus";
+import { Icon } from "@/components/icon";
 import { logoText, topRow } from "@/components/nav";
 import { Button, buttonClass } from "@/components/ui";
 import { createInvite } from "@/lib/care";
@@ -30,6 +31,7 @@ export function Confirm({ action, question, quiet, run }: { action: string; ques
               setAsking(!done);
             }}
           >
+            <Icon name="trash" className="size-5" />
             Yes, delete
           </Button>
           {/* Focus starts here, so a repeated Enter cannot delete. */}
@@ -77,6 +79,7 @@ export function Finished() {
             else setProblem(inviteProblems[result]);
           }}
         >
+          <Icon name="invite" className="size-5" />
           Invite {PATIENT} again
         </Button>
         <p role="status" className="text-sm text-danger">

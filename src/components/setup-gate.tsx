@@ -10,6 +10,7 @@ import { useTop } from "@/lib/use-top";
 import { Parol } from "./art";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
+import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
 
 const screen = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6";
@@ -24,9 +25,11 @@ function QuietQuestion() {
         <Parol className="w-24" />
         <Heading className="text-2xl">If I don&apos;t hear from you, what should I do?</Heading>
         <Button variant="choice" className="min-h-14" onClick={() => choose("nothing")}>
+          <Icon name="mute" className="size-6 text-accent" />
           Nothing, that&apos;s okay
         </Button>
         <Button variant="choice" className="min-h-14" onClick={() => choose("hello")}>
+          <Icon name="wave" className="size-6 text-accent" />
           One gentle hello
         </Button>
       </div>

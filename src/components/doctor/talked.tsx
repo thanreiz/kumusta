@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@/components/art";
+import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui";
 import { TALKED_KEY } from "@/lib/care";
 import { setStored, useStored } from "@/lib/store";
@@ -26,7 +26,7 @@ export function Talked({ approvalKey, index }: { approvalKey: string; index: num
       className="no-print px-4! text-sm"
       onClick={() => setStored(TALKED_KEY, JSON.stringify({ key: approvalKey, on: pressed ? on.filter((i) => i !== index) : [...on, index] }))}
     >
-      {pressed ? <Icon name="check" className="size-4" /> : null}
+      {pressed ? <Icon name="tick" className="size-4" /> : null}
       Talked about
     </Button>
   );

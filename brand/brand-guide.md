@@ -58,6 +58,10 @@ Montserrat 800 for headings and the lantern words. Poppins 400 for text, 600 for
 
 Keyboard: everything works with Tab, Enter, Space and the arrow keys, with a 3 px focus ring. After a view changes, move focus to its heading (`Heading` in `src/components/focus.tsx`), or to the field when a note opens. Tap targets are at least 44 px.
 
+## Icons
+
+Phosphor, through `Icon` in `src/components/icon.tsx`. Outline by default; filled only for something that is on, such as the current page. Use one to help find an action, a section or a state. Leave it out on answers, "Cancel", "Skip" and "Not now". An icon never stands in for a word, except on a small button with an `aria-label`. Headings lose theirs on paper. Do not draw new ones by hand.
+
 ## Words
 
 Short, kind, plain. Say what happened and what to do: "That didn't save. Please tap your answer again." Offer a way to skip wherever an answer is not needed. Do not write "great job", "you missed" or "you should", and use no exclamation marks.

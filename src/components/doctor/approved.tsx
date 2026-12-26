@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { Icon, MoodFace } from "@/components/art";
-import { Button } from "@/components/ui";
+import { MoodFace } from "@/components/art";
+import { Button, IconHeading } from "@/components/ui";
 import { Garland } from "@/components/garland";
+import { Icon } from "@/components/icon";
 import { words } from "@/components/week-strip";
 import { Confirm } from "./finish";
 import { Fold } from "./fold";
@@ -76,7 +77,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
         }`}
       >
         <section aria-label="Conversation starters" className="min-w-0 print:row-span-2">
-          <h2 className="text-xl print:text-base">Conversation starters</h2>
+          <IconHeading icon="talk" className="text-xl print:text-base">Conversation starters</IconHeading>
           <ol className="mt-3 flex flex-col">
             {approval.starters.map((s, i) => (
               <li
@@ -114,13 +115,13 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
         <div className={`flex min-w-0 flex-col gap-8 wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:gap-4 print:gap-2 ${approval.about || scores.length ? "" : "print:hidden"}`}>
           {approval.about ? (
             <section aria-label={ownWords} className={card}>
-              <h2 className="text-lg print:text-sm">{ownWords}</h2>
+              <IconHeading icon="quote" className="text-lg print:text-sm">{ownWords}</IconHeading>
               <blockquote className="mt-2 whitespace-pre-line wrap-anywhere print:mt-1">“{approval.about}”</blockquote>
             </section>
           ) : null}
           {scores.length ? (
             <section aria-label="Depression questionnaire" className={card}>
-              <h2 className="text-lg print:text-sm">PHQ-{scores[0].form}</h2>
+              <IconHeading icon="clipboard" className="text-lg print:text-sm">PHQ-{scores[0].form}</IconHeading>
               <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2 print:mt-1">
                 {scores.map((x, i) => (
                   <div key={x.id} className="flex flex-col-reverse">
@@ -141,6 +142,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
             <Confirm action="Finish consult" question={`Delete ${PATIENT}'s shared notes${connected ? " and this session's staff log" : ""}? This cannot be undone.`} run={finishConsult} />
             {/* On a phone the header has no room for it. */}
             <Button variant="quiet" className="mt-1 w-full wide:hidden" onClick={() => window.print()}>
+              <Icon name="print" className="size-5" />
               Print this page
             </Button>
           </section>

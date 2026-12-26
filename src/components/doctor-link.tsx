@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { DOCTOR, LINK_KEY } from "@/lib/session-types";
 import { useStored } from "@/lib/store";
 import { leave, parseLink, startSync, useSyncStatus } from "@/lib/sync";
-import { Icon } from "./art";
+import { Icon } from "./icon";
 import { Button, Card } from "./ui";
 
 export function SyncStarter() {
@@ -30,7 +30,7 @@ export function DoctorLink() {
           className="inline-flex min-h-11 items-center gap-1.5 rounded-field text-left text-xs text-on-night-muted hover:text-on-night wide:text-sm"
           onClick={() => dialog.current?.showModal()}
         >
-          <Icon name="person" className="size-4" />
+          <Icon name="doctor" className="size-5" />
           Connected to {link.doctor}
         </button>
       ) : null}

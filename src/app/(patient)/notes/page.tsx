@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Icon, MoodFace, Parol } from "@/components/art";
+import { MoodFace, Parol } from "@/components/art";
 import { DemoNext } from "@/components/demo-next";
 import { Heading, focusOn } from "@/components/focus";
-import { Button, Card, Screen, buttonClass, fieldClass } from "@/components/ui";
+import { Icon } from "@/components/icon";
+import { Button, Card, IconHeading, Screen, buttonClass, fieldClass } from "@/components/ui";
 import { words } from "@/components/week-strip";
 import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
@@ -71,6 +72,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
       <Card label={title} tone="dashed">
         <p className="text-sm text-muted">Removed: {title}. No one else will see it.</p>
         <Button variant="quiet" className="justify-start! px-0!" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
+          <Icon name="undo" className="size-5" />
           Undo
         </Button>
       </Card>
@@ -139,12 +141,12 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
           aria-pressed={isTopic}
           onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}
         >
-          <Icon name="star" filled={isTopic} className="size-4 shrink-0" />
+          <Icon name="star" filled={isTopic} className="size-4.5" />
           Let&apos;s talk about this
         </Button>
         {draft === null ? (
           <button type="button" aria-label="Edit" className={iconButton} onClick={() => setDraft({ line: entry.line ?? "", tap: entry.tap })}>
-            <Icon name="pencil" className="size-5" />
+            <Icon name="edit" className="size-5" />
           </button>
         ) : null}
         <button type="button" aria-label="Remove" className={iconButton} onClick={() => update((s) => removeEntry(s, entry.eventId))}>
@@ -159,11 +161,12 @@ function About({ text }: { text: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <Card label="In your own words">
-      <h2 className="text-lg">In your own words</h2>
+      <IconHeading icon="quote">In your own words</IconHeading>
       {draft === null ? (
         <>
           {text ? <p className="mt-1 wrap-anywhere">{text}</p> : null}
           <Button variant="quiet" className="justify-start! px-0!" onClick={() => setDraft(text)}>
+            <Icon name="edit" className="size-5" />
             {text ? "Edit" : "Add something"}
           </Button>
         </>
@@ -245,6 +248,7 @@ function NotesList({ state }: { state: AppState }) {
   const status = sendStatus(state, linked && (waiting || !!unsaved));
   const approveButton = (
     <Button className="min-h-14 w-full" disabled={!open || draft.length === 0 || sending} onClick={send}>
+      {sending ? null : <Icon name="send" className="size-5" />}
       {sending ? "Preparing…" : "Approve and show my doctor"}
     </Button>
   );
@@ -265,9 +269,9 @@ function NotesList({ state }: { state: AppState }) {
       </p>
 
       <Card label="Draft talking points">
-        <h2 ref={heading} className="scroll-mt-4 text-lg">
+        <IconHeading ref={heading} icon="talk" className="scroll-mt-4 text-lg">
           Draft talking points
-        </h2>
+        </IconHeading>
         {starters.length ? (
           <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm wrap-anywhere">
             {starters.map((s) => (
@@ -291,13 +295,14 @@ function NotesList({ state }: { state: AppState }) {
       ))}
 
       <Card label="Questionnaire answers">
-        <h2 className="text-lg wrap-anywhere">Questionnaire answers</h2>
+        <IconHeading icon="clipboard">Questionnaire answers</IconHeading>
         <p className="text-xs text-muted">Your doctor sees only the last two totals.</p>
         <ul>
           {state.scores.map((x) => (
             <li key={x.id} className="flex items-center justify-between gap-2 text-sm">
               PHQ-{x.form}, {formatDay(x.at)}
               <Button variant="quiet" onClick={() => update((s) => deleteScore(s, x.id))}>
+                <Icon name="trash" className="size-5" />
                 Delete
               </Button>
             </li>
@@ -310,13 +315,14 @@ function NotesList({ state }: { state: AppState }) {
 
       {state.muted.length ? (
         <Card label="Never bring up">
-          <h2 className="text-lg">Never bring up</h2>
+          <IconHeading icon="mute">Never bring up</IconHeading>
           <p className="text-xs text-muted">I won&apos;t ask about these, and their check-ins are not sent.</p>
           <ul>
             {state.muted.map((t) => (
               <li key={t} className="flex items-center justify-between gap-2 text-sm capitalize">
                 {t}
                 <Button variant="quiet" onClick={() => update((s) => unmute(s, t))}>
+                  <Icon name="undo" className="size-5" />
                   Undo
                 </Button>
               </li>
@@ -345,6 +351,7 @@ function NotesList({ state }: { state: AppState }) {
             <div className="rounded-card bg-surface p-3 shadow-soft">
               <p role="status" className="font-semibold">Read the new draft above before sending.</p>
               <Button className="mt-2 w-full" onClick={() => approveIfUnchanged(pending)}>
+                <Icon name="send" className="size-5" />
                 Send this to my doctor
               </Button>
               <Button variant="quiet" className="w-full" onClick={() => setReview(null)}>

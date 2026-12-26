@@ -4,16 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { useHeight } from "@/lib/use-height";
-import { Icon, Logo, type IconName } from "./art";
+import { Logo } from "./art";
 import { DoctorLink } from "./doctor-link";
 import { HotlineBanner } from "./hotline";
+import { Icon, type IconName } from "./icon";
 import { SafetyReply } from "./safety-reply";
 
 const links: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "Check-in", icon: "check" },
+  { href: "/", label: "Check-in", icon: "checkin" },
   { href: "/notes", label: "My notes", icon: "notes" },
   { href: "/ai-view", label: "AI view", icon: "eye" },
-  { href: "/learned", label: "Learned", icon: "leaf" },
+  { href: "/learned", label: "Learned", icon: "learned" },
 ];
 
 /** The hotline and the navigation, at the bottom of every patient page. On a computer the navigation sits in the header. */
@@ -42,7 +43,7 @@ export function Dock() {
                   : "text-muted hover:text-ink wide:text-on-night-muted wide:hover:bg-night-raised wide:hover:text-on-night"
               }`}
             >
-              <Icon name={l.icon} className="size-5.5 shrink-0" />
+              <Icon name={l.icon} filled={path === l.href} className="size-6" />
               {l.label}
             </Link>
           ))}
