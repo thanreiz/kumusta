@@ -56,6 +56,17 @@ export function Dock() {
 export const topRow = "flex min-h-13 flex-wrap items-center justify-between gap-x-3 px-4 wide:min-h-19 wide:py-3 wide:justify-start wide:gap-x-8 wide:pr-[32rem] wide:pl-12";
 export const logoText = "flex items-center gap-2 font-heading text-xl leading-none font-extrabold tracking-[-0.02em] wide:text-2xl";
 
+/** The header on pages outside the patient's own screens. */
+export function BrandBar() {
+  return (
+    <header className={`no-print bg-night text-on-night ${topRow}`}>
+      <Link href="/" className={`min-h-11 rounded-field ${logoText}`}>
+        <Logo />
+      </Link>
+    </header>
+  );
+}
+
 /** The header on every page but the check-in, which has its own with the week in it. */
 export function TopBar() {
   if (usePathname() === "/") return null;

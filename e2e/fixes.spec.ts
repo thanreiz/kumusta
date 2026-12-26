@@ -25,8 +25,8 @@ test("focus follows the setup steps, a check-in, and the tabs", async ({ page })
   await expect(heading(page, "Kumusta?")).toBeVisible();
   await expect(page.locator("body")).toBeFocused();
   await press(button(page, "Start"));
-  await expectHeading(page, "How are you?");
-  expect(await heading(page, "How are you?").evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none");
+  await expectHeading(page, "Before we start");
+  expect(await heading(page, "Before we start").evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none");
   await press(button(page, "Okay, I understand"));
   await expectHeading(page, /If I don't hear from you/);
   await press(button(page, "Skip"));
@@ -265,15 +265,21 @@ test("home holds together at 200% text", async ({ page }) => {
 
   await page.goto("/notes");
   await button(page, /jump to the evening before/).click();
+  const clearOfBar = async (floating: boolean) => {
+    await expect(async () => {
+      const approve = (await button(page, "Approve and show my doctor").boundingBox())!;
+      const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
+      expect(approve.y + approve.height, "approve button above the bar").toBeLessThanOrEqual(bar.y + 1);
+      // A control focused by keyboard must scroll in clear of the bar, and of the button while it floats.
+      const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
+      expect(padding).toBeGreaterThanOrEqual(page.viewportSize()!.height - (floating ? approve.y : bar.y));
+    }).toPass({ timeout: 3000 });
+  };
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await clearOfBar(true);
   await big(page);
-  await expect(async () => {
-    const approve = (await button(page, "Approve and show my doctor").boundingBox())!;
-    const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
-    expect(approve.y + approve.height, "approve button above the bar").toBeLessThanOrEqual(bar.y + 1);
-    // A control focused by keyboard must scroll in clear of the button and the bar.
-    const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
-    expect(padding).toBeGreaterThanOrEqual(page.viewportSize()!.height - approve.y);
-  }).toPass({ timeout: 3000 });
+  await button(page, "Approve and show my doctor").focus();
+  await clearOfBar(false);
 });
 
 test("field borders are easy to see", async ({ page }) => {

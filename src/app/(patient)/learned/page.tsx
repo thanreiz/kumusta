@@ -28,10 +28,10 @@ function Item({ pattern }: { pattern: Pattern }) {
           />
         </>
       )}
-      <p className="text-xs text-muted">Based on {pattern.count} check-in(s).</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <p className="text-xs text-muted">From {pattern.count} {pattern.count === 1 ? "check-in" : "check-ins"}</p>
+      <div className="mt-1 flex flex-wrap gap-x-2">
         {draft === null ? (
-          <Button variant="secondary" onClick={() => setDraft(pattern.text)}>
+          <Button variant="quiet" className="px-0!" onClick={() => setDraft(pattern.text)}>
             Edit
           </Button>
         ) : (
@@ -44,7 +44,7 @@ function Item({ pattern }: { pattern: Pattern }) {
             Save
           </Button>
         )}
-        <Button variant="quiet" onClick={() => update((s) => forgetPattern(s, pattern.id))}>
+        <Button variant="quiet" className="px-2!" onClick={() => update((s) => forgetPattern(s, pattern.id))}>
           Forget
         </Button>
       </div>
@@ -57,7 +57,7 @@ export default function Learned() {
   if (!state) return null;
   const list = patterns(state);
   return (
-    <Screen title="What Kumusta learned" intro="Only you can see this. It never goes to your doctor or the AI. Edit or delete anything that is wrong.">
+    <Screen title="What Kumusta learned" intro="Only you see this. Not your doctor, not the AI.">
       <Card label="If I don't hear from you">
         <fieldset>
           <legend className="mb-1 font-heading text-lg font-extrabold tracking-[-0.02em]">If I don&apos;t hear from you</legend>

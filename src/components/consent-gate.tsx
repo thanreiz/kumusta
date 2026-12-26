@@ -1,37 +1,32 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { acceptConsent } from "@/lib/state";
-import { update, useAppState } from "@/lib/store";
+import { PENDING_KEY } from "@/lib/session-types";
+import { update, useAppState, useStored } from "@/lib/store";
 import { clearDeletion, useDeletion } from "@/lib/sync";
 import { useTop } from "@/lib/use-top";
-import { Parol } from "./art";
+import { Icon, Parol, type IconName } from "./art";
 import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
 import { Button, Screen } from "./ui";
 
-const promises = [
+const promises: { icon: IconName; title: string; body: string }[] = [
+  { icon: "eye", title: "What I read", body: "Calendar titles and times, not who is invited. Your answers and short mood questions (PHQ)." },
+  { icon: "person", title: "What your doctor sees", body: "Only what you approve. You can remove anything first. Other people’s names and places are replaced." },
+  { icon: "phone", title: "If your life may be at risk", body: "You see the hotline, and on-duty clinic staff are alerted even if you don’t ask." },
   {
-    title: "What I read",
-    body: "Only the time and title of your calendar events, plus your check-in answers and short mood questions (PHQ). I don't look at who is invited.",
-  },
-  {
-    title: "What reaches your doctor",
-    body: "Only what you approve. You can remove anything before it is sent. Other people's names and places are replaced first.",
-  },
-  {
-    title: "When the clinic is alerted",
-    body: "If an answer shows a serious risk to your life, on-duty clinic staff are alerted and the crisis hotline is shown, even if you don't ask.",
-  },
-  {
+    icon: "clipboard",
     title: "This is a demo",
-    body: "Please don't enter real names, health details or feelings you want kept private. What you approve, plus the time of any safety alert, is copied to our server. It can be opened for up to 24 hours and is deleted within a day after that. Nobody is watching it.",
+    body: "Use made-up details, not private feelings or health details. Approved notes and alert times can be opened from our server for 24 hours, then are deleted within a day. Nobody is watching, and no real clinic is alerted.",
   },
 ];
 
 function Opener({ onStart }: { onStart: () => void }) {
   useTop();
+  const invited = useStored(PENDING_KEY);
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
@@ -43,6 +38,12 @@ function Opener({ onStart }: { onStart: () => void }) {
         <Button className="min-h-14" onClick={onStart}>
           Start
         </Button>
+        {/* "Start as Ana" on the tour drops an accepted invite. */}
+        {invited ? null : (
+          <Link href="/demo" className="inline-flex min-h-11 items-center self-center text-sm text-muted underline underline-offset-4">
+            See the demo tour
+          </Link>
+        )}
       </main>
       <HotlineBanner />
     </>
@@ -72,14 +73,19 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
   if (!started) return <Opener onStart={() => setStarted(true)} />;
   return (
     <>
-      <Screen title="How are you?" intro="Before we start, here is what to agree on.">
+      <Screen title="Before we start">
         {promises.map((p) => (
-          <section key={p.title}>
-            <h2 className="text-lg">{p.title}</h2>
-            <p className="mt-1 text-muted">{p.body}</p>
+          <section key={p.title} className="flex gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+              <Icon name={p.icon} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-lg">{p.title}</h2>
+              <p className="mt-0.5 text-sm text-muted">{p.body}</p>
+            </div>
           </section>
         ))}
-        <p className="text-sm text-muted">I&apos;m not a doctor and I don&apos;t diagnose. This is a demo: no real clinic is alerted.</p>
+        <p className="text-sm text-muted">I&apos;m not a doctor and I don&apos;t diagnose.</p>
         <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
       </Screen>
       <HotlineBanner />

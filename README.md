@@ -1,6 +1,8 @@
 # Kumusta
 
-Kumusta asks how your day went, hears past the "okay lang", and gives your doctor one page, approved by you, to start the right conversation.
+**More than "I'm okay".** One tap about your day. One page for your doctor, approved by you.
+
+![The check-in, the notes the patient approves, and the page the doctor gets](docs/screens.png)
 
 Built for E-Konsulta Medical Clinic's Christmas Hackathon '26.
 
@@ -28,7 +30,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000/demo> to walk the three demo moments. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
+Open <http://localhost:3000/demo> to walk the three demo steps, or to try it on two devices. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
 
 ## Tests
 
@@ -48,7 +50,7 @@ npm run e2e
 
 The app runs without a key: starters then come from fixed rules (mock mode), and any AI error falls back to the same rules.
 
-To use Claude, set `ANTHROPIC_API_KEY` in `.env.local` (`KUMUSTA_MODEL` overrides the model, default `claude-opus-5-5`). Only the check-ins the patient approves are sent, with names and places swapped, from one server route. **The live AI path has not been run yet.**
+To use Claude, set `ANTHROPIC_API_KEY` and `KUMUSTA_LIVE_AI=on` in `.env.local` (`KUMUSTA_MODEL` overrides the model, default `claude-opus-5-5`). Only the check-ins the patient approves are sent, with names and places swapped, from one server route. **The live AI path has not been run yet.**
 
 ## Before this could be used with real patients
 
@@ -56,7 +58,7 @@ To use Claude, set `ANTHROPIC_API_KEY` in `.env.local` (`KUMUSTA_MODEL` override
 - Name and place removal is rule-based and can miss things.
 - The AI account needs a zero data retention setting.
 - Clinic alerts need a real server, staff sign-in and agreed response hours.
-- The AI route needs sign-in and rate limits.
+- The AI route needs real sign-in. Today it allows 5 calls per connected patient and 100 per day.
 - There are no accounts. The doctor opens `/doctor` and invites the patient, whose invitation appears in a demo inbox at `/inbox`. Without `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server (or `KUMUSTA_STORE=memory` for local use), all views share one browser.
 
 More in [BACKLOG.md](BACKLOG.md), [DECISIONS.md](DECISIONS.md), [QA-REPORT.md](QA-REPORT.md) and [data/RESEARCH.md](data/RESEARCH.md).
@@ -73,7 +75,7 @@ npx vercel login
 npx vercel --prod
 ```
 
-Do not add `ANTHROPIC_API_KEY` to a public demo: the route has no sign-in, so anyone could spend it.
+Live AI stays off unless both `ANTHROPIC_API_KEY` and `KUMUSTA_LIVE_AI=on` are set. Leave them out of a public demo: anyone can create an invite and use up the day's calls.
 
 ## Licence
 

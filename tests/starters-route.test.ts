@@ -106,3 +106,19 @@ describe("POST /api/starters", () => {
     expect(body.starters).toHaveLength(3);
   });
 });
+
+describe("POST /api/starters limit", () => {
+  const from = (ip: string) =>
+    new Request("http://localhost/api/starters", { method: "POST", headers: { "x-real-ip": ip }, body: JSON.stringify({ entries, topicId: null }) });
+
+  test("60 a minute per address, refused before the body is read", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    for (let i = 0; i < 60; i++) expect((await POST(from("203.0.113.1"))).status).toBe(200);
+    const extra = from("203.0.113.1");
+    const res = await POST(extra);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(extra.bodyUsed).toBe(false);
+    expect((await POST(from("203.0.113.2"))).status).toBe(200);
+  });
+});

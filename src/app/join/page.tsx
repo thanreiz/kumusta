@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Parol } from "@/components/art";
 import { BAD_INVITE } from "@/components/doctor-link";
 import { HotlineBanner } from "@/components/hotline";
+import { BrandBar } from "@/components/nav";
 import { Button, Card, Screen } from "@/components/ui";
 import { PENDING_KEY, inviteFromHash, type PreviewReply } from "@/lib/session-types";
 import { setStored } from "@/lib/store";
@@ -55,6 +56,7 @@ export default function Join() {
 
   return (
     <>
+      <BrandBar />
       <Screen title="Invitation">
         {invite && declined === invite ? (
           <>
@@ -72,7 +74,7 @@ export default function Join() {
           </>
         ) : reply.status === "unavailable" ? (
           <>
-            <p role="status">We can&apos;t check this invitation right now. Please try again in a little while.</p>
+            <p role="status">We can&apos;t check this invitation right now. Please try again soon.</p>
             <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
               Try again
             </Button>
@@ -82,7 +84,7 @@ export default function Join() {
           <Card label="Invitation">
             <Parol className="mx-auto mb-3 w-28" />
             <p className="text-center text-lg">
-              {reply.doctor} invited you to Kumusta. If you accept, you can share check-ins before your consult. {reply.doctor} only sees what you approve.
+              {reply.doctor} invited you to Kumusta, to share check-ins before your consult. {reply.doctor} only sees what you approve.
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <Button

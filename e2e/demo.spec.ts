@@ -6,7 +6,7 @@ test("three demo moments, end to end", async ({ page }) => {
   await page.goto("/demo");
   await expectFits(page);
 
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Start as Ana" }).click();
   await begin(page);
   await page.getByRole("button", { name: "Add a line" }).click();
   await page.getByRole("textbox").fill("It was fine. I'm really tired.");

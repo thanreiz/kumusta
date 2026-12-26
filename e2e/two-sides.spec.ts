@@ -102,7 +102,7 @@ test("one browser: starting over after an ended session still reaches the doctor
   await page.getByRole("link", { name: "Open Kumusta" }).click();
   await accept(page);
   await page.goto("/demo");
-  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Start as Ana" }).click();
   await begin(page);
   await page.goto("/demo");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();

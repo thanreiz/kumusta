@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon, MoodFace, eventIcon } from "@/components/art";
+import { Icon, MoodFace } from "@/components/art";
 import { Button, Card, Screen, fieldClass } from "@/components/ui";
 import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
@@ -17,6 +17,8 @@ import { isMuted, unmute } from "@/lib/topics";
 import { requestStarters } from "@/lib/request-starters";
 import { makeStarters, type Starter } from "@/lib/starters";
 
+const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-btn text-muted hover:bg-accent-soft hover:text-ink";
+
 function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isTopic: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   const title = eventById(entry.eventId)?.title ?? "Check-in";
@@ -24,7 +26,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
   if (removed) {
     return (
       <Card label={title} tone="dashed">
-        <p className="text-sm text-muted">Removed: {title}. Your doctor and the AI will not see it.</p>
+        <p className="text-sm text-muted">Removed: {title}. No one else will see it.</p>
         <Button variant="quiet" className="justify-start! px-0!" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
           Undo
         </Button>
@@ -34,25 +36,21 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
 
   return (
     <Card label={title} tone={isTopic ? "marked" : "plain"}>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-          <Icon name={eventIcon(title)} />
+      <div className="flex flex-wrap gap-3">
+        <span className="flex w-11 shrink-0 flex-col items-center text-xs font-semibold capitalize">
+          <MoodFace tap={entry.tap} />
+          {entry.tap}
         </span>
         <div className="min-w-0 flex-1 basis-32">
-          <h3 className="text-lg">{title}</h3>
+          <h3 className="text-lg wrap-anywhere">{title}</h3>
           <p className="text-xs text-muted">{formatWhen(entry.at)}</p>
-        </div>
-        <div className="flex flex-col items-center text-xs text-muted">
-          <MoodFace tap={entry.tap} />
-          <span className="capitalize">{entry.tap}</span>
+          {draft === null && entry.line ? <p className="mt-1 wrap-anywhere">{entry.line}</p> : null}
         </div>
       </div>
-      {draft === null ? (
-        <p className="mt-2 wrap-anywhere">{entry.line ?? <span className="text-muted">Nothing written.</span>}</p>
-      ) : (
-        <div>
-          <label htmlFor={`edit-${entry.eventId}`} className="sr-only">
-            Edit the line
+      {draft === null ? null : (
+        <div className="mt-2">
+          <label htmlFor={`edit-${entry.eventId}`} className="text-sm">
+            Edit your line
           </label>
           <textarea
             id={`edit-${entry.eventId}`}
@@ -79,30 +77,22 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
       )}
       <div className="mt-2 flex flex-wrap items-center gap-1">
         <Button
-          className="px-3!"
+          className="mr-auto px-3! text-sm"
           variant={isTopic ? "primary" : "secondary"}
           aria-pressed={isTopic}
           onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}
         >
-          <span className="flex items-center gap-1.5">
-            <Icon name="star" filled={isTopic} className="size-4" />
-            {isTopic ? "I want to talk about this" : "Let's talk about this"}
-          </span>
+          <Icon name="star" filled={isTopic} className="size-4 shrink-0" />
+          Let&apos;s talk about this
         </Button>
         {draft === null ? (
-          <Button variant="quiet" className="px-1.5! py-0! text-xs" onClick={() => setDraft(entry.line ?? "")}>
-            <span className="flex flex-col items-center gap-0.5">
-              <Icon name="pencil" className="size-5" />
-              Edit
-            </span>
-          </Button>
+          <button type="button" aria-label="Edit" className={iconButton} onClick={() => setDraft(entry.line ?? "")}>
+            <Icon name="pencil" className="size-5" />
+          </button>
         ) : null}
-        <Button variant="quiet" className="px-1.5! py-0! text-xs" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
-          <span className="flex flex-col items-center gap-0.5">
-            <Icon name="trash" className="size-5" />
-            Remove
-          </span>
-        </Button>
+        <button type="button" aria-label="Remove" className={iconButton} onClick={() => update((s) => removeEntry(s, entry.eventId))}>
+          <Icon name="trash" className="size-5" />
+        </button>
       </div>
     </Card>
   );
@@ -189,7 +179,7 @@ function NotesList({ state }: { state: AppState }) {
   );
 
   return (
-    <Screen title="Your notes for the consult" intro={`Your consult: ${formatWhen(consultAt)}. You have the last word: read, edit or remove.`}>
+    <Screen title="Your notes for the consult" intro={`Your consult: ${formatWhen(consultAt)}. Edit or remove anything.`}>
       <Card label="Draft talking points">
         <h2 className="text-lg">Draft talking points</h2>
         {starters.length ? (
@@ -202,7 +192,7 @@ function NotesList({ state }: { state: AppState }) {
           <p className="mt-1 text-sm text-muted">No check-ins to share yet.</p>
         )}
         <p className="mt-2 text-xs text-muted">
-          This version has no names or places. <Link href="/ai-view" className="inline-flex min-h-11 items-center underline">See what was replaced.</Link>
+          Names and places are replaced. <Link href="/ai-view" className="inline-flex min-h-11 items-center underline">See what was replaced.</Link>
         </p>
       </Card>
 
@@ -216,8 +206,8 @@ function NotesList({ state }: { state: AppState }) {
 
       {state.scores.length ? (
         <Card label="Questionnaire answers">
-          <h2 className="text-lg">Questionnaire answers</h2>
-          <p className="text-xs text-muted">Your doctor sees the latest and previous totals once you approve.</p>
+          <h2 className="text-lg wrap-anywhere">Questionnaire answers</h2>
+          <p className="text-xs text-muted">Your doctor sees only the last two totals.</p>
           <ul>
             {state.scores.map((x) => (
               <li key={x.id} className="flex items-center justify-between gap-2 text-sm">
@@ -251,12 +241,12 @@ function NotesList({ state }: { state: AppState }) {
       <Card label="Send to your doctor">
         {state.approval ? (
           <p role="status" className="font-semibold text-accent">
-            Sent to your doctor, as you approved it. If you change anything, it is withdrawn until you send again.
+            Sent to your doctor. Any change takes it back until you send again.
           </p>
         ) : (
           <>
             <p className="text-sm">
-              Your doctor has not seen anything yet. {withheld ? `Left out: ${withheld}. Your doctor sees the number, not the content.` : ""}
+              Your doctor has not seen anything yet. {withheld ? `Left out: ${withheld}. Your doctor sees only the number.` : ""}
             </p>
             {pending ? (
               <>
@@ -282,7 +272,7 @@ function NotesList({ state }: { state: AppState }) {
           </>
         )}
       </Card>
-      {open && !state.approval && !pending ? <div data-approve className="sticky bottom-[calc(var(--nav-h,0px)+var(--hotline-h,0px)+0.5rem)] z-10">{approveButton}</div> : null}
+      {open && !state.approval && !pending ? <div data-approve className="z-10 @min-[15rem]/screen:sticky @min-[15rem]/screen:bottom-[calc(var(--nav-h,0px)+var(--hotline-h,0px)+0.5rem)]">{approveButton}</div> : null}
       <p className="text-center text-sm">
         <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
           Demo: open the doctor page

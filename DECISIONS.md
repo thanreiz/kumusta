@@ -54,3 +54,13 @@ The build plan asks for an owner approval before each design and merge. The firs
 
 - Live AI needs both an API key and `KUMUSTA_LIVE_AI=on`, and works only for a connected patient: 5 calls per connection and 100 per Manila day, counted in the database before each call. Anything else gets the fixed-rule starters.
 - "Delete my data" clears the browser at once and deletes the server copy, retrying while offline.
+
+## 2026-12-27: Hackathon polish
+
+Ethan asked for this to be finished and merged unattended, so these were not shown first.
+
+- The public line is "More than “I'm okay”." It is on the demo page and the shared picture.
+- Consent went from about 150 words to about 90. Every fact in the old text about data, alerts and the demo is still there, so nobody is asked again.
+- My notes shows a face instead of an event icon, like the doctor page. Every check-in stays visible, because the patient approves exactly what is sent.
+- With very large text the approve button sits at the end of the page instead of floating.
+- The two-device flow is now on the demo page. It existed but could only be found from the doctor page.
