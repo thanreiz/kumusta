@@ -3,9 +3,9 @@
 // The doctor's client: one session in browser storage, the replies only in memory.
 import { useSyncExternalStore } from "react";
 import { DOCTOR_KEY, INBOX_KEY, POLL_MS, TOKEN, type CareReply, type Gone, type InviteReply } from "./session-types";
-import type { AppState, Approval } from "./state";
+import { initialState, type AppState, type Approval } from "./state";
 import { getState, setStored, subscribe as onPatientChange, update } from "./store";
-import { mark, markEnded } from "./sync";
+import { leave, mark, markEnded } from "./sync";
 
 /** `ready`: notes have arrived at least once, so their absence now means the patient changed them. */
 export type Session = { doctorToken: string; inviteToken: string; expiresAt: string; ready?: boolean };
@@ -164,12 +164,31 @@ async function drop(): Promise<boolean> {
   } catch {
     return false;
   }
+  forget(session);
+  return true;
+}
+
+function forget(session: Session) {
   keep((s) => s.removeItem(DOCTOR_KEY));
   keep((s) => {
     if (s.getItem(INBOX_KEY) === session.inviteToken) s.removeItem(INBOX_KEY);
   });
   unsaved = false;
-  return true;
+}
+
+/** A clean run in this browser, for the patient and the doctor. It never waits for the server, which deletes a session it missed within a day. */
+export function restartDemo() {
+  if (!unsaved) reread(); // another tab may have made the invite
+  const { session } = getCare();
+  if (session) {
+    void api("/api/invite", "DELETE", session.doctorToken).catch(() => {});
+    forget(session);
+  }
+  setStored(TALKED_KEY, null);
+  setStored(CLOSED_KEY, null);
+  set({ session: null, ...fresh });
+  leave();
+  update(() => initialState());
 }
 
 export async function cancelInvite(): Promise<boolean> {

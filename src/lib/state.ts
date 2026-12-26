@@ -81,7 +81,8 @@ export function parseState(raw: string | null): AppState {
   try {
     const data = JSON.parse(raw);
     if (data?.v !== 1 || !Array.isArray(data.entries)) return initialState();
-    return { ...initialState(), ...data };
+    // Saved before `everSent` existed: an approval in place was sent.
+    return { ...initialState(), everSent: Boolean(data.approval), ...data };
   } catch {
     return initialState();
   }

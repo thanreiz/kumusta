@@ -57,6 +57,10 @@ describe("notes", () => {
     expect(sendStatus(back, true)).toBe("taking-back");
     expect(sendStatus(base, true)).toBe("unsent");
     expect(parseState(JSON.stringify(back)).everSent).toBe(true);
+    // Saved by the version before this one, which had no such field.
+    const old = (approval: unknown) => parseState(JSON.stringify({ ...initialState(), everSent: undefined, approval }));
+    expect(old({}).everSent).toBe(true);
+    expect(old(null).everSent).toBe(false);
   });
 });
 

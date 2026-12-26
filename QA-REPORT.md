@@ -56,8 +56,9 @@ After deploying to https://kumusta-eight.vercel.app, the three demo moments ran 
 
 ## 2026-12-27: One connected story
 
-- On a production build: 337 unit tests, type check and lint pass. 198 end-to-end tests pass on emulated Android and iPhone at 360 px, 2 are skipped on Safari as before.
+- On a production build: 337 unit tests, type check and lint pass. 206 end-to-end tests pass on emulated Android and iPhone at 360 px, 2 are skipped on Safari as before.
 - `/demo` to "Consult finished" and back was walked with on-screen buttons only, at 360, 1280 and 1920 px, and with a doctor and a patient in separate browsers. No console errors and no sideways scroll. The printed page fits one A4 sheet.
 - The first full run failed 7 tests: both emulated phones shared one address and went over the limit of 60 requests a minute. Each phone now has its own address in the tests. The limit itself is unchanged.
+- Found in the last review and fixed: an invite or a tick left from a rehearsal in the same browser broke the next run. "Start as Ana" and "Reset the demo" now clear both.
 - Risk rules, server routes and the database are unchanged.
 - Not checked: a real phone, live AI, and the public site, which still has the version before this.

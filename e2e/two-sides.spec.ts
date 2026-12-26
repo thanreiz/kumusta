@@ -112,8 +112,8 @@ test("one browser: starting over after an ended session still reaches the doctor
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.goto("/demo");
   await page.getByRole("button", { name: "Open the doctor page" }).click();
-  await expect(page.getByText("This demo session has ended.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
+  await expect(page.getByText("This demo session has ended.")).toHaveCount(0); // starting over clears it
 });
 
 test("own words reach the doctor only after approval, with names replaced", async ({ browser }) => {

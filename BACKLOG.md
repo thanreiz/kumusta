@@ -24,6 +24,8 @@
 ## One connected story
 - nice-to-have: the doctor cannot send the patient a message. It needs a database change.
 - nice-to-have: "go home to Pasig" becomes "go home somewhere". The place is hidden, but it reads oddly.
+- should-fix: after the doctor finishes on two devices, approving again on the phone says "Sent to Dr. Lim." with no doctor connected.
+- nice-to-have: "Reset the demo" right after a safety screen keeps the lantern from smiling until the page is reloaded.
 - needs a clinician: a line from the safety screen can appear in the second starter, under one where tap and words differ. Decide whether it should come first.
 
 ## Hackathon polish

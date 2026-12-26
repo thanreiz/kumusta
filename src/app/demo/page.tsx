@@ -6,10 +6,9 @@ import { Icon, Parol } from "@/components/art";
 import { Heading } from "@/components/focus";
 import { BrandBar } from "@/components/nav";
 import { Button, buttonClass } from "@/components/ui";
+import { restartDemo } from "@/lib/care";
 import { reviewFrom } from "@/lib/notes";
-import { initialState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
-import { leave } from "@/lib/sync";
 
 export default function Demo() {
   const router = useRouter();
@@ -22,8 +21,7 @@ export default function Demo() {
       // Said by the button, so nobody loses a run by surprise.
       note: started ? "Starts over. Clears progress so far." : undefined,
       go: () => {
-        leave();
-        update(() => initialState());
+        restartDemo();
         router.push("/");
       },
     },
