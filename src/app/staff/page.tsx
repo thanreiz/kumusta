@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@/components/art";
 import { StaffHeader } from "@/components/doctor/header";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
-import { Card } from "@/components/ui";
+import { Icon, type IconName } from "@/components/icon";
+import { Card, IconHeading } from "@/components/ui";
 import { staffLogs, useCare, type Care } from "@/lib/care";
 import { swapped } from "@/lib/deidentify";
 import { eventById } from "@/lib/events";
@@ -13,14 +13,14 @@ import type { AppState, Log } from "@/lib/state";
 import { useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
 
-function List({ title, items, empty }: { title: string; items: Log[]; empty: string }) {
+function List({ title, icon, items, empty }: { title: string; icon: IconName; items: Log[]; empty: string }) {
   return (
     <Card label={title}>
-      <h2 className="text-lg">{title}</h2>
+      <IconHeading icon={icon}>{title}</IconHeading>
       <div aria-live="polite">
         {items.length === 0 ? (
           <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-            <Icon name="check" className="size-5 shrink-0 text-accent" />
+            <Icon name="checkin" className="size-5 text-accent" />
             {empty}
           </p>
         ) : (
@@ -39,8 +39,8 @@ function List({ title, items, empty }: { title: string; items: Log[]; empty: str
 
 const Logs = ({ alerts, requests }: { alerts: Log[]; requests: Log[] }) => (
   <>
-    <List title="Clinic alerts (most serious)" items={alerts} empty="No alerts." />
-    <List title="Reach-out requests (patient said yes)" items={requests} empty="No requests." />
+    <List title="Clinic alerts (most serious)" icon="warning" items={alerts} empty="No alerts." />
+    <List title="Reach-out requests (patient said yes)" icon="callback" items={requests} empty="No requests." />
   </>
 );
 

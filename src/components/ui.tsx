@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Heading } from "./focus";
+import { Icon, type IconName } from "./icon";
 
 type Variant = "primary" | "secondary" | "choice" | "quiet" | "danger";
 
@@ -40,6 +41,16 @@ export function Card({ children, tone = "plain", label }: { children: ReactNode;
   );
 }
 
+/** A section heading with its icon. Paper shows only the words. */
+export function IconHeading({ icon, className = "text-lg", children, ...props }: ComponentProps<"h2"> & { icon: IconName }) {
+  return (
+    <h2 className={`flex items-start gap-2 ${className}`} {...props}>
+      <Icon name={icon} className="size-[1.15em] text-accent print:hidden" />
+      <span className="min-w-0 wrap-anywhere">{children}</span>
+    </h2>
+  );
+}
+
 export function Screen({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <main className="@container/screen mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
@@ -71,7 +82,10 @@ export function HotlineNumbers() {
           href={`tel:${h.tel}`}
           className="flex min-h-14 items-center justify-between rounded-btn bg-danger px-4 text-on-accent"
         >
-          <span className="text-xl font-semibold">{h.label}</span>
+          <span className="flex items-center gap-2.5 text-xl font-semibold">
+            <Icon name="phone" />
+            {h.label}
+          </span>
           <span className="text-sm">{h.note}</span>
         </a>
       ))}

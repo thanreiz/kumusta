@@ -1,4 +1,4 @@
-import { Icon } from "@/components/art";
+import { Icon } from "@/components/icon";
 
 const steps = ["Invited", "Connected", "Notes ready"];
 
@@ -18,7 +18,7 @@ export function Steps({ reached }: { reached: 1 | 2 }) {
           } ${i ? "before:absolute before:top-[17px] before:right-[calc(50%+24px)] before:left-[calc(-50%+24px)] before:h-0.5 before:bg-field" : ""}`}
         >
           <span className={`grid size-9 place-items-center rounded-full border-2 ${i < reached ? "border-accent bg-accent text-on-accent" : "border-field bg-surface"}`}>
-            {i < reached ? <Icon name="check" className="size-5" /> : <span aria-hidden="true">{i + 1}</span>}
+            {i < reached ? <Icon name="tick" className="size-5" /> : <span aria-hidden="true">{i + 1}</span>}
           </span>
           <span data-label={label} className="after:content-[attr(data-label)]" />
         </li>

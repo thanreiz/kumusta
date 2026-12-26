@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useContext, useState } from "react";
-import { Icon, Logo, Parol, eventIcon } from "@/components/art";
+import { Logo, Parol } from "@/components/art";
 import { CheckinCard } from "@/components/checkin-card";
 import { DemoNext } from "@/components/demo-next";
 import { DoctorLink } from "@/components/doctor-link";
 import { Heading } from "@/components/focus";
+import { Icon, eventIcon } from "@/components/icon";
 import { logoText, topRow } from "@/components/nav";
 import { Heard, SafetyReply } from "@/components/safety-reply";
 import { Button, Card } from "@/components/ui";
@@ -68,7 +69,10 @@ export default function Home() {
         {showHello(state) && !saved ? (
           <Card label="Hello" tone="notice">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p>Hello again. No need to catch up.</p>
+              <p className="flex items-center gap-2">
+                <Icon name="wave" className="size-6 text-accent" />
+                Hello again. No need to catch up.
+              </p>
               <Button variant="secondary" onClick={() => update(acknowledgeHello)}>
                 Okay
               </Button>
@@ -77,7 +81,10 @@ export default function Home() {
         ) : null}
         {reviewOpen(state) && !state.approval ? (
           <Card label="Consult tomorrow" tone="notice">
-            <p>You have a consult tomorrow.</p>
+            <p className="flex items-center gap-2">
+              <Icon name="consult" className="size-6 text-accent" />
+              You have a consult tomorrow.
+            </p>
             <Link href="/notes" className="inline-flex min-h-11 items-center font-semibold text-accent-strong underline">
               Check your notes before sending them
             </Link>
@@ -123,7 +130,7 @@ export default function Home() {
                       update((s) => pickSkipped(s, e.id));
                     }}
                   >
-                    <Icon name={eventIcon(e.title)} className="size-5 shrink-0 text-accent" />
+                    <Icon name={eventIcon(e.title)} className="size-6 text-accent" />
                     {e.title}
                   </Button>
                 ))}
@@ -168,7 +175,10 @@ export default function Home() {
           )}
           {shortCheck ? (
             <section aria-label="Weekly questions" className="flex flex-wrap items-center justify-center gap-x-6 border-t border-line pt-3 text-sm">
-              <p>I have a short check, just {state.phqForm} questions.</p>
+              <p className="flex items-center gap-2">
+                <Icon name="clipboard" className="size-5 text-accent" />
+                I have a short check, just {state.phqForm} questions.
+              </p>
               <div className="flex gap-4">
                 <Link href="/phq" className="inline-flex min-h-11 items-center px-2 font-semibold text-accent underline underline-offset-4">
                   Answer now

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Icon, Parol } from "@/components/art";
+import { Parol } from "@/components/art";
 import { Heading } from "@/components/focus";
+import { Icon } from "@/components/icon";
 import { BrandBar } from "@/components/nav";
 import { Button, buttonClass } from "@/components/ui";
 import { restartDemo } from "@/lib/care";

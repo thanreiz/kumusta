@@ -1,6 +1,7 @@
 "use client";
 
-import { Icon, MoodFace, eventIcon } from "@/components/art";
+import { MoodFace } from "@/components/art";
+import { Icon, eventIcon } from "@/components/icon";
 import { Original, Swapped } from "@/components/swapped";
 import { Card, Screen } from "@/components/ui";
 import { swapped } from "@/lib/deidentify";
@@ -50,7 +51,10 @@ export default function AiView() {
                   ) : null}
                 </div>
                 <div className="rounded-btn bg-bg p-2">
-                  <h2 className="text-xs font-semibold text-muted">The AI sees</h2>
+                  <h2 className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+                    <Icon name="shield" className="size-4" />
+                    The AI sees
+                  </h2>
                   <p className="font-semibold">
                     <Swapped text={title} />
                   </p>

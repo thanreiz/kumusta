@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { encode } from "uqr";
-import { Icon } from "@/components/art";
+import { Icon } from "@/components/icon";
 import { Button, Card, buttonClass, fieldClass } from "@/components/ui";
 import { cancelInvite, createInvite } from "@/lib/care";
 import { PATIENT_EMAIL } from "@/lib/session-types";
@@ -36,6 +36,7 @@ export function InviteForm() {
             else window.scrollTo(0, 0);
           }}
         >
+          <Icon name="invite" className="size-5" />
           Invite patient
         </Button>
       </div>

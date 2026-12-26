@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Parol } from "@/components/art";
 import { BAD_INVITE } from "@/components/doctor-link";
 import { HotlineBanner } from "@/components/hotline";
+import { Icon } from "@/components/icon";
 import { BrandBar } from "@/components/nav";
 import { Button, Card, Screen } from "@/components/ui";
 import { LINK_KEY, PENDING_KEY, inviteFromHash, type PreviewReply } from "@/lib/session-types";
@@ -88,6 +89,7 @@ export default function Join() {
           <>
             <p role="status">We can&apos;t check this invitation right now. Please try again soon.</p>
             <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
+              <Icon name="retry" className="size-5" />
               Try again
             </Button>
             {home}

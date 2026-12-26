@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/art";
+import { Icon } from "@/components/icon";
 import { BrandBar } from "@/components/nav";
 import { Card, Screen, buttonClass } from "@/components/ui";
 import { DOCTOR, INBOX_KEY, PATIENT, PATIENT_EMAIL, TOKEN, inviteFromHash } from "@/lib/session-types";
@@ -55,7 +55,7 @@ export default function Inbox() {
                 <span className="block text-xs text-muted">Kumusta (demo)</span>
                 <span className="block font-semibold">{subject}</span>
               </span>
-              <Icon name="chevron" className={`size-5 shrink-0 text-muted ${open ? "rotate-90" : ""}`} />
+              <Icon name="chevron" className={`size-5 text-muted ${open ? "rotate-90" : ""}`} />
             </button>
             {open ? (
               <Card label="Email">
