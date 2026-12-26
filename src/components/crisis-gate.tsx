@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { answerReachOut } from "@/lib/safety";
 import { update, useAppState } from "@/lib/store";
 import { focusOn } from "./focus";
-import { Button, Card, HotlineBanner, Screen } from "./ui";
+import { SafetyAnswer } from "./safety-reply";
+import { Button, Card, HotlineNumbers, Screen } from "./ui";
 
 /** Takes over the patient screens whenever an answer looks risky. */
 export function CrisisGate({ children }: { children: React.ReactNode }) {
@@ -20,16 +21,7 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
   }, [crisis]);
 
   if (!crisis) {
-    return (
-      <>
-        {asked ? (
-          <p role="status" className="mx-auto w-full max-w-md px-4 pt-4 text-sm font-medium text-accent">
-            {asked === "yes" ? "Okay. Your request to be contacted is logged. (This is only a demo.)" : "Okay. The hotline is here if you need it."}
-          </p>
-        ) : null}
-        {children}
-      </>
-    );
+    return <SafetyAnswer value={asked}>{children}</SafetyAnswer>;
   }
 
   const answer = (yes: boolean) => {
@@ -40,16 +32,16 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
   return (
     <div ref={top}>
       <Screen title="I'm here. You are not alone." intro="It sounds like you are carrying something heavy. You can talk to someone now.">
-        <HotlineBanner urgent />
+        <HotlineNumbers />
         {crisis.tier === "serious" ? (
-          <p className="rounded-btn bg-danger-soft p-3 text-sm">
+          <p className="rounded-btn border border-danger-line bg-danger-soft p-3">
             As I said at the start, this also goes to the clinic staff log. (This is only a demo: nobody is really contacted, so please call the hotline.)
           </p>
         ) : null}
         <Card label="Reach out">
-          <h2 className="font-semibold">Want someone from E-Konsulta to reach out?</h2>
+          <h2 className="text-lg">Want someone from <span className="whitespace-nowrap">E-Konsulta</span> to reach out?</h2>
           <p className="mt-1 text-sm text-muted">It&apos;s your choice. Either answer is okay.</p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
             <Button variant="secondary" className="min-h-14" onClick={() => answer(true)}>
               Yes, please
             </Button>

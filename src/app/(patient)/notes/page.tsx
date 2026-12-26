@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, MoodFace, eventIcon } from "@/components/art";
-import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
+import { Button, Card, Screen, fieldClass } from "@/components/ui";
 import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
 import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, setAbout, setTopic, shareable } from "@/lib/notes";
@@ -25,7 +25,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
     return (
       <Card label={title} tone="dashed">
         <p className="text-sm text-muted">Removed: {title}. Your doctor and the AI will not see it.</p>
-        <Button variant="quiet" className="px-0!" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
+        <Button variant="quiet" className="justify-start! px-0!" onClick={() => update((s) => restoreEntry(s, entry.eventId))}>
           Undo
         </Button>
       </Card>
@@ -39,7 +39,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
           <Icon name={eventIcon(title)} />
         </span>
         <div className="min-w-0 flex-1 basis-32">
-          <h3 className="text-lg font-semibold">{title}</h3>
+          <h3 className="text-lg">{title}</h3>
           <p className="text-xs text-muted">{formatWhen(entry.at)}</p>
         </div>
         <div className="flex flex-col items-center text-xs text-muted">
@@ -61,10 +61,10 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
             maxLength={MAX_LINE}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="w-full rounded-btn border border-field bg-surface p-2 text-base"
+            className={`mt-2 ${fieldClass}`}
           />
           <Button
-            className="mr-2"
+            className="mt-2 mr-2"
             onClick={() => {
               update((s) => editLine(s, entry.eventId, draft));
               setDraft(null);
@@ -90,14 +90,14 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
           </span>
         </Button>
         {draft === null ? (
-          <Button variant="quiet" className="px-1.5! py-0! text-xs!" onClick={() => setDraft(entry.line ?? "")}>
+          <Button variant="quiet" className="px-1.5! py-0! text-xs" onClick={() => setDraft(entry.line ?? "")}>
             <span className="flex flex-col items-center gap-0.5">
               <Icon name="pencil" className="size-5" />
               Edit
             </span>
           </Button>
         ) : null}
-        <Button variant="quiet" className="px-1.5! py-0! text-xs!" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
+        <Button variant="quiet" className="px-1.5! py-0! text-xs" onClick={() => update((s) => removeEntry(s, entry.eventId))}>
           <span className="flex flex-col items-center gap-0.5">
             <Icon name="trash" className="size-5" />
             Remove
@@ -112,11 +112,11 @@ function About({ text }: { text: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <Card label="In your own words">
-      <h2 className="font-semibold">In your own words</h2>
+      <h2 className="text-lg">In your own words</h2>
       {draft === null ? (
         <>
           {text ? <p className="mt-1 wrap-anywhere">{text}</p> : null}
-          <Button variant="quiet" className="px-0!" onClick={() => setDraft(text)}>
+          <Button variant="quiet" className="justify-start! px-0!" onClick={() => setDraft(text)}>
             {text ? "Edit" : "Add something"}
           </Button>
         </>
@@ -132,10 +132,10 @@ function About({ text }: { text: string }) {
             maxLength={MAX_LINE}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="mt-1 w-full rounded-btn border border-field bg-surface p-2 text-base"
+            className={`mt-2 ${fieldClass}`}
           />
           <Button
-            className="mr-2"
+            className="mt-2 mr-2"
             onClick={() => {
               update((s) => setAbout(s, draft));
               setDraft(null);
@@ -183,7 +183,7 @@ function NotesList({ state }: { state: AppState }) {
     update((s) => (JSON.stringify({ shared: toShared(shareable(s)), topicId: s.topicId, about: s.about }) === key ? approve(s, result) : s));
   const open = reviewOpen(state);
   const approveButton = (
-    <Button className="min-h-14 w-full text-base!" disabled={!open || draft.length === 0 || sending} onClick={send}>
+    <Button className="min-h-14 w-full" disabled={!open || draft.length === 0 || sending} onClick={send}>
       {sending ? "Preparing…" : "Approve and show my doctor"}
     </Button>
   );
@@ -191,7 +191,7 @@ function NotesList({ state }: { state: AppState }) {
   return (
     <Screen title="Your notes for the consult" intro={`Your consult: ${formatWhen(consultAt)}. You have the last word: read, edit or remove.`}>
       <Card label="Draft talking points">
-        <h2 className="font-semibold">Draft talking points</h2>
+        <h2 className="text-lg">Draft talking points</h2>
         {starters.length ? (
           <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-sm wrap-anywhere">
             {starters.map((s) => (
@@ -208,7 +208,7 @@ function NotesList({ state }: { state: AppState }) {
 
       <About text={state.about ?? ""} />
 
-      <h2 className="font-semibold">Check-ins ({notes.length})</h2>
+      <h2 className="mt-4 text-xl">Check-ins ({notes.length})</h2>
       {notes.length === 0 ? <Card>You have no check-ins yet.</Card> : null}
       {notes.filter((e) => !isMuted(state, e.eventId)).map((e) => (
         <Note key={e.eventId} entry={e} removed={state.removed.includes(e.eventId)} isTopic={state.topicId === e.eventId} />
@@ -216,7 +216,7 @@ function NotesList({ state }: { state: AppState }) {
 
       {state.scores.length ? (
         <Card label="Questionnaire answers">
-          <h2 className="font-semibold">Questionnaire answers</h2>
+          <h2 className="text-lg">Questionnaire answers</h2>
           <p className="text-xs text-muted">Your doctor sees the latest and previous totals once you approve.</p>
           <ul>
             {state.scores.map((x) => (
@@ -233,7 +233,7 @@ function NotesList({ state }: { state: AppState }) {
 
       {state.muted.length ? (
         <Card label="Never bring up">
-          <h2 className="font-semibold">Never bring up</h2>
+          <h2 className="text-lg">Never bring up</h2>
           <p className="text-xs text-muted">I won&apos;t ask about these, and their check-ins are not sent.</p>
           <ul>
             {state.muted.map((t) => (
@@ -250,7 +250,7 @@ function NotesList({ state }: { state: AppState }) {
 
       <Card label="Send to your doctor">
         {state.approval ? (
-          <p role="status" className="font-medium text-accent">
+          <p role="status" className="font-semibold text-accent">
             Sent to your doctor, as you approved it. If you change anything, it is withdrawn until you send again.
           </p>
         ) : (
@@ -260,7 +260,7 @@ function NotesList({ state }: { state: AppState }) {
             </p>
             {pending ? (
               <>
-                <p role="status" className="mt-2 text-sm font-medium">Read the new draft above before sending.</p>
+                <p role="status" className="mt-2 font-semibold">Read the new draft above before sending.</p>
                 <Button className="mt-2 w-full" onClick={() => approveIfUnchanged(pending)}>
                   Send this to my doctor
                 </Button>
@@ -282,13 +282,12 @@ function NotesList({ state }: { state: AppState }) {
           </>
         )}
       </Card>
-      {open && !state.approval && !pending ? <div className="sticky bottom-[calc(var(--nav-h,4.0625rem)+0.4375rem)] z-10">{approveButton}</div> : null}
+      {open && !state.approval && !pending ? <div data-approve className="sticky bottom-[calc(var(--nav-h,0px)+var(--hotline-h,0px)+0.5rem)] z-10">{approveButton}</div> : null}
       <p className="text-center text-sm">
         <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
           Demo: open the doctor page
         </Link>
       </p>
-      <HotlineBanner />
     </Screen>
   );
 }

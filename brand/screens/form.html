@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before we start, Kumusta</title>
+<link rel="icon" href="../logo/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+main { width: 100%; max-width: var(--column); margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-8); }
+h1 { font-size: var(--text-2xl); }
+.intro { margin-top: var(--space-2); color: var(--color-muted); }
+form { display: grid; gap: var(--space-10); margin-top: var(--space-8); }
+form h2 { font-size: var(--text-lg); margin-bottom: var(--space-3); }
+.lead { margin-bottom: var(--space-4); }
+.sky { position: sticky; top: -3.25rem; z-index: 1; } /* the logo row scrolls away, the string stays */
+section, fieldset { scroll-margin-top: 6rem; }
+.intro + .btn { margin-left: calc(-1 * var(--space-2)); }
+.pair { display: grid; gap: var(--space-6); }
+.actions { display: grid; gap: var(--space-2); }
+.actions .btn-primary { min-height: 3.5rem; }
+@media (min-width: 900px) {
+  .sky { top: -4.75rem; }
+  main { padding-top: var(--space-10); }
+  .actions { grid-template-columns: auto auto 1fr; }
+  .actions .btn-primary { min-width: 12rem; }
+}
+</style>
+</head>
+<body>
+<script src="../art.js"></script>
+<script>
+// Stress test for forms. ?state=normal | long (full note, errors) | empty (untouched) | saving
+const state = new URLSearchParams(location.search).get("state") || "normal";
+const long = state === "long", empty = state === "empty";
+const items = ["Little interest or pleasure in doing things", "Feeling down, depressed, or hopeless"];
+const options = ["Not at all", "Several days", "More than half the days", "Nearly every day"];
+const about = long ? ("I get nervous when I have to explain everything from the start, so please go slowly. My tita comes with me but I would like to talk alone first. Aaaaaaahhhhhhhaaaaaaahhhhhhhaaaaaaahhhhhhhaaaaaaahhhhhhh And I sleep badly before appointments, so I may be quiet at first, thank you po").slice(0, 280) : empty ? "" : "I get nervous when I have to explain everything from the start.";
+const err = (id, text) => `<p class="error" id="${id}">${Art.icon("alert")}<span>${text}</span></p>`;
+const radio = (name, label, i, on) => `<label class="choice"><input type="radio" name="${name}" value="${i}"${on ? " checked" : ""}${state === "saving" ? " disabled" : ""}><span>${label}</span></label>`;
+const item = (q, n) => { const bad = long && n === 1; return `<fieldset class="group" id="n${n + 3}"${bad ? ' aria-invalid="true" aria-describedby="bad"' : ""}><legend>${n + 3}. ${q}</legend>${bad ? `${err("bad", "Pick an answer, or skip questions 3 and 4.")}` : ""}<div class="choices choices-row">${options.map((o, i) => radio("q" + n, o, i, !empty && !bad && i === (n ? 0 : 1))).join("")}</div>${bad ? `<button type="button" class="btn btn-quiet">Skip questions 3 and 4</button>` : ""}</fieldset>`; };
+document.body.innerHTML = `<header class="sky"><div class="top">${Art.logo()}${Art.doctor()}</div><div id="string"></div></header>
+<main><h1>Before your consult</h1><p class="intro">There are no right or wrong answers. You can skip any of this.</p><button type="button" class="btn btn-quiet">Skip for now</button>
+<form novalidate>
+${long ? `<p class="notice notice-error" role="alert">${Art.icon("alert")}<span>Not saved yet. Your answers are still here. <a href="#n4">Go to question 4</a></span></p>` : ""}
+<section id="n1"><h2><label for="about">1. Anything you want Dr. Lim to know first?</label></h2><div class="field"><textarea id="about" class="input" maxlength="280" aria-describedby="about-note"${state === "saving" ? " disabled" : ""}>${about}</textarea><p class="help"><span id="about-note">In your own words. Dr. Lim sees it only when you approve your notes.</span><span id="count">${about.length}/280</span></p></div></section>
+<section id="n2"><h2 id="quiet">2. If I don't hear from you, what should I do?</h2><div class="choices choices-pair" role="radiogroup" aria-labelledby="quiet">${radio("quiet", "Nothing, that's okay", 0, !empty)}${radio("quiet", "One gentle hello", 1)}</div><p class="help" style="margin-top:var(--space-2)">You can change this anytime.</p></section>
+<section><p class="lead">Over the last 2 weeks, how often have you been bothered by:</p><div class="pair">${items.map(item).join("")}</div></section>
+<div class="actions"><button class="btn btn-primary"${state === "saving" ? ' aria-busy="true"' : ""}>${state === "saving" ? '<span class="spinner"></span>Saving…' : "Save"}</button><button type="button" class="btn btn-quiet">Skip for now</button></div>
+</form></main><div class="dock">${Art.hotline()}</div>`;
+// One lantern per question. It lights when the question has an answer.
+function light() {
+  const done = [document.getElementById("about").value.trim() !== "", ...["quiet", "q0", "q1"].map((n) => !!document.querySelector(`[name=${n}]:checked`))];
+  document.getElementById("string").innerHTML = Art.garland([1, 2, 3, 4].map((n, i) => ({ art: Art.parol(done[i] ? "blank" : "off"), top: `<span class="sr-only">Question </span>${n}<span class="sr-only">, ${done[i] ? "answered" : "open"}</span>`, href: "#n" + n })), "Jump to a question", true);
+}
+document.addEventListener("input", () => { light(); document.getElementById("count").textContent = `${document.getElementById("about").value.length}/280`; });
+document.querySelector("form").addEventListener("submit", (e) => e.preventDefault());
+light();
+</script>
+</body>
+</html>

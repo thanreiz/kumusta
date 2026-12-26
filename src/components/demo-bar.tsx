@@ -6,7 +6,7 @@ import { initialState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { leave } from "@/lib/sync";
 import { atHour, dayKey, formatWhen } from "@/lib/time";
-import { Button } from "./ui";
+import { Button, fieldClass } from "./ui";
 
 /** Demo-only controls: move the clock and start over. */
 export function DemoBar() {
@@ -14,17 +14,17 @@ export function DemoBar() {
   if (!state) return null;
   const jump = (now: string) => update((s) => ({ ...s, now }));
   return (
-    <details className="no-print mx-auto mb-6 w-full max-w-md px-4">
+    <details className="no-print mx-auto mb-2 w-full max-w-xl px-4">
       <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted">
         Demo clock: {formatWhen(state.now)}
       </summary>
-      <div className="flex flex-col gap-2 rounded-card border border-dashed border-line bg-surface p-3">
+      <div className="flex flex-col gap-2 rounded-card border border-dashed border-field p-3">
         <label className="text-sm" htmlFor="jump">
           Jump to the end of an event
         </label>
         <select
           id="jump"
-          className="min-h-11 w-full rounded-btn border border-field bg-surface px-2 text-sm"
+          className={fieldClass}
           value=""
           onChange={(e) => e.target.value && jump(e.target.value)}
         >

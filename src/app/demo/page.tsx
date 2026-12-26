@@ -45,7 +45,7 @@ export default function Demo() {
     <Screen title="Kumusta demo" intro="Three moments. All data is made up. What the patient approves can be opened on your doctor's device for up to 24 hours.">
       {steps.map((s) => (
         <Card key={s.title} label={s.title}>
-          <h2 className="flex items-center gap-2 font-semibold">
+          <h2 className="flex items-center gap-2 text-lg">
             <Icon name={s.icon} className="size-6 shrink-0 text-accent" />
             {s.title}
           </h2>

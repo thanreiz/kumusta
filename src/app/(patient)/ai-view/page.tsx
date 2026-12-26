@@ -2,7 +2,7 @@
 
 import { Icon, MoodFace, eventIcon } from "@/components/art";
 import { Original, Swapped } from "@/components/swapped";
-import { Card, HotlineBanner, Screen } from "@/components/ui";
+import { Card, Screen } from "@/components/ui";
 import { eventById } from "@/lib/events";
 import { shareable } from "@/lib/notes";
 import { useAppState } from "@/lib/store";
@@ -31,7 +31,7 @@ export default function AiView() {
             <div className="mt-2 grid gap-3 text-sm wrap-anywhere sm:grid-cols-2">
               <div>
                 <h2 className="text-xs font-semibold text-muted">You wrote</h2>
-                <p className="font-medium">
+                <p className="font-semibold">
                   <Original text={title} />
                 </p>
                 {e.line ? (
@@ -42,7 +42,7 @@ export default function AiView() {
               </div>
               <div className="rounded-btn bg-bg p-2">
                 <h2 className="text-xs font-semibold text-muted">The AI sees</h2>
-                <p className="font-medium">
+                <p className="font-semibold">
                   <Swapped text={title} />
                 </p>
                 {e.line ? (
@@ -55,7 +55,6 @@ export default function AiView() {
           </Card>
         );
       })}
-      <HotlineBanner />
     </Screen>
   );
 }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components, Kumusta</title>
+<link rel="icon" href="logo/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Poppins:wght@400;600&display=block">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+main { width: 100%; max-width: var(--page); margin: 0 auto; padding: var(--space-8) var(--space-4) var(--space-16); display: grid; gap: var(--space-12); }
+h1 { font-size: var(--text-2xl); } h2 { font-size: var(--text-xl); margin-bottom: var(--space-4); }
+section { min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
+.row > div { display: grid; gap: var(--space-2); justify-items: start; }
+.two { align-items: start; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.swatches { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.swatches i { display: block; height: 3.5rem; border-radius: var(--radius-field); border: var(--border) solid var(--color-line); margin-bottom: var(--space-1); }
+.night { border-radius: var(--radius-card); overflow: hidden; padding-block: var(--space-3); }
+.navdemo .nav { position: static; } .navdemo .hotline { position: static; }
+</style>
+</head>
+<body>
+<script src="art.js"></script>
+<script>
+const demo = (name, html) => `<div>${html}<span class="muted small">${name}</span></div>`;
+const btn = (kind, attrs = "", text = "Save") => `<button type="button" class="btn btn-${kind}" ${attrs}>${text}</button>`;
+const busy = (kind) => btn(kind, 'aria-busy="true"', '<span class="spinner"></span>Saving…');
+const choice = (n, label, attrs = "") => `<label class="choice"><input type="radio" name="${n}" ${attrs}><span>${label}</span></label>`;
+const colors = 'bg surface ink muted line field accent accent-strong accent-soft on-accent night night-raised on-night on-night-muted ring-night parol parol-deep parol-soft good okay hard danger danger-soft danger-line focus focus-night backdrop'.split(" ").map((n) => `--color-${n}`);
+document.body.innerHTML = `<main>
+<header><h1>Kumusta components</h1><p class="muted">Every state side by side. Hover, press and keyboard focus are live: use Tab, arrow keys, Space and Enter.</p></header>
+<section><h2>Buttons</h2><div class="row">${["primary", "secondary", "quiet"].map((k) => demo(k, btn(k)) + demo(k + ", saving", busy(k)) + demo(k + ", disabled", btn(k, "disabled"))).join("")}${demo("icon", btn("icon", 'aria-label="Skip"', Art.icon("close")))}</div></section>
+<section><h2>Lantern answers</h2><div class="two">${demo("regular", Art.answers())}${demo("small, while a note is open", Art.answers(true))}</div></section>
+<section><h2>The string</h2><div class="two">
+<div class="sky night">${Art.garland([{ art: Art.face("good"), top: "Fri 25", sub: "Good" }, { art: Art.face("hard"), top: "Sat 26", sub: "Hard" }, { art: Art.parol(), top: "Today", now: true }], "Days")}</div>
+<div class="sky night">${Art.garland([{ art: Art.parol("blank"), top: "Interest", sub: "" }, { art: Art.parol("off"), top: "Feeling", sub: "" }], "Questions", true)}</div>
+<div class="sky night">${Art.garland([{ art: Art.face("okay"), top: "Thu 24", sub: "Okay", href: "#entries" }, { art: Art.face("good"), top: "Fri 25", sub: "Good", href: "#entries" }], "Links to check-ins")}</div>
+<div class="sky night">${Art.garland([{ art: Art.parol(), top: "Today", now: true }], "First day")}</div></div></section>
+<section><h2>Parol</h2><div class="row">${["blank", "awake", "content"].map((l) => demo({ blank: "waiting", awake: "nothing to ask", content: "saved" }[l], Art.parol(l))).join("")}</div></section>
+<section><h2>Fields</h2><div class="two">
+<div class="field"><label for="f1">Patient email</label><input id="f1" class="input" type="email" placeholder="name@example.com"><p class="help"><span>We send one invite.</span></p></div>
+<div class="field"><label for="f2">Patient email</label><input id="f2" class="input" type="email" value="ana@example" aria-invalid="true" aria-describedby="f2e"><p class="error" id="f2e">${Art.icon("alert")}<span>That email looks incomplete. Check the part after the @.</span></p></div>
+<div class="field"><label for="f3">Patient email</label><input id="f3" class="input" value="ana@example.com" disabled></div>
+<div class="field"><label for="f4">One line, if you like</label><textarea id="f4" class="input" maxlength="280">Kept smiling, but I wanted to go home.</textarea><p class="help"><span>Only you see this until you approve it.</span><span>38/280</span></p></div></div></section>
+<section><h2>Choices</h2><div class="two">
+<fieldset class="group"><legend>Regular, one picked</legend><div class="choices">${choice("a", "Nothing, that's okay", "checked")}${choice("a", "One gentle hello")}</div></fieldset>
+<fieldset class="group" aria-invalid="true" aria-describedby="ce"><legend>Needs an answer</legend><p class="error" id="ce">${Art.icon("alert")}<span>Pick an answer here, or skip below.</span></p><div class="choices">${choice("b", "Not at all")}${choice("b", "Several days")}</div>${btn("quiet", "", "Skip this question")}</fieldset>
+<fieldset class="group"><legend>Disabled while saving</legend><div class="choices">${choice("c", "Nothing, that's okay", "checked disabled")}${choice("c", "One gentle hello", "disabled")}</div></fieldset></div></section>
+<section><h2>Messages</h2><div class="two"><p class="notice" role="status">${Art.icon("tick")}<span>Saved. Your doctor sees it once you approve your notes.</span></p><p class="notice notice-error">${Art.icon("alert")}<span>That didn't save. Please tap your answer again.</span></p></div></section>
+<section class="navdemo"><h2>Hotline and navigation</h2>${Art.hotline()}<div class="sky">${Art.nav(1)}</div></section>
+<section id="entries"><h2>Records</h2><div class="two">
+<div class="card"><ol class="entries"><li><span class="mood">${Art.face("okay")}Okay</span><div><p>“They all looked happy. I just felt not myself.”</p><p class="muted small">Thu, Dec 24, Christmas Eve dinner</p></div></li><li><span class="mood">${Art.face("good")}Good</span><div><p>No note</p><p class="muted small">Sat, Dec 26, Get-together with friends</p></div></li></ol></div>
+<div>${Art.fold("A long quote folds after three lines so one entry never fills the page. ".repeat(4))}<p class="tag">Tap and words differ</p></div>
+<ol class="starters"><li class="first"><span class="n" aria-hidden="true">1</span><div><p class="lead">They marked this as what they most want to talk about:</p><p class="ask">Lunch with a relative</p><p>“I cried in the restroom.”</p><p class="ask">Start there?</p></div></li><li><span class="n" aria-hidden="true">2</span><div><p class="lead">Sleep came up:</p><p>“I barely slept last night.”</p><p class="ask">How has sleep been?</p><details class="why"><summary>Why this?${Art.icon("chevron")}</summary><ul><li style="display:block;padding:0">Tue, Dec 15: I barely slept last night.</li></ul></details></div></li></ol>
+<dl class="totals"><div><dt class="muted small">Latest, Dec 20</dt><dd>3 <span>of 6</span></dd></div><div><dt class="muted small">Before that, Dec 13</dt><dd>2 <span>of 6</span></dd></div></dl></div></section>
+<section><h2>Empty and loading</h2><div class="two"><div class="empty">${Art.parol()}<h3>Waiting for the patient</h3><p>Nothing is shown until the patient reviews their notes and approves them.</p></div><div role="status" aria-label="Loading" style="display:grid;gap:var(--space-3);align-content:center"><p class="skeleton"></p><p class="skeleton"></p><p class="skeleton"></p></div></div></section>
+<section><h2>Colours</h2><div class="swatches">${colors.map((c) => `<p class="small"><i style="background:var(${c})"></i>${c.slice(8)}</p>`).join("")}</div></section>
+</main>`;
+document.addEventListener("click", (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+</script>
+</body>
+</html>

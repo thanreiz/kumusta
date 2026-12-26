@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { encode } from "uqr";
 import { Icon } from "@/components/art";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, buttonClass, fieldClass } from "@/components/ui";
 import { cancelInvite, createInvite } from "@/lib/care";
 import { PATIENT_EMAIL } from "@/lib/session-types";
 
@@ -21,9 +21,10 @@ export function InviteForm() {
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-0 flex-col gap-1 text-left text-sm text-muted">
           Patient email
-          <input readOnly value={PATIENT_EMAIL} className="min-h-11 rounded-btn border border-field bg-bg px-3 text-ink" />
+          <input readOnly value={PATIENT_EMAIL} className={`min-h-11 text-ink ${fieldClass}`} />
         </label>
         <Button
+          className="min-h-13"
           disabled={sending}
           onClick={async () => {
             setSending(true);
@@ -62,18 +63,17 @@ export function InviteOpen({ inviteToken }: { inviteToken: string }) {
 
   return (
     <Card label="Invitation">
-      <div className="flex flex-wrap items-center justify-center gap-6 p-2 md:gap-9 md:p-5">
+      <div className="flex flex-wrap items-center justify-center gap-6 p-2 wide:gap-9">
         <Qr url={url} />
         <div className="flex min-w-0 flex-1 basis-72 flex-col items-start gap-4 text-sm">
           <p className="text-lg leading-relaxed">{"Invitation sent to Ana's demo inbox. No real email was sent. It works once and ends in 24 hours."}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={path} className="inline-flex min-h-11 items-center gap-2 rounded-btn bg-accent px-4 font-medium text-white shadow-soft hover:bg-accent-strong">
+            <Link href={path} className={buttonClass("primary")}>
               <Icon name="mail" className="size-5" />
               Open demo inbox
             </Link>
             <Button
               variant="secondary"
-              className="inline-flex items-center gap-2"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url);
@@ -89,7 +89,6 @@ export function InviteOpen({ inviteToken }: { inviteToken: string }) {
             </Button>
             <Button
               variant="quiet"
-              className="inline-flex items-center gap-2"
               onClick={async () => {
                 if (!(await cancelInvite())) setMessage("Couldn't cancel right now. Please try again.");
               }}

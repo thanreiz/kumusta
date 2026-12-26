@@ -5,6 +5,7 @@
 - Synthetic data only. No real patient data, no real credentials, anywhere.
 - Never add a Co-Authored-By line or any Claude credit to commits, pushes, merges or PRs.
 - One feature per branch. Tests before code. Mobile first at 360 px.
+- Use existing tokens and components. Follow brand/brand-guide.md.
 
 ## The cycle for every feature
 

@@ -7,36 +7,33 @@ import { DOCTOR } from "@/lib/session-types";
 import type { AppState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { useTop } from "@/lib/use-top";
-import { Icon, Parol } from "./art";
+import { Parol } from "./art";
 import { Heading } from "./focus";
-import { Button, HotlineBanner } from "./ui";
+import { HotlineBanner } from "./hotline";
+import { Button, fieldClass } from "./ui";
 
-const screen = "mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-6 py-6";
+const screen = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6";
 const middle = "flex flex-1 flex-col items-center justify-center gap-4 text-center";
 
 function QuietQuestion() {
   useTop();
   const choose = (quiet: NonNullable<AppState["quiet"]>) => update((s) => ({ ...s, quiet }));
-  const choice = "flex min-h-20 w-full items-center gap-4 rounded-card border-2 border-line bg-surface px-5 text-left text-lg font-semibold hover:border-accent";
   return (
     <main className={screen}>
       <div className={middle}>
         <Parol className="w-24" />
-        <Heading className="text-2xl font-bold">If I don&apos;t hear from you, what should I do?</Heading>
-        <button type="button" className={choice} onClick={() => choose("nothing")}>
-          <Icon name="check" className="size-7 shrink-0 text-accent" />
+        <Heading className="text-2xl">If I don&apos;t hear from you, what should I do?</Heading>
+        <Button variant="choice" className="min-h-14" onClick={() => choose("nothing")}>
           Nothing, that&apos;s okay
-        </button>
-        <button type="button" className={choice} onClick={() => choose("hello")}>
-          <Parol className="w-8 shrink-0" />
+        </Button>
+        <Button variant="choice" className="min-h-14" onClick={() => choose("hello")}>
           One gentle hello
-        </button>
+        </Button>
       </div>
-      <Button variant="quiet" className="self-center text-base!" onClick={() => choose("nothing")}>
+      <Button variant="quiet" className="self-center" onClick={() => choose("nothing")}>
         Skip
       </Button>
       <p className="text-center text-sm text-muted">You can change this anytime.</p>
-      <HotlineBanner />
     </main>
   );
 }
@@ -49,7 +46,7 @@ function AboutQuestion() {
     <main className={screen}>
       <div className={middle}>
         <Parol className="w-24" />
-        <Heading className="text-2xl font-bold">
+        <Heading className="text-2xl">
           <label htmlFor="about">Anything you want {DOCTOR} to know first?</label>
         </Heading>
         <textarea
@@ -59,19 +56,18 @@ function AboutQuestion() {
           maxLength={MAX_LINE}
           value={words}
           onChange={(e) => setWords(e.target.value)}
-          className="w-full rounded-btn border border-field bg-surface p-3 text-base"
+          className={fieldClass}
         />
         <p id="about-note" className="text-sm text-muted">
           In your own words. {DOCTOR} sees it only when you approve your notes.
         </p>
       </div>
-      <Button className="min-h-14 text-base!" onClick={() => save(words)}>
+      <Button className="min-h-14" onClick={() => save(words)}>
         Save
       </Button>
-      <Button variant="quiet" className="self-center text-base!" onClick={() => save("")}>
+      <Button variant="quiet" className="self-center" onClick={() => save("")}>
         Skip
       </Button>
-      <HotlineBanner />
     </main>
   );
 }
@@ -80,7 +76,13 @@ function AboutQuestion() {
 export function SetupGate({ children }: { children: React.ReactNode }) {
   const state = useAppState();
   if (!state) return null;
-  if (state.quiet === null) return <QuietQuestion />;
-  if (state.about === null) return <AboutQuestion />;
+  if (state.quiet === null || state.about === null) {
+    return (
+      <>
+        {state.quiet === null ? <QuietQuestion /> : <AboutQuestion />}
+        <HotlineBanner />
+      </>
+    );
+  }
   return <>{children}</>;
 }

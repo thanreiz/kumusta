@@ -1,27 +1,25 @@
 import { ConsentGate } from "@/components/consent-gate";
 import { CrisisGate } from "@/components/crisis-gate";
 import { DemoBar } from "@/components/demo-bar";
-import { Nav } from "@/components/nav";
+import { Dock, TopBar } from "@/components/nav";
 import { SetupGate } from "@/components/setup-gate";
-import { DoctorLink, SyncStarter } from "@/components/doctor-link";
+import { SyncStarter } from "@/components/doctor-link";
 
+/** Everything here sits directly in the body, a column, so the bars can stick to the bottom of the window. */
 export default function PatientLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {/* Outside the gates, so alerts are still copied while the crisis screen is open. */}
       <SyncStarter />
       <ConsentGate>
-        {/* Room for the fixed navigation. */}
-        <div className="pb-[calc(var(--nav-h,4.0625rem)+1.4375rem)]">
-          <CrisisGate>
-            <SetupGate>
-              <Nav />
-              <DoctorLink />
-              {children}
-            </SetupGate>
-          </CrisisGate>
-          <DemoBar />
-        </div>
+        <CrisisGate>
+          <SetupGate>
+            <TopBar />
+            {children}
+            <Dock />
+          </SetupGate>
+        </CrisisGate>
+        <DemoBar />
       </ConsentGate>
     </>
   );
