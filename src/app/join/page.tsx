@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Parol } from "@/components/art";
 import { BAD_INVITE } from "@/components/doctor-link";
-import { Button, Card, HotlineBanner, Screen } from "@/components/ui";
+import { HotlineBanner } from "@/components/hotline";
+import { Button, Card, Screen } from "@/components/ui";
 import { PENDING_KEY, inviteFromHash, type PreviewReply } from "@/lib/session-types";
 import { setStored } from "@/lib/store";
 

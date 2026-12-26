@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type RefObject } from "react";
+import { useRef } from "react";
+import { useHeight } from "@/lib/use-height";
 import { Icon, Logo, type IconName } from "./art";
 import { DoctorLink } from "./doctor-link";
-import { HotlineBanner } from "./ui";
+import { HotlineBanner } from "./hotline";
+import { SafetyReply } from "./safety-reply";
 
 const links: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Check-in", icon: "check" },
@@ -14,34 +16,15 @@ const links: { href: string; label: string; icon: IconName }[] = [
   { href: "/learned", label: "Learned", icon: "leaf" },
 ];
 
-/** Puts an element's real height in a CSS variable. With large text the bars take more rows. */
-function useHeight(ref: RefObject<HTMLElement | null>, name: string) {
-  useEffect(() => {
-    const root = document.documentElement;
-    const el = ref.current!;
-    const observer = new ResizeObserver(() => {
-      // Also called once while the bar is being taken off the page.
-      if (el.isConnected) root.style.setProperty(name, `${el.offsetHeight}px`);
-    });
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty(name);
-    };
-  }, [ref, name]);
-}
-
 /** The hotline and the navigation, at the bottom of every patient page. On a computer the navigation sits in the header. */
 export function Dock() {
   const path = usePathname();
   const nav = useRef<HTMLElement>(null);
-  const hotline = useRef<HTMLElement>(null);
   useHeight(nav, "--nav-h");
-  useHeight(hotline, "--hotline-h");
 
   return (
     <>
-      <HotlineBanner ref={hotline} />
+      <HotlineBanner />
       <nav
         ref={nav}
         aria-label="Main"
@@ -77,11 +60,14 @@ export const logoText = "flex items-center gap-2 font-heading text-xl leading-no
 export function TopBar() {
   if (usePathname() === "/") return null;
   return (
-    <header className={`no-print bg-night text-on-night ${topRow}`}>
-      <Link href="/" className={`min-h-11 rounded-field ${logoText}`}>
-        <Logo />
-      </Link>
-      <DoctorLink />
-    </header>
+    <>
+      <header className={`no-print bg-night text-on-night ${topRow}`}>
+        <Link href="/" className={`min-h-11 rounded-field ${logoText}`}>
+          <Logo />
+        </Link>
+        <DoctorLink />
+      </header>
+      <SafetyReply />
+    </>
   );
 }

@@ -8,7 +8,8 @@ import { useTop } from "@/lib/use-top";
 import { Parol } from "./art";
 import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
-import { Button, HotlineBanner, Screen } from "./ui";
+import { HotlineBanner } from "./hotline";
+import { Button, Screen } from "./ui";
 
 const promises = [
   {

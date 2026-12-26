@@ -1,5 +1,4 @@
-import type { ComponentProps, ReactNode, Ref } from "react";
-import { Icon } from "./art";
+import type { ComponentProps, ReactNode } from "react";
 import { Heading } from "./focus";
 
 type Variant = "primary" | "secondary" | "choice" | "quiet" | "danger";
@@ -60,24 +59,6 @@ export const HOTLINES = [
   { label: "0919-057-1553", tel: "09190571553", note: "Smart / TNT" },
   { label: "0917-899-8727", tel: "09178998727", note: "Globe / TM" },
 ];
-
-/** Stays at the bottom of the window. Put it after the page's main element. */
-export function HotlineBanner({ ref }: { ref?: Ref<HTMLElement> }) {
-  return (
-    <aside
-      ref={ref}
-      aria-label="Crisis hotline"
-      className="no-print sticky bottom-(--nav-h,0px) z-20 order-last mt-auto flex flex-wrap items-center gap-x-2 border-t border-danger-line bg-danger-soft py-1 pr-3 pl-4 text-sm text-danger wide:justify-center"
-    >
-      <Icon name="phone" className="size-5.5 shrink-0" />
-      {/* With large text the button moves to its own row, so the number stays on one line. */}
-      <span className="min-w-0 flex-1 basis-28 leading-tight wide:flex-none">Need to talk to someone now?</span>
-      <a href="tel:1553" className="inline-flex min-h-11 min-w-11 items-center rounded-field border-[1.5px] border-danger bg-surface px-3 font-semibold whitespace-nowrap">
-        Call NCMH 1553
-      </a>
-    </aside>
-  );
-}
 
 /** The large numbers on the safety screen. */
 export function HotlineNumbers() {

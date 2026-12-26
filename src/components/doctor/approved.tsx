@@ -58,7 +58,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
 
       <div
         data-long-print={long || undefined}
-        className={`grid max-w-6xl grid-cols-1 items-start gap-8 pt-2 wide:grid-cols-[minmax(0,1fr)_19rem] wide:grid-rows-[auto_1fr] print:gap-x-6 print:gap-y-2 print:pt-3 ${
+        className={`grid max-w-6xl grid-cols-1 items-start gap-8 pt-2 wide:grid-cols-[minmax(0,1fr)_18rem] wide:grid-rows-[auto_1fr] print:gap-x-6 print:gap-y-2 print:pt-3 ${
           long ? "print:block print:*:mb-2" : "print:grid-cols-[minmax(0,1fr)_15rem] print:grid-rows-[auto_1fr]"
         }`}
       >
@@ -126,7 +126,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
         {byTime.length ? (
           <section
             aria-label="Shared check-ins"
-            className={`min-w-0 overflow-hidden rounded-card bg-surface shadow-soft wide:col-start-1 print:rounded-none print:shadow-none ${long ? "" : "print:col-start-2"} ${marked.length ? "" : "print:hidden"}`}
+            className={`@container/hung min-w-0 overflow-hidden print:[container-type:normal] rounded-card bg-surface shadow-soft wide:col-start-1 print:rounded-none print:shadow-none ${long ? "" : "print:col-start-2"} ${marked.length ? "" : "print:hidden"}`}
           >
             <div className="bg-night text-on-night print:bg-transparent print:text-ink">
               <h2 className="px-4 pt-4 pb-3 text-xl wide:px-6 print:p-0 print:text-sm">Shared check-ins</h2>
@@ -134,15 +134,14 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
                 <p className="hidden text-muted print:block">{`${marked.length} of ${byTime.length} are listed on paper: what the patient marked, and where tap and words differ.`}</p>
               ) : null}
               {byTime.length > HUNG_NARROW ? (
-                <p className={`no-print -mt-2 px-4 pb-3 text-sm text-on-night-muted wide:px-6 ${byTime.length > HUNG ? "" : "wide:hidden"}`}>
-                  The latest <span className="wide:hidden">{HUNG_NARROW}</span>
-                  <span className="max-wide:hidden">{HUNG}</span> hang here. All {byTime.length} are below.
+                <p className={`no-print -mt-2 px-4 pb-3 text-sm text-on-night-muted wide:px-6 ${byTime.length > HUNG ? "" : "@min-[28.5rem]/hung:hidden"}`}>
+                  The latest <span className="@min-[28.5rem]/hung:hidden">{HUNG_NARROW}</span>
+                  <span className="@max-[28.5rem]/hung:hidden">{HUNG}</span> hang here. All {byTime.length} are below.
                 </p>
               ) : null}
               <Garland
                 label="Latest check-ins, jump to one"
                 narrow={HUNG_NARROW}
-                className="wide:px-4"
                 items={byTime.slice(-HUNG).map((e) => ({
                   key: e.id,
                   href: `#shared-${e.id}`,

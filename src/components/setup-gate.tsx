@@ -9,7 +9,8 @@ import { update, useAppState } from "@/lib/store";
 import { useTop } from "@/lib/use-top";
 import { Parol } from "./art";
 import { Heading } from "./focus";
-import { Button, HotlineBanner, fieldClass } from "./ui";
+import { HotlineBanner } from "./hotline";
+import { Button, fieldClass } from "./ui";
 
 const screen = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6";
 const middle = "flex flex-1 flex-col items-center justify-center gap-4 text-center";

@@ -7,7 +7,8 @@ import { clearDeletion, deleteMyData, parseLink, type Deletion } from "@/lib/syn
 import { useTop } from "@/lib/use-top";
 import { Icon } from "./art";
 import { Heading } from "./focus";
-import { Button, Card, HotlineBanner } from "./ui";
+import { HotlineBanner } from "./hotline";
+import { Button, Card } from "./ui";
 
 /** The card on the Learned page and the question it asks first. */
 export function DeleteData() {

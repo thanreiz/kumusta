@@ -109,3 +109,80 @@ test("doctor: a failed refresh is said under the page heading", async ({ page })
   const title = (await page.getByRole("heading", { name: "Before the consult" }).boundingBox())!;
   expect((await notice.boundingBox())!.y).toBeGreaterThan(title.y);
 });
+
+test("the reply after the safety screen is in view on a long page too", async ({ page }) => {
+  await start(page);
+  await page.goto("/notes");
+  const own = page.getByRole("region", { name: "In your own words" });
+  await own.getByRole("button").click();
+  await own.getByRole("textbox").fill("hindi ko na kaya");
+  await own.getByRole("button", { name: "Save", exact: true }).click();
+  await button(page, "Yes, please").click();
+  await expect(page.getByRole("heading", { name: "Your notes for the consult" })).toBeVisible();
+  const reply = page.getByRole("status").filter({ hasText: "Your request to be contacted is logged." });
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(reply).toBeInViewport({ ratio: 1 });
+    expect((await page.locator("header").first().boundingBox())!.y).toBe(0);
+  }
+});
+
+test("the leave dialog has the focus ring for light areas", async ({ page }) => {
+  await page.goto("/");
+  await start(page);
+  await page.evaluate(() => {
+    const dialog = document.createElement("dialog");
+    dialog.innerHTML = "<button>Probe</button>";
+    document.querySelector("header.bg-night")!.append(dialog);
+    dialog.showModal();
+  });
+  await page.keyboard.press("Tab");
+  const probe = page.getByRole("button", { name: "Probe" });
+  await probe.focus();
+  expect(await probe.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(21, 79, 75)");
+});
+
+test("the lantern does not smile after a hard answer", async ({ page }) => {
+  await start(page);
+  const quiet = page.getByRole("region", { name: "No question for now" });
+  const answer = async (word: string) => {
+    for (;;) {
+      await button(page, word).click();
+      await button(page, "Done").click();
+      await expect(button(page, word).or(quiet)).toBeVisible();
+      if (await quiet.isVisible()) return;
+    }
+  };
+  await answer("Hard");
+  await expect(quiet.locator("svg .stroke-ink")).toHaveCount(0);
+});
+
+test("setup: a focused button scrolls in clear of the hotline", async ({ page }) => {
+  await page.goto("/");
+  await button(page, "Start").click();
+  await expect(button(page, "Okay, I understand")).toBeVisible();
+  const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
+  const padding = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
+  await expect.poll(padding).toBeGreaterThanOrEqual(bar.height);
+});
+
+test("doctor: the lanterns stay on one string at every width", async ({ page }) => {
+  await start(page);
+  await page.goto("/notes");
+  await page.getByRole("button", { name: /jump to the evening before/ }).click();
+  await button(page, "Approve and show my doctor").click();
+  await expect(page.getByText("Sent to your doctor")).toBeVisible();
+  await page.goto("/doctor");
+  const hung = page.getByRole("list", { name: "Latest check-ins, jump to one" }).getByRole("listitem");
+  for (const [width, count] of [[360, 6], [900, 6], [1024, 6], [1280, 10]]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(hung).toHaveCount(count);
+    const tops = await hung.evaluateAll((items) => items.map((li) => li.getBoundingClientRect().top));
+    expect(new Set(tops).size, `one row at ${width}`).toBe(1);
+    // The string is lowest in the middle, so the two ends hang equally high.
+    const drops = await hung.evaluateAll((items) => items.map((li) => parseFloat(getComputedStyle(li).paddingTop)));
+    expect(Math.abs(drops[0] - drops.at(-1)!), `ends at ${width}`).toBeLessThan(0.5);
+    expect(drops[Math.floor(count / 2)]).toBeGreaterThan(drops[0]);
+  }
+});

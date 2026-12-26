@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 export type Lantern = { key: string; art: ReactNode; top: string; word?: string; label: string; today?: boolean; href?: string };
 
-/** Lanterns on a string. `narrow` is how many of the last ones a phone shows. */
+/** Lanterns on a string. `narrow` is how many of the last ones show inside a `@container/hung` with no room for ten. */
 export function Garland({ items, label, narrow = items.length, className = "" }: { items: Lantern[]; label: string; narrow?: number; className?: string }) {
   const hidden = Math.max(0, items.length - narrow);
   return (
@@ -27,8 +27,9 @@ export function Garland({ items, label, narrow = items.length, className = "" }:
             <li
               key={d.key}
               aria-current={d.today ? "date" : undefined}
-              style={{ "--t": (i + 0.5) / items.length, "--t-narrow": (i - hidden + 0.5) / (items.length - hidden) } as CSSProperties}
-              className={`text-center text-xs ${d.today ? "font-semibold text-on-night" : "text-on-night-muted"} ${i < hidden ? "max-wide:hidden" : ""}`}
+              data-early={i < hidden || undefined}
+              style={{ "--t-all": (i + 0.5) / items.length, "--t-few": (i - hidden + 0.5) / (items.length - hidden) } as CSSProperties}
+              className={`text-center text-xs ${d.today ? "font-semibold text-on-night" : "text-on-night-muted"}`}
             >
               {d.href ? (
                 <a href={d.href} className="block min-h-11 rounded-field pb-1 hover:bg-night-raised hover:text-on-night">

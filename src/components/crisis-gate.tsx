@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { answerReachOut } from "@/lib/safety";
 import { update, useAppState } from "@/lib/store";
 import { focusOn } from "./focus";
+import { SafetyAnswer } from "./safety-reply";
 import { Button, Card, HotlineNumbers, Screen } from "./ui";
 
 /** Takes over the patient screens whenever an answer looks risky. */
@@ -20,17 +21,7 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
   }, [crisis]);
 
   if (!crisis) {
-    return (
-      <>
-        {children}
-        {/* Under the page, so the header stays at the top. */}
-        {asked ? (
-          <p role="status" className="mx-auto w-full max-w-xl text-center px-4 pb-2 font-semibold text-accent">
-            {asked === "yes" ? "Okay. Your request to be contacted is logged. (This is only a demo.)" : "Okay. The hotline is here if you need it."}
-          </p>
-        ) : null}
-      </>
-    );
+    return <SafetyAnswer value={asked}>{children}</SafetyAnswer>;
   }
 
   const answer = (yes: boolean) => {

@@ -1,6 +1,7 @@
 import { StarFace } from "@/components/art";
 import { words } from "@/components/week-strip";
-import { Button, Card, HotlineBanner, HotlineNumbers, Screen } from "@/components/ui";
+import { HotlineBanner } from "@/components/hotline";
+import { Button, Card, HotlineNumbers, Screen } from "@/components/ui";
 
 export default function Styleguide() {
   return (

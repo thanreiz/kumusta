@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Icon, Logo, Parol, eventIcon } from "@/components/art";
 import { CheckinCard } from "@/components/checkin-card";
 import { DoctorLink } from "@/components/doctor-link";
 import { Heading } from "@/components/focus";
 import { logoText, topRow } from "@/components/nav";
+import { SafetyAnswer, SafetyReply } from "@/components/safety-reply";
 import { Button, Card } from "@/components/ui";
 import { WeekStrip, words } from "@/components/week-strip";
 import { duePrompt, endOfDay, markAsked, nextEvent } from "@/lib/checkin";
@@ -17,9 +18,11 @@ import { phqDue } from "@/lib/phq";
 import type { Tap } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
+import { weekOf } from "@/lib/week";
 
 export default function Home() {
   const state = useAppState();
+  const afterSafety = useContext(SafetyAnswer) !== null;
   const [message, setMessage] = useState("");
   const [revisit, setRevisit] = useState<string | null>(null);
   // The last tap and its demo time. Moving the clock puts the panel away.
@@ -31,6 +34,8 @@ export default function Home() {
   const picked = revisit && !state.entries.some((e) => e.eventId === revisit) ? eventById(revisit) : undefined;
   const due = picked ?? (skippedToday.length ? null : duePrompt(state));
   const next = nextEvent(state);
+  // No smile when something hard was just said.
+  const heavy = afterSafety || weekOf(state).some((d) => d.today && d.tap === "hard");
 
   // Offered after an answer or when nothing is asked, so a question always stands alone.
   const shortCheck = phqDue(state) && !skippedToday.length && (saved || !due);
@@ -46,6 +51,7 @@ export default function Home() {
         </div>
         <WeekStrip state={state} />
       </header>
+      <SafetyReply />
       {/* On the page before the answer, so the change is announced. */}
       <p role="status" className="sr-only">
         {saved ? "Saved." : ""}
@@ -126,7 +132,7 @@ export default function Home() {
             />
           ) : (
             <section aria-label="No question for now" className="flex flex-col items-center gap-3 text-center">
-              <Parol look="awake" className="w-36 max-w-full" />
+              <Parol look={heavy ? "blank" : "awake"} className="w-36 max-w-full" />
               <h2 className="text-2xl">Nothing to ask right now. I&apos;m here.</h2>
               {next ? (
                 <p className="max-w-[34ch] text-muted">

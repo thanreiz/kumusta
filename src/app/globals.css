@@ -85,16 +85,31 @@ h3 {
 .bg-night :focus-visible {
   outline-color: var(--color-focus-night);
 }
+/* A dialog opened from the header is a light card. */
+.bg-night dialog :focus-visible {
+  outline-color: var(--color-focus);
+}
 
 /* The string of lanterns. Each item hangs lower the nearer it is to the middle, --t being 0 to 1. */
 .garland {
   --sag: 1.75rem;
 }
 .garland li {
+  --t: var(--t-all);
   padding-top: calc(var(--sag) * (0.1 + 2 * var(--t) * (1 - var(--t))));
 }
 
-/* What the hotline and the navigation cover at the bottom. Their heights are measured in nav.tsx. */
+/* Without room for ten, only the latest hang, so they sit elsewhere on the string. */
+@container hung (width < 28.5rem) {
+  .garland li {
+    --t: var(--t-few);
+  }
+  .garland li[data-early] {
+    display: none;
+  }
+}
+
+/* What the hotline and the navigation cover at the bottom. Their heights are measured by use-height.ts. */
 /* In em, because Safari does not follow a changed root size here for rem. */
 html {
   scroll-padding-bottom: calc(var(--nav-h, 0px) + var(--hotline-h, 0px) + 1.5em);
@@ -129,10 +144,6 @@ html:has([data-writing]) .garland {
 @media (max-width: 56.24rem) {
   html:has([data-writing]) nav[aria-label="Main"] {
     position: static;
-  }
-  /* Fewer items hang on a phone, so they sit elsewhere on the string. */
-  .garland li {
-    --t: var(--t-narrow);
   }
 }
 
