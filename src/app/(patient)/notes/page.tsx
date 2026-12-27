@@ -60,7 +60,7 @@ function Sent({ count, pending, waiting, onBack }: { count: number; pending: boo
   );
 }
 
-const action = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-field px-1 text-sm font-medium whitespace-nowrap text-accent hover:bg-accent-soft";
+const action = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-field px-1 text-[0.8125rem] font-medium whitespace-nowrap text-accent hover:bg-accent-soft";
 /** A shut part is also hidden, but only once it has folded away. */
 const shut = "invisible transition-[visibility] duration-300";
 
@@ -144,19 +144,19 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
                 </Button>
               </div>
             )}
-            <div className="-mx-2 mt-1 -mb-2 flex flex-wrap items-center justify-between">
+            <div className="-mx-3 mt-1 -mb-2 flex flex-wrap items-center justify-between">
               <button type="button" aria-pressed={isTopic} className={action} onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}>
-                <Icon key={String(isTopic)} name="star" filled={isTopic} className="size-4.5 transition duration-400 ease-out starting:-rotate-70 starting:scale-60" />
+                <Icon key={String(isTopic)} name="star" filled={isTopic} className="size-4 transition duration-400 ease-out starting:-rotate-70 starting:scale-60" />
                 Let&apos;s talk about this
               </button>
               {draft === null ? (
                 <button type="button" className={action} onClick={() => setDraft({ line: entry.line ?? "", tap: entry.tap })}>
-                  <Icon name="edit" className="size-4.5" />
+                  <Icon name="edit" className="size-4" />
                   Edit
                 </button>
               ) : null}
               <button type="button" className={action} onClick={() => update((s) => removeEntry(s, entry.eventId))}>
-                <Icon name="trash" className="size-4.5" />
+                <Icon name="trash" className="size-4" />
                 Remove
               </button>
             </div>

@@ -22,6 +22,8 @@ test("notes: the three actions share one row and are easy to tap", async ({ page
   const cards = page.getByRole("region").filter({ has: page.getByRole("button", { name: "Remove" }) });
   await expect(cards).toHaveCount(11);
   await cards.first().getByRole("button", { name: /talk about this/ }).click();
+  // Some phones draw text a little wider, so the row needs room to spare.
+  await page.addStyleTag({ content: "main button { letter-spacing: 0.4px }" });
   await expect(cards.first().getByRole("button", { name: /talk about this/ })).toHaveAttribute("aria-pressed", "true");
   for (const card of await cards.all()) {
     const boxes = await Promise.all([/talk about this/, "Edit", "Remove"].map(async (name) => (await card.getByRole("button", { name }).boundingBox())!));
