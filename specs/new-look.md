@@ -10,7 +10,7 @@ The app stops being plain text. Patient side: friendly, few words, big faces and
 
 1. Opener, before consent, on every first visit: parol, "Kumusta?", "One tap about your day. You decide what your doctor sees.", button "Start", hotline.
 2. Consent, same words as before.
-3. Two setup questions. First: "If I don't hear from you, what should I do?" Choices "Nothing, that's okay" and "One gentle hello", link "Skip", note "You can change this anytime." Skip means nothing. It can be changed on the Learned page. Second: "Anything you want Dr. Lim to know first?", a short text box with "In your own words. Dr. Lim sees it only when you approve your notes.", buttons "Save" and "Skip". It shows in My notes as "In your own words" and can be edited there.
+3. Two setup questions. First: "If I don't hear from you, tell me what you'd like" Choices "Nothing, that's okay" and "One gentle hello", link "Skip", note "You can change this anytime." Skip means nothing. It can be changed on the Learned page. Second: "Anything you want Dr. Lim to know first?", a short text box with "In your own words. Dr. Lim sees it only when you approve your notes.", buttons "Save" and "Skip". It shows in My notes as "In your own words" and can be edited there.
 4. Home: parol and "Kumusta", chip "Connected to Dr. Lim" (opens the leave dialog), week strip, event icon, question, three faces with words, "Add a line", "Don't bring this up again", hotline, bottom navigation with icons.
 5. After a tap: "Saved." with the lit parol, eyes closed and calm, button "Done". The check-in is already saved, so Done is optional. No praise.
 6. My notes: event icon, mood face, star on the marked topic, Edit, Remove, and "Approve and show my doctor" always in reach.

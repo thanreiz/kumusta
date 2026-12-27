@@ -59,9 +59,11 @@ All drawings use `Doodle`: hand-drawn people from Open Doodles by Pablo Stanley 
 
 | What | How |
 |---|---|
-| Cards and list rows | `slides`: in from the right, one after another |
+| One tab to another | The old page melts into the new one, so the green never blinks (`src/lib/use-melt.ts`) |
+| Cards and list rows | `slides`: in from the right, one after another, fading in |
 | Words on a green screen | `rises`: up from below |
 | Tags | `pops` |
+| Gold lines | Drawn from one end to the other when a page opens, once |
 | Something that opens or shuts | `.fold`, 300 ms |
 | A press | 150 ms, a little smaller |
 
