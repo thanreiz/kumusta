@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectFits, inNote, start, watchConsole } from "./helpers";
+import { expectFits, inNote, start, watchConsole, openAll } from "./helpers";
 
 const card = (page: Page) => page.getByRole("region", { name: "Please read this first" });
 
@@ -30,6 +30,7 @@ test("a serious line Ana shared comes before every question, with no request", a
   await expect(card(page).getByRole("heading")).toBeInViewport({ ratio: 1 });
   const y = async (name: string) => (await page.getByRole("region", { name }).boundingBox())!.y;
   expect(await y("Please read this first")).toBeLessThan(await y("Conversation starters"));
+  await openAll(page);
   const row = page.getByRole("region", { name: "All shared check-ins" }).getByRole("listitem").filter({ hasText: "kill myself" });
   await expect(row.getByText("Read first")).toBeVisible();
   await expectFits(page);
