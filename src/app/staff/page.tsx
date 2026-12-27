@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
 import type { IconName } from "@/components/icon";
+import { Ease } from "@/components/ease";
 import { Card, IconHeading } from "@/components/ui";
 import { staffLogs, useCare, type Care } from "@/lib/care";
 import { swapped } from "@/lib/deidentify";
@@ -24,26 +25,28 @@ function List({ title, hint, icon, items, empty }: { title: string; hint: string
   return (
     <Card label={title}>
       <IconHeading icon={icon}>{title}</IconHeading>
-      <p className="text-sm text-muted">{hint}</p>
-      <div aria-live="polite">
-        {items.length === 0 ? (
-          <p className="mt-3 text-base">{empty}</p>
-        ) : (
-          <ul className="slides mt-3 flex flex-col divide-y divide-line">
-            {items.map((l, i) => (
-              <li
-                key={i}
-                className="flex min-h-11 flex-col justify-center py-1.5"
-              >
-                <span className="font-semibold">{sourceOf(l)}</span>
-                <span className="text-sm text-muted">
-                  Ana · {formatWhen(l.at)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <p className="mt-1 text-sm text-muted">{hint}</p>
+      <Ease>
+        <div aria-live="polite">
+          {items.length === 0 ? (
+            <p className="mt-3 text-base">{empty}</p>
+          ) : (
+            <ul className="slides mt-3 flex flex-col divide-y divide-line">
+              {items.map((l, i) => (
+                <li
+                  key={i}
+                  className="flex min-h-11 flex-col justify-center py-1.5"
+                >
+                  <span className="font-semibold">{sourceOf(l)}</span>
+                  <span className="text-sm text-muted">
+                    Ana · {formatWhen(l.at)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Ease>
     </Card>
   );
 }

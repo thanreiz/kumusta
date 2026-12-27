@@ -69,7 +69,7 @@ export default function Tour() {
                   </span>
                   {s.title}
                 </h2>
-                <p className="mt-2 mb-4 text-muted">{s.about}</p>
+                <p className="mt-4 mb-4 text-muted">{s.about}</p>
                 <div className="mt-auto">
                   {s.note ? (
                     <p id="starts-over" className="mb-2 text-center text-sm text-muted">
@@ -87,7 +87,7 @@ export default function Tour() {
           <section className="flex flex-col gap-3 rounded-card bg-gold-soft p-5 wide:flex-row wide:items-center wide:justify-between">
             <div>
               <h2 className="text-lg">Have a second phone?</h2>
-              <p className="mt-1">Invite Ana from the doctor page and scan the code. The approved notes appear live.</p>
+              <p className="mt-2">Invite Ana from the doctor page and scan the code. The approved notes appear live.</p>
             </div>
             <Link href="/doctor#invite" className={`shrink-0 ${buttonClass("secondary")} bg-surface!`}>
               <Icon name="people" className="size-5" />
@@ -96,7 +96,7 @@ export default function Tour() {
           </section>
           <p className="text-center text-sm text-muted">
             Ana and Dr. Lim are sample people. Approved notes can be opened for up to 24 hours.{" "}
-            <Link href="/staff" className="inline-flex min-h-11 items-center underline">
+            <Link href="/staff" className="-my-3 inline-flex min-h-11 items-center underline">
               Clinic staff log
             </Link>
           </p>
