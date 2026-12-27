@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { begin, expectFits, inNote, watchConsole } from "./helpers";
+import { begin, expectFits, inNote, watchConsole, openAll } from "./helpers";
 
 test("three demo moments, end to end", async ({ page }) => {
   const errors = watchConsole(page);
@@ -26,6 +26,7 @@ test("three demo moments, end to end", async ({ page }) => {
   await page.getByRole("button", { name: "Open the doctor page" }).click();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
   expect(Date.now() - started).toBeLessThan(15_000);
+  await openAll(page);
   const row = page.getByRole("region", { name: "All shared check-ins" }).getByRole("listitem").filter({ hasText: "really tired" });
   await expect(row.filter({ hasText: "It was fine." })).toContainText("Tap and words differ");
   expect(errors).toEqual([]);

@@ -1,6 +1,6 @@
 // The laptop used for rehearsals is not a fresh browser: "Start as Ana" must start a clean run on it.
 import { expect, test, type Page } from "@playwright/test";
-import { begin } from "./helpers";
+import { begin, openAll } from "./helpers";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const starters = (page: Page) => page.getByRole("region", { name: "Conversation starters" });
@@ -52,5 +52,7 @@ test("ticks from an unfinished run are gone", async ({ page }) => {
   await talked.first().click();
   await expect(talked.first()).toHaveAttribute("aria-pressed", "true");
   await run(page);
+  await openAll(page);
+  await expect(talked).toHaveCount(3);
   for (const tick of await talked.all()) await expect(tick).toHaveAttribute("aria-pressed", "false");
 });

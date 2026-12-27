@@ -9,6 +9,8 @@ test("one real example comes first, and says when the AI reads it", async ({ pag
   await expect(example).toContainText("You wrote");
   await expect(example).toContainText("The AI reads");
   await expect(example.getByText("The AI reads this only after you tap Approve in My notes.")).toBeInViewport({ ratio: 1 });
+  await expect(example).toContainText("It never gets your own words for Dr. Lim or your mood question answers.");
+  await expect(page.getByRole("region", { name: "Not sent" })).toHaveCount(0);
   await expect(page.getByText("You wrote", { exact: true }).filter({ visible: true })).toHaveCount(1);
   await expectFits(page);
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
@@ -47,9 +49,9 @@ test("what was removed is named, and is nowhere else on the page", async ({ page
   await inNote(page.getByRole("region", { name: "Coffee with Migs" }), "Remove");
   await page.goto("/ai-view");
   await expect(page.getByText("1 not sent", { exact: true })).toBeVisible();
-  const never = page.getByRole("region", { name: "What the AI never gets" });
-  await expect(never).toContainText("Coffee with Migs, Wed, Dec 23");
-  await expect(never).toContainText("Your own words for Dr. Lim");
-  await expect(never).toContainText("Your mood question answers");
+  const held = page.getByRole("region", { name: "Not sent" });
+  await expect(held.getByRole("listitem")).toHaveText(/Coffee with Migs\s*Wed, Dec 23/);
+  await expect(held.getByRole("link", { name: "Bring it back in My notes" })).toBeVisible();
+  await expect(page.getByText("It never gets your own words")).toHaveCount(1);
   await expect(page.getByText("I felt lighter")).toHaveCount(0);
 });

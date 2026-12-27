@@ -6,7 +6,7 @@ test("each opening step starts at the top, and one gentle hello shows once", asy
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await atTop();
   await page.getByRole("button", { name: "Okay, I understand" }).click();
-  await expect(page.getByRole("heading", { name: /what should I do/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /tell me what you'd like/ })).toBeVisible();
   await atTop();
   await page.getByRole("button", { name: "One gentle hello" }).click();
   await expect(page.getByRole("heading", { name: /know first/ })).toBeVisible();
@@ -35,7 +35,7 @@ test("nothing before consent, and acceptance is saved", async ({ page }) => {
   await expect(page.getByText("on-duty clinic staff are alerted")).toBeVisible();
   await expect(page.getByText("How was your dinner?")).toHaveCount(0);
   await page.getByRole("button", { name: "Okay, I understand" }).click();
-  await expect(page.getByRole("heading", { name: "If I don't hear from you, what should I do?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "If I don't hear from you, tell me what you'd like" })).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "One gentle hello" }).click();
   await expect(page.getByRole("heading", { name: "Anything you want Dr. Lim to know first?" })).toBeVisible();
@@ -46,9 +46,13 @@ test("nothing before consent, and acceptance is saved", async ({ page }) => {
   await expect(page.getByText("How was your dinner?")).toBeVisible();
   await page.getByRole("link", { name: "Learned" }).click();
   const choice = page.getByRole("region", { name: "If I don't hear from you" });
+  await expect(choice.locator("summary")).toContainText("One gentle hello");
+  await choice.locator("summary").click();
   await expect(choice.getByRole("radio", { name: "One gentle hello" })).toBeChecked();
   await choice.getByRole("radio", { name: "Nothing, that's okay" }).check();
   await page.reload();
+  await expect(choice.locator("summary")).toContainText("Nothing, that's okay");
+  await choice.locator("summary").click();
   await expect(choice.getByRole("radio", { name: "Nothing, that's okay" })).toBeChecked();
   expect(errors).toEqual([]);
 });
