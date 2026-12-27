@@ -8,21 +8,21 @@ import { useTop } from "@/lib/use-top";
 import { Doodle } from "./doodle";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
-import { Button, Card, IconHeading } from "./ui";
+import { Icon } from "./icon";
+import { Button } from "./ui";
 
-/** The card on the Learned page and the question it asks first. */
+/** The row on the Learned page and the question it asks first. */
 export function DeleteData() {
   const link = parseLink(useStored(LINK_KEY));
   const opener = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
   return (
-    <Card>
-      <IconHeading icon="trash">Delete my data</IconHeading>
-      <p className="mt-1 text-sm text-muted">Deletes your check-ins, notes and answers from this device, and what you shared from our server.</p>
-      <Button ref={opener} variant="secondary" aria-haspopup="dialog" className="mt-3 w-full" onClick={() => dialog.current?.showModal()}>
+    <>
+      <button ref={opener} type="button" aria-haspopup="dialog" className="flex min-h-13 w-full items-center gap-2 border-t border-line py-2 text-left" onClick={() => dialog.current?.showModal()}>
+        <Icon name="trash" className="size-5 text-accent" />
         Delete my data
-      </Button>
+      </button>
       <dialog
         ref={dialog}
         aria-labelledby="delete-title"
@@ -34,7 +34,7 @@ export function DeleteData() {
           <h2 id="delete-title" className="text-lg">
             Delete everything?
           </h2>
-          <p className="mt-1 text-sm">Your check-ins, notes and answers will be deleted.</p>
+          <p className="mt-1 text-sm">This deletes your check-ins, notes and answers from this device, and what you shared from our server.</p>
           {link ? <p className="mt-1 text-sm">{link.doctor} will no longer see your notes.</p> : null}
           <p className="mt-2 text-sm font-semibold">You can&apos;t undo this.</p>
           <div className="mt-3 flex flex-col gap-2">
@@ -53,7 +53,7 @@ export function DeleteData() {
           </div>
         </div>
       </dialog>
-    </Card>
+    </>
   );
 }
 
