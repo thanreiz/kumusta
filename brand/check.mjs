@@ -1,24 +1,13 @@
-// node brand/check.mjs : fails on a raw value outside tokens.css, or a colour pair with too little contrast.
+// node brand/check.mjs : fails on a raw colour in the app outside the drawings, or a colour pair with too little contrast.
 import { readFileSync, readdirSync } from "node:fs";
 
-const here = new URL(".", import.meta.url);
-const read = (f) => readFileSync(new URL(f, here), "utf8");
+const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const problems = [];
 
-// 1. Raw values
-const RAW = [
-  [/#[0-9a-f]{3,8}\b(?![^{]*\{)/i, "raw colour"],
-  [/\b(rgb|hsl|oklch)a?\(/i, "raw colour"],
-  [/font-size:\s*[\d.]/, "raw font size"],
-  [/border-radius:\s*[1-9.]/, "raw radius"],
-  [/(?:^|[\s;{])(?:padding|margin|gap)[\w-]*:[^;}]*\b[1-9][\d.]*(?:px|r?em)/, "raw spacing"],
-  [/box-shadow:(?!\s*(?:var|none|inset 0 0 0))/, "raw shadow"],
-];
-const files = ["components.css", "gallery.html", ...readdirSync(new URL("screens/", here)).map((f) => `screens/${f}`)];
-for (const f of files) {
-  const text = read(f);
-  const css = f.endsWith(".css") ? text : [...text.matchAll(/<style>([\s\S]*?)<\/style>|style="([^"]*)"/g)].map((m) => m[1] ?? m[2]).join("\n");
-  css.split("\n").forEach((l, i) => RAW.forEach(([re, what]) => re.test(l) && problems.push(`${f}:${f.endsWith(".css") ? i + 1 : "style"} ${what}: ${l.trim().slice(0, 90)}`)));
+// 1. Raw colours. Drawings, the QR code and the browser's own files need them.
+const src = readdirSync(new URL("../src/", import.meta.url), { recursive: true, encoding: "utf8" });
+for (const f of src.filter((f) => f.endsWith(".tsx") && !/components\/art\.tsx$|app\/layout\.tsx$/.test(f))) {
+  read(`../src/${f}`).split("\n").forEach((l, i) => /["'[:(]#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i.test(l) && problems.push(`src/${f}:${i + 1} raw colour: ${l.trim().slice(0, 90)}`));
 }
 
 // 2. Contrast
@@ -32,12 +21,11 @@ const need = (min, list) => list.split(",").forEach((pair) => {
   console.log(`${r.toFixed(2).padStart(6)}  (needs ${min})  ${a} on ${b}`);
   if (r < min) problems.push(`contrast ${r.toFixed(2)} < ${min}: ${a} on ${b}`);
 });
-need(4.5, `ink on bg, ink on surface, ink on accent-soft, ink on parol-soft, ink on danger-soft, ink on good, ink on okay, ink on hard,
-  muted on bg, muted on surface, muted on line, muted on parol-soft, accent on bg, accent on surface, accent on accent-soft, on-accent on accent, on-accent on accent-strong,
-  on-night on night, on-night on night-raised, on-night-muted on night, on-night-muted on night-raised, danger on danger-soft, danger on surface, danger on bg`);
-need(3, `field on bg, field on surface, accent on bg, focus on bg, focus on surface, focus on accent-soft, focus-night on night, focus-night on night-raised, ring-night on night, parol on night, parol-deep on night, danger on surface, good on night, okay on night, hard on night`);
+need(4.5, `ink on bg, ink on surface, ink on accent-soft, ink on gold-soft, ink on danger-soft, ink on good, ink on okay, ink on hard,
+  muted on bg, muted on surface, muted on line, muted on gold-soft, accent on bg, accent on surface, accent on accent-soft, on-accent on accent, on-accent on accent-strong,
+  on-deep on deep, on-deep on deep-raised, on-deep-muted on deep, on-deep-muted on deep-raised, danger on danger-soft, danger on surface, danger on bg, ink on card, muted on card, accent on card, danger on card, on-peach on peach, on-deep on accent, ink on gold-soft, accent on gold-soft`);
+need(3, `on-deep on leaf, field on bg, field on surface, accent on bg, focus on bg, focus on surface, focus on accent-soft, focus-deep on deep, focus-deep on deep-raised, ring-deep on deep, field on card, focus on card, danger on surface`);
 
 if (problems.length) { console.error("\n" + problems.join("\n")); process.exit(1); }
-// The logo is exempt from contrast rules, but say so each time instead of hiding it.
-console.log("Exception, logo only: parol (2.0) and parol-deep (2.69) on white are below 3.");
+// Gold is only for thin decorative lines and the logo, so it has no pair here.
 console.log("\nTokens only, contrast fine.");

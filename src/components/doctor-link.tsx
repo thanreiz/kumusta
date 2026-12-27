@@ -27,14 +27,14 @@ export function DoctorLink() {
         <button
           type="button"
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-field text-left text-xs text-on-night-muted hover:text-on-night wide:text-sm"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-field text-left text-xs text-on-deep-muted hover:text-on-deep wide:text-sm"
           onClick={() => dialog.current?.showModal()}
         >
           <Icon name="doctor" className="size-5" />
           Connected to {link.doctor}
         </button>
       ) : null}
-      <p role="status" className="w-full pb-2 text-sm text-on-night-muted empty:hidden">
+      <p role="status" className="w-full pb-2 text-sm text-on-deep-muted empty:hidden">
         {waiting ? "Saved on this device. We'll keep trying to send it to the doctor page." : failed ? BAD_INVITE : ended ? `Session with ${DOCTOR} ended.` : null}
       </p>
       {link ? (

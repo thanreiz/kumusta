@@ -2,34 +2,37 @@
 
 /* Values come from brand/tokens.css; tests/look.test.ts keeps the two the same. */
 @theme {
-  --color-bg: #f3f8f7;
+  --color-bg: #fdfffe;
   --color-surface: #ffffff;
-  --color-ink: #17302f;
-  --color-muted: #4d6361;
-  --color-line: #d3e1df;
-  --color-field: #5f7d7a;
-  --color-accent: #1f6f6a;
-  --color-accent-strong: #154f4b;
-  --color-accent-soft: #dcefec;
+  --color-card: #f8f8f8;
+  --color-ink: #22333a;
+  --color-muted: #546168;
+  --color-line: #dfe5e2;
+  --color-field: #6f7f78;
+  --color-accent: #38775f;
+  --color-accent-strong: #275843;
+  --color-accent-soft: #eaf3ef;
   --color-on-accent: #ffffff;
-  --color-night: #123f3d;
-  --color-night-raised: #1d5552;
-  --color-on-night: #ffffff;
-  --color-on-night-muted: #d5e8e5;
-  --color-ring-night: #8fd0c8;
-  --color-parol: #f2a93b;
-  --color-parol-deep: #dc8c1f;
-  --color-parol-soft: #fdeccb;
-  --color-mark: #fdeccb;
-  --color-good: #8fcf9f;
-  --color-okay: #f6cf73;
-  --color-hard: #a9b8ea;
-  --color-danger: #8f281c;
-  --color-danger-soft: #fdf5f3;
+  --color-leaf: #469073;
+  --color-deep: #37715a;
+  --color-deep-raised: #275843;
+  --color-on-deep: #ffffff;
+  --color-on-deep-muted: #e6f1eb;
+  --color-ring-deep: #b4d3c4;
+  --color-gold: #c9ab78;
+  --color-gold-soft: #fdeed3;
+  --color-peach: #f3d3ac;
+  --color-on-peach: #5a3a22;
+  --color-mark: #fdeed3;
+  --color-good: #8ccba9;
+  --color-okay: #f0cf8f;
+  --color-hard: #a9b9de;
+  --color-danger: #a8231c;
+  --color-danger-soft: #fdf4f2;
   --color-danger-line: #ecd5d0;
-  --color-focus: #154f4b;
-  --color-focus-night: #f2a93b;
-  --color-backdrop: rgb(18 63 61 / 0.6);
+  --color-focus: #275843;
+  --color-focus-deep: #ffffff;
+  --color-backdrop: rgb(43 74 63 / 0.6);
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.4;
   --text-sm: 0.875rem;
@@ -46,12 +49,13 @@
   --text-3xl--line-height: 1.14;
   --text-4xl: 3rem;
   --text-4xl--line-height: 1.14;
-  --radius-field: 12px;
-  --radius-btn: 14px;
-  --radius-card: 16px;
-  --shadow-soft: 0 1px 2px rgb(23 48 47 / 0.06), 0 8px 24px rgb(23 48 47 / 0.08);
-  --font-sans: var(--font-poppins), system-ui, sans-serif;
-  --font-heading: var(--font-montserrat), system-ui, sans-serif;
+  --radius-field: 14px;
+  --radius-btn: 26px;
+  --radius-card: 18px;
+  --shadow-soft: 0 1px 2px rgb(34 51 58 / 0.06), 0 8px 24px rgb(34 51 58 / 0.08);
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
   /* From here the navigation sits in the header, and the doctor page has its sidebar. */
   --breakpoint-wide: 56.25rem;
 }
@@ -69,9 +73,8 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   line-height: 1.14;
   /* So that a text size utility does not bring its body line height. */
   --tw-leading: 1.14;
@@ -82,31 +85,172 @@ h3 {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
-.bg-night :focus-visible {
-  outline-color: var(--color-focus-night);
+.bg-deep :focus-visible {
+  outline-color: var(--color-focus-deep);
 }
 /* A dialog opened from the header is a light card. */
-.bg-night dialog :focus-visible {
+.bg-deep dialog :focus-visible {
   outline-color: var(--color-focus);
 }
 
-/* The string of lanterns. Each item hangs lower the nearer it is to the middle, --t being 0 to 1. */
-.garland {
-  --sag: 1.75rem;
+/* Motion. specs/care-look.md. Everything here ends on the plain, finished page, and nothing loops. */
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
 }
-.garland li {
-  --t: var(--t-all);
-  padding-top: calc(var(--sag) * (0.1 + 2 * var(--t) * (1 - var(--t))));
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.125rem);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes open-in {
+  from {
+    clip-path: circle(1.5rem at 50% 85%);
+  }
+  to {
+    clip-path: circle(150% at 50% 85%);
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes hand-in {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+@keyframes hand-wave {
+  20% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes pour-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes fill-up {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+@keyframes sweep-in {
+  from {
+    --sweep: 0deg;
+  }
 }
 
-/* Without room for ten, only the latest hang, so they sit elsewhere on the string. */
-@container hung (width < 28.5rem) {
-  .garland li {
-    --t: var(--t-few);
+/* The slide starts outside the column. Clip it instead of letting the page scroll sideways. */
+main {
+  overflow-x: clip;
+}
+@media screen {
+  main:not([data-still]) {
+    animation: fade-in 200ms ease-out backwards;
   }
-  .garland li[data-early] {
+  main[data-open]:not([data-still]) {
+    animation: open-in 760ms var(--ease-move) backwards;
+  }
+  /* The children come in one after another. `slides` from the right for cards, `rises` from below for words. */
+  main:not([data-still]) .slides > *,
+  main.slides:not([data-still]) > * {
+    animation: slide-in 460ms var(--ease-out) calc(var(--at, 40ms) + var(--i, 7) * 55ms) backwards;
+  }
+  .rises > * {
+    animation: rise-in 420ms var(--ease-out) calc(var(--at, 0ms) + var(--i, 7) * 90ms) backwards;
+  }
+  .pops > * {
+    animation: pop-in 380ms var(--ease-out) calc(var(--at, 0ms) + var(--i, 7) * 90ms) backwards;
+  }
+  :is(.slides, .rises, .pops) > :nth-child(1) {
+    --i: 0;
+  }
+  :is(.slides, .rises, .pops) > :nth-child(2) {
+    --i: 1;
+  }
+  :is(.slides, .rises, .pops) > :nth-child(3) {
+    --i: 2;
+  }
+  :is(.slides, .rises, .pops) > :nth-child(4) {
+    --i: 3;
+  }
+  :is(.slides, .rises, .pops) > :nth-child(5) {
+    --i: 4;
+  }
+  :is(.slides, .rises, .pops) > :nth-child(6) {
+    --i: 5;
+  }
+  .gold-lines path {
+    animation: draw-line 1300ms var(--ease-move) calc(var(--n) * 45ms) backwards;
+  }
+  .hand {
+    animation: hand-in 1100ms var(--ease-out) 200ms backwards;
+  }
+  .hand-wave {
+    transform-origin: -20px 114px;
+    animation: hand-wave 1500ms ease-in-out 900ms;
+  }
+  .pours {
+    animation: pour-in 760ms var(--ease-out) backwards;
+  }
+  .fills {
+    animation: fill-up 1100ms var(--ease-out) 180ms backwards;
+  }
+  .fills + .fills {
+    animation-delay: 320ms;
+  }
+  .sweeps {
+    mask: conic-gradient(#000 var(--sweep), transparent 0);
+    animation: sweep-in 420ms var(--ease-move) 260ms backwards;
+  }
+}
+
+/* Without room for ten, only the latest days show. */
+@container days (width < 28.5rem) {
+  [data-early] {
     display: none;
   }
+}
+
+/* A part that opens and shuts by itself. Add `data-open` to open it. Mark it inert while shut. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms var(--ease-out);
+}
+.fold[data-open] {
+  grid-template-rows: 1fr;
+}
+.fold > * {
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* What the hotline and the navigation cover at the bottom. Their heights are measured by use-height.ts. */
@@ -126,19 +270,16 @@ html:has([data-approve]) {
     position: static;
   }
 }
-/* While a note is open the navigation waits at the end of the page, and the string goes away. */
+/* While a note is open the navigation waits at the end of the page, and the week goes away. */
 html:has([data-writing]) {
   --nav-h: 0px !important;
 }
-html:has([data-writing]) .garland {
+html:has([data-writing]) [data-week] {
   display: none;
 }
 @media (min-width: 56.25rem) {
   html {
     --nav-h: 0px !important;
-  }
-  .garland {
-    --sag: 2.25rem;
   }
 }
 @media (max-width: 56.24rem) {

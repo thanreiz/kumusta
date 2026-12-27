@@ -49,9 +49,10 @@ async function connect(browser: Browser) {
 
 const stored = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), key);
 
-test("phone: one row, and the first starter is near the top", async ({ page }) => {
+test("phone: one row, and the first starter is on the first screen", async ({ page }) => {
   await oneDevice(page);
-  expect((await starters(page).getByRole("listitem").first().boundingBox())!.y).toBeLessThan(260);
+  // The care look puts the patient and what came up above the starters.
+  await expect(starters(page).getByRole("listitem").first()).toBeInViewport();
   const logo = (await page.getByRole("link", { name: "Kumusta demo" }).boundingBox())!;
   const staff = (await page.getByRole("link", { name: /Staff log/ }).boundingBox())!;
   expect(Math.abs(logo.y - staff.y)).toBeLessThan(10);

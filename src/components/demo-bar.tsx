@@ -20,7 +20,7 @@ export function DemoBar() {
         <Icon name="clock" className="size-5" />
         Demo clock: {formatWhen(state.now)}
       </summary>
-      <div className="flex flex-col gap-2 rounded-card border border-dashed border-field p-3">
+      <div className="flex flex-col gap-2 rounded-card bg-card p-3">
         <label className="text-sm" htmlFor="jump">
           Jump to the end of an event
         </label>
@@ -37,10 +37,10 @@ export function DemoBar() {
             </option>
           ))}
         </select>
-        <Button variant="secondary" onClick={() => jump(atHour(dayKey(state.now), 20))}>
+        <Button variant="secondary" className="bg-surface!" onClick={() => jump(atHour(dayKey(state.now), 20))}>
           Set to 8 PM (end of day)
         </Button>
-        <Button variant="secondary" onClick={restartDemo}>
+        <Button variant="secondary" className="bg-surface!" onClick={restartDemo}>
           <Icon name="undo" className="size-5" />
           Reset the demo
         </Button>

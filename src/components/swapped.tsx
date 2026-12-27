@@ -9,10 +9,19 @@ export function Original({ text }: { text: string }) {
   );
 }
 
-export function Swapped({ text }: { text: string }) {
+/** The same words with the swaps made. Each swap blurs in after `delay` milliseconds. */
+export function Swapped({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
     <>
-      {deidentify(text).map((p, i) => (p.from ? <mark key={i} className="rounded bg-mark px-0.5">{p.text}</mark> : <span key={i}>{p.text}</span>))}
+      {deidentify(text).map((p, i) =>
+        p.from ? (
+          <mark key={i} style={{ transitionDelay: `${delay}ms` }} className="rounded bg-gold-soft px-0.5 transition duration-700 ease-out starting:opacity-0 starting:blur-sm">
+            {p.text}
+          </mark>
+        ) : (
+          <span key={i}>{p.text}</span>
+        ),
+      )}
     </>
   );
 }

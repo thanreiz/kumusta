@@ -7,12 +7,12 @@ import { PENDING_KEY } from "@/lib/session-types";
 import { update, useAppState, useStored } from "@/lib/store";
 import { clearDeletion, useDeletion } from "@/lib/sync";
 import { useTop } from "@/lib/use-top";
-import { Parol } from "./art";
+import { Stage } from "./art";
 import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
 import { Icon, type IconName } from "./icon";
-import { Button, Screen } from "./ui";
+import { Button, buttonClass } from "./ui";
 
 const promises: { icon: IconName; title: string; body: string }[] = [
   { icon: "calendar", title: "What I read", body: "Calendar titles and times, not who is invited. Your answers and short mood questions (PHQ)." },
@@ -30,22 +30,19 @@ function Opener({ onStart }: { onStart: () => void }) {
   const invited = useStored(PENDING_KEY);
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <Parol look="awake" className="w-44 max-w-full" />
-          <Heading className="text-[length:min(3rem,17vw)]">Kumusta?</Heading>
-          <p className="text-lg text-muted">One tap about your day. You decide what your doctor sees.</p>
-        </div>
-        <Button className="min-h-14" onClick={onStart}>
+      <Stage pose="reach">
+        <Heading className="text-[length:min(3rem,17vw)]">Kumusta?</Heading>
+        <p className="max-w-[30ch] text-lg text-on-deep-muted">One tap about your day. You decide what your doctor sees.</p>
+        <Button variant="light" className="min-h-14 min-w-44" onClick={onStart}>
           Start
         </Button>
         {/* "Start as Ana" on the tour drops an accepted invite. */}
         {invited ? null : (
-          <Link href="/demo" className="inline-flex min-h-11 items-center self-center text-sm text-muted underline underline-offset-4">
+          <Link href="/demo" className={`-mb-6 text-sm ${buttonClass("ghost")}`}>
             See the demo tour
           </Link>
         )}
-      </main>
+      </Stage>
       <HotlineBanner />
     </>
   );
@@ -74,21 +71,31 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
   if (!started) return <Opener onStart={() => setStarted(true)} />;
   return (
     <>
-      <Screen title="Before we start">
-        {promises.map((p) => (
-          <section key={p.title} className="flex gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-              <Icon name={p.icon} />
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-lg">{p.title}</h2>
-              <p className="mt-0.5 text-sm text-muted">{p.body}</p>
+      {/* The page opens as a growing circle, over green so that the circle shows. */}
+      <div className="relative flex flex-1 flex-col">
+        <div aria-hidden="true" className="absolute inset-0 bg-deep" />
+        <main data-open className="relative flex w-full flex-1 flex-col bg-bg px-5 py-5">
+          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3">
+            <Heading className="text-xl">Before we start</Heading>
+            <div className="rises flex flex-col gap-3 [--at:450ms]">
+              {promises.map((p) => (
+                <section key={p.title} className="flex gap-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+                    <Icon name={p.icon} />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="text-lg">{p.title}</h2>
+                    <p className="mt-0.5 text-sm text-muted">{p.body}</p>
+                  </div>
+                </section>
+              ))}
+              <p className="text-sm text-muted">I&apos;m not a doctor and I don&apos;t diagnose.</p>
             </div>
-          </section>
-        ))}
-        <p className="text-sm text-muted">I&apos;m not a doctor and I don&apos;t diagnose.</p>
-        <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
-      </Screen>
+            {/* Not in the rising group, so it can be tapped at once. */}
+            <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
+          </div>
+        </main>
+      </div>
       <HotlineBanner />
     </>
   );

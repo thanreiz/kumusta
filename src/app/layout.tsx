@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Poppins } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import { FocusKeeper } from "@/components/focus";
 import "./globals.css";
 
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat" });
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-poppins" });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 const title = "Kumusta";
 const description = "One tap about your day. One page for your doctor, approved by you. Demo with made-up data.";
@@ -19,11 +18,11 @@ export const metadata: Metadata = {
   appleWebApp: { title },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#123f3d" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#37715a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${poppins.variable}`}>
+    <html lang="en" className={dmSans.variable}>
       <body className="flex min-h-dvh flex-col antialiased print:block">
         {children}
         <FocusKeeper />

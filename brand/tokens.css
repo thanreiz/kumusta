@@ -3,48 +3,51 @@
    Contrast for every pair in use is checked by `node brand/check.mjs`. */
 :root {
   /* Ground and text */
-  --color-bg: #f3f8f7;
+  --color-bg: #fdfffe;
   --color-surface: #ffffff;
-  --color-ink: #17302f;
-  --color-muted: #4d6361;
-  --color-line: #d3e1df; /* dividers only, never the edge of a control */
-  --color-field: #5f7d7a; /* edges of fields and choices, 3:1 or more */
+  --color-card: #f8f8f8;
+  --color-ink: #22333a;
+  --color-muted: #546168;
+  --color-line: #dfe5e2; /* dividers only, never the edge of a control */
+  --color-field: #6f7f78; /* edges of fields and choices, 3:1 or more */
 
-  /* Teal: actions */
-  --color-accent: #1f6f6a;
-  --color-accent-strong: #154f4b;
-  --color-accent-soft: #dcefec;
+  /* Green: actions */
+  --color-accent: #38775f;
+  --color-accent-strong: #275843;
+  --color-accent-soft: #eaf3ef;
   --color-on-accent: #ffffff;
 
-  /* Night: the sky the lanterns hang in */
-  --color-night: #123f3d;
-  --color-night-raised: #1d5552;
-  --color-on-night: #ffffff;
-  --color-on-night-muted: #d5e8e5;
-  --color-ring-night: #8fd0c8;
+  /* Deep: the green screens, the header and the tab bar */
+  --color-leaf: #469073;
+  --color-deep: #37715a;
+  --color-deep-raised: #275843;
+  --color-on-deep: #ffffff;
+  --color-on-deep-muted: #e6f1eb;
+  --color-ring-deep: #b4d3c4;
 
-  /* Gold: the parol. Never text. */
-  --color-parol: #f2a93b;
-  --color-parol-deep: #dc8c1f; /* the folds of the logo star only */
-  --color-parol-soft: #fdeccb;
+  /* Gold: thin lines and one marked block. Never text. */
+  --color-gold: #c9ab78;
+  --color-gold-soft: #fdeed3;
+  --color-peach: #f3d3ac;
+  --color-on-peach: #5a3a22;
 
   /* Moods: always with a face and a word */
-  --color-good: #8fcf9f;
-  --color-okay: #f6cf73;
-  --color-hard: #a9b8ea;
+  --color-good: #8ccba9;
+  --color-okay: #f0cf8f;
+  --color-hard: #a9b9de;
 
   /* Hotline and errors */
-  --color-danger: #8f281c;
-  --color-danger-soft: #fdf5f3;
+  --color-danger: #a8231c;
+  --color-danger-soft: #fdf4f2;
   --color-danger-line: #ecd5d0;
 
-  --color-focus: #154f4b;
-  --color-focus-night: #f2a93b;
-  --color-backdrop: rgb(18 63 61 / 0.6);
+  --color-focus: #275843;
+  --color-focus-deep: #ffffff;
+  --color-backdrop: rgb(43 74 63 / 0.6);
 
   /* Type */
-  --font-heading: var(--font-montserrat, "Montserrat"), system-ui, sans-serif;
-  --font-sans: var(--font-poppins, "Poppins"), system-ui, sans-serif;
+  --font-heading: var(--font-dm-sans, "DM Sans"), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans, "DM Sans"), system-ui, sans-serif;
   --text-xs: 0.8125rem; /* 13: captions, day names, navigation */
   --text-sm: 0.875rem; /* 14: help text */
   --text-md: 1rem; /* 16: body and every field */
@@ -55,10 +58,10 @@
   --text-4xl: 3rem; /* 48: the one question, computer */
   --leading-tight: 1.14;
   --leading-body: 1.5;
-  --tracking-heading: -0.02em;
+  --tracking-heading: -0.015em;
   --weight-body: 400;
   --weight-strong: 600;
-  --weight-heading: 800;
+  --weight-heading: 500;
   --measure: 65ch;
 
   /* Spacing: steps of 4 */
@@ -77,9 +80,9 @@
   --column: 47.5rem; /* one-question column */
 
   /* Shape */
-  --radius-field: 12px;
-  --radius-btn: 14px;
-  --radius-card: 16px;
+  --radius-field: 14px;
+  --radius-btn: 26px;
+  --radius-card: 18px;
   --radius-round: 999px;
   --border: 1px;
   --border-control: 1.5px;
@@ -87,14 +90,15 @@
   --ring: 3px;
 
   /* Depth: a card has this shadow or a border, never both */
-  --shadow-soft: 0 1px 2px rgb(23 48 47 / 0.06), 0 8px 24px rgb(23 48 47 / 0.08);
+  --shadow-soft: 0 1px 2px rgb(34 51 58 / 0.06), 0 8px 24px rgb(34 51 58 / 0.08);
 
   /* Motion */
   --time-fast: 150ms;
   --time-base: 250ms;
   --time-slow: 600ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --lift: -4px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* things that arrive */
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1); /* things that travel */
+  --lift: 0px;
 }
 
 @media (prefers-reduced-motion: reduce) {

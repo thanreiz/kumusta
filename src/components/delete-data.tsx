@@ -5,9 +5,9 @@ import { LINK_KEY } from "@/lib/session-types";
 import { useStored } from "@/lib/store";
 import { clearDeletion, deleteMyData, parseLink, type Deletion } from "@/lib/sync";
 import { useTop } from "@/lib/use-top";
+import { HandsBadge } from "./art";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
-import { Icon } from "./icon";
 import { Button, Card, IconHeading } from "./ui";
 
 /** The card on the Learned page and the question it asks first. */
@@ -20,7 +20,7 @@ export function DeleteData() {
     <Card>
       <IconHeading icon="trash">Delete my data</IconHeading>
       <p className="mt-1 text-sm text-muted">Deletes your check-ins, notes and answers from this device, and what you shared from our server.</p>
-      <Button ref={opener} variant="secondary" aria-haspopup="dialog" className="mt-3" onClick={() => dialog.current?.showModal()}>
+      <Button ref={opener} variant="secondary" aria-haspopup="dialog" className="mt-3 bg-surface!" onClick={() => dialog.current?.showModal()}>
         Delete my data
       </Button>
       <dialog
@@ -30,7 +30,7 @@ export function DeleteData() {
         // Safari does not focus a button on click, so the dialog cannot return focus by itself.
         onClose={() => opener.current?.focus()}
       >
-        <Card>
+        <div className="rounded-card bg-surface p-5 transition duration-300 ease-out starting:translate-y-6 starting:opacity-0">
           <h2 id="delete-title" className="text-lg">
             Delete everything?
           </h2>
@@ -51,7 +51,7 @@ export function DeleteData() {
               Delete everything
             </Button>
           </div>
-        </Card>
+        </div>
       </dialog>
     </Card>
   );
@@ -69,9 +69,9 @@ export function DeletionScreen({ deletion }: { deletion: Exclude<Deletion, "none
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-6 py-6">
         <div role="status" className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          {asking ? null : <Icon name={done ? "checkin" : "offline"} className={`size-10 ${done ? "text-accent" : "text-muted"}`} />}
+          <HandsBadge />
           {asking ? null : (
-            <Heading step={deletion} polite={done && waited} className="text-2xl">
+            <Heading step={deletion} polite={done && waited} className="text-xl">
               {done ? "Your data is deleted." : "Deleted from this device."}
             </Heading>
           )}

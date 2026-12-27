@@ -43,10 +43,10 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
 
   return (
     <div ref={top}>
-      <Screen title="I'm here. You are not alone." intro="It sounds like you are carrying something heavy. You can talk to someone now.">
+      <Screen still title="I'm here. You are not alone." intro="It sounds like you are carrying something heavy. You can talk to someone now.">
         <HotlineNumbers />
         {crisis.tier === "serious" ? (
-          <p className="rounded-btn border border-danger-line bg-danger-soft p-3">
+          <p className="rounded-card border border-danger-line bg-danger-soft p-3">
             As I said at the start, this also goes to the clinic staff log. (This is only a demo: nobody is really contacted, so please call the hotline.)
           </p>
         ) : null}
@@ -54,10 +54,10 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
           <h2 className="text-lg">Want someone from <span className="whitespace-nowrap">E-Konsulta</span> to reach out?</h2>
           <p className="mt-1 text-sm text-muted">It&apos;s your choice. Either answer is okay.</p>
           <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
-            <Button variant="secondary" className="min-h-14" onClick={() => answer(true)}>
+            <Button variant="secondary" className="min-h-14 bg-surface!" onClick={() => answer(true)}>
               Yes, please
             </Button>
-            <Button variant="secondary" className="min-h-14" onClick={() => answer(false)}>
+            <Button variant="secondary" className="min-h-14 bg-surface!" onClick={() => answer(false)}>
               Not now
             </Button>
           </div>

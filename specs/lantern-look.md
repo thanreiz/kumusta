@@ -1,5 +1,7 @@
 # Lantern look
 
+> Replaced by `specs/care-look.md` on 2026-12-27.
+
 Moves the approved look in `brand/` into the app. Layouts come from `brand/screens/checkin.html`, `form.html` and `doctor.html`. No change to data, server routes, safety rules or what is shared. Covers NF04 (one tap), NF07 (hotline), NF08 (kind copy), NF09 (one-page doctor view).
 
 ## Patient

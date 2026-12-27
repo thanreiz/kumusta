@@ -71,3 +71,9 @@ Ethan asked for this to be finished and merged unattended, so these were not sho
 - "Finish consult" deletes the shared notes from the server. The patient keeps every check-in.
 - "Talked about" stays in the doctor's browser. It is never sent.
 - No messages from doctor to patient: that needs a database change.
+
+## Care look (2026-12-27)
+
+- Ethan moved the app away from the parol theme, because it did not look medical enough, and chose a care look after a reference video: deep green, gold lines, two hands. This replaces "The mascot is a parol". The spec is `specs/care-look.md`.
+- The hands are drawn for Kumusta and not taken from the video. The patient has an initial, not a photo, because Ana is made up.
+- The lantern reference pages moved to `brand/archive/lantern`.

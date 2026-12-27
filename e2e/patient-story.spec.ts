@@ -204,7 +204,7 @@ test("a risky line leaves no smile, also after the reply is gone", async ({ page
   await button(page, "Not now").click();
   await button(page, "Skip this check-in").click();
   await expect(page.getByText("The hotline is here if you need it.")).toHaveCount(0);
-  // A lantern's face is the only ink stroke on it.
+  // A mood's face is the only ink stroke on it.
   const rest = page.getByRole("region", { name: "No question for now" });
   await expect(rest).toBeVisible();
   await expect(rest.locator("svg path.stroke-ink")).toHaveCount(0);
