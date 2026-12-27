@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { expectFits, inNote, start } from "./helpers";
+import { expectFits, inNote, openAll, start } from "./helpers";
+
+// Doctors use a computer.
+const computer = { width: 1280, height: 800 };
 
 async function ready(page: import("@playwright/test").Page) {
   await start(page);
@@ -13,9 +16,11 @@ async function ready(page: import("@playwright/test").Page) {
 }
 
 test("the first question's words show without scrolling, and Finish consult comes last", async ({ page }) => {
+  await page.setViewportSize(computer);
   await ready(page);
-  const first = page.getByRole("region", { name: "Conversation starters" }).getByRole("listitem").first();
+  const first = page.getByRole("region", { name: "Conversation starters" });
   await expect(first.getByText("I cried in the restroom").first()).toBeInViewport({ ratio: 1 });
+  await openAll(page);
   const top = async (name: string) => (await page.getByRole("region", { name }).boundingBox())!.y;
   expect(await top("All shared check-ins")).toBeLessThan(await top("After the consult"));
   await expectFits(page);
@@ -23,7 +28,8 @@ test("the first question's words show without scrolling, and Finish consult come
 
 test("a question marked as talked about stays in its place", async ({ page }) => {
   await ready(page);
-  const items = page.getByRole("region", { name: "Conversation starters" }).locator("ol").first().locator("> li");
+  await openAll(page);
+  const items = page.getByRole("list", { name: "More things to ask" }).locator("> li");
   const before = await items.allInnerTexts();
   await items.nth(1).getByRole("button", { name: "Talked about" }).click();
   await expect(items.nth(1).getByRole("button", { name: "Talked about" })).toHaveAttribute("aria-pressed", "true");
@@ -53,4 +59,32 @@ test("an empty staff log does not sound like an all-clear", async ({ page }) => 
   await expect(page.getByText("No clinic is connected yet, so nobody is contacted.")).toBeVisible();
   await expect(page.getByText("No alerts logged. Kumusta can miss things.")).toBeVisible();
   await expect(page.getByText("No requests logged.")).toBeVisible();
+});
+
+test("the page opens with a summary, and each line opens the check-ins it counted", async ({ page }) => {
+  await ready(page);
+  const summary = page.getByRole("region", { name: "Summary" });
+  await expect(summary.getByRole("heading")).toHaveText(/^\d+ of \d+ check-ins felt hard$/);
+  await expect(page.getByRole("region", { name: "All shared check-ins" })).toBeHidden();
+  await expect(page.getByRole("list", { name: "More things to ask" })).toBeHidden();
+  const [hard] = (await summary.getByRole("heading").innerText()).match(/\d+/)!;
+  const rows = summary.getByRole("listitem");
+  await expect(rows).toHaveCount(0);
+  await summary.getByText(/^Hard:/).click();
+  await expect(rows).toHaveCount(Number(hard));
+  await summary.getByText(/^Hard:/).click();
+  await expect(rows).toHaveCount(0);
+  const [times] = (await summary.getByText(/the tap and the words differ/).innerText()).match(/\d+/)!;
+  await summary.getByText(/the tap and the words differ/).click();
+  await expect(rows).toHaveCount(Number(times));
+  await expect(summary.locator("mark").first()).toBeVisible();
+  await expectFits(page);
+});
+
+test("the starred note is the one to start with", async ({ page }) => {
+  await page.setViewportSize(computer);
+  await ready(page);
+  const first = page.getByRole("region", { name: "Conversation starters" });
+  await expect(first).toContainText("They marked this as what they most want to talk about");
+  await expect(first.getByRole("button", { name: "Talked about" })).toBeInViewport();
 });

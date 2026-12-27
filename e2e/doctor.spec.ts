@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectFits, inNote, start, watchConsole } from "./helpers";
+import { expectFits, inNote, openAll, start, watchConsole } from "./helpers";
 
 test("doctor sees nothing until approval, then one page", async ({ page, browserName }, info) => {
   const errors = watchConsole(page);
@@ -15,7 +15,8 @@ test("doctor sees nothing until approval, then one page", async ({ page, browser
   await page.getByRole("button", { name: "Next: Dr. Lim’s page" }).click();
 
   const starters = page.getByRole("region", { name: "Conversation starters" });
-  await expect(starters.getByRole("listitem").filter({ hasText: "Why this?" })).toHaveCount(3);
+  await openAll(page);
+  await expect(page.getByText("Why this?")).toHaveCount(3);
   await starters.getByText("Why this?").first().click();
   await expect(starters.locator("details[open] li").first()).toBeVisible();
   await expect(page.getByText("1 withheld").filter({ visible: true })).toBeVisible();

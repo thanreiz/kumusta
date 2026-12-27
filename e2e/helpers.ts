@@ -32,3 +32,27 @@ export async function begin(page: Page) {
 export async function expectFits(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
+
+/** The doctor page starts closed. This opens the other starters and every shared check-in. */
+export async function openAll(page: Page) {
+  for (const name of [/more things? to ask$/, /^(All \d+ check-ins|The check-in)$/]) await page.locator("summary").filter({ hasText: name }).click();
+}
+
+/** Waits until everything stands still, for a test that measures places and sizes. */
+export async function settled(page: Page) {
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect!.getComputedTiming().iterations !== Infinity).length)).toBe(0);
+}
+
+/** Deleting is asked about first. The question slides open, and a tap before it is there does nothing. */
+export async function yesDelete(page: Page) {
+  const yes = page.getByRole("button", { name: "Yes, delete", exact: true });
+  await expect(yes).toBeVisible();
+  // The slide starts a frame or two after the question is there, so nothing may move for ten frames in a row.
+  await page.evaluate(async () => {
+    for (let still = 0; still < 10; still++) {
+      await new Promise(requestAnimationFrame);
+      if (document.getAnimations().some((a) => a.id === "glide")) still = 0;
+    }
+  });
+  await yes.click();
+}

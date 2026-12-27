@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import calendar from "../data/calendar.json";
-import { begin, inNote, start, watchConsole } from "./helpers";
+import { begin, inNote, start, watchConsole, openAll, settled } from "./helpers";
 
 /** Mobile browsers widen the window to fit, so compare with the set viewport width. */
 const overflow = (page: Page) => page.evaluate((w) => document.documentElement.scrollWidth - w, page.viewportSize()!.width);
@@ -37,7 +37,7 @@ test("focus follows the setup steps, a check-in, and the tabs", async ({ page })
   await press(button(page, "Okay"));
   await expect(heading(page, "Saved.")).toBeFocused();
   await press(button(page, "Done"));
-  await expect(heading(page, "How was your Sunday mass?")).toBeFocused();
+  await expect(heading(page, "Nothing to ask right now. I'm here.")).toBeFocused();
 
   for (const [tab, title] of [
     ["My notes", "What Dr. Lim will see"],
@@ -55,7 +55,7 @@ test("focus follows the setup steps, a check-in, and the tabs", async ({ page })
 test("focus is kept when a note is removed, restored, edited or skipped", async ({ page }) => {
   await start(page);
   await press(button(page, "Skip this check-in"));
-  await expect(heading(page, "How was your Sunday mass?")).toBeFocused();
+  await expect(heading(page, "Nothing to ask right now. I'm here.")).toBeFocused();
   await press(page.getByRole("link", { name: "My notes" }));
   const note = page.getByRole("region", { name: "Family dinner" });
   await press(button(note, "Family dinner"));
@@ -63,21 +63,21 @@ test("focus is kept when a note is removed, restored, edited or skipped", async 
   await expect(button(note, "Undo")).toBeFocused();
   await press(button(note, "Undo"));
   await expect(note.getByRole("heading")).toBeFocused();
-  for (const end of ["Save", "Cancel"]) {
+  for (const end of ["Save", "Back"]) {
     await press(button(note, "Edit"));
     await press(button(note, end));
     await expect(note.getByRole("heading")).toBeFocused();
   }
   const about = page.getByRole("region", { name: "Anything else you want Dr. Lim to know?" });
   await press(button(about, "Add something"));
-  await press(button(about, "Cancel"));
+  await press(button(about, "Back"));
   await expect(about.getByRole("heading")).toBeFocused();
 });
 
 test("focus follows the questionnaire and the safety screen", async ({ page }) => {
   await start(page);
   await press(button(page, "Good"));
-  await press(page.getByRole("link", { name: "Answer now" }));
+  await press(page.getByRole("link", { name: "Answer", exact: true }));
   await expectHeading(page, "Two questions");
   const question = page.getByRole("region", { name: "Question" }).getByRole("heading");
   await press(button(page, "Several days"));
@@ -90,6 +90,7 @@ test("focus follows the questionnaire and the safety screen", async ({ page }) =
   await expect(page.getByRole("status").filter({ hasText: "Saved" })).toHaveCount(1);
 
   await press(page.getByRole("link", { name: "Back to check-in" }));
+  await button(page, "Check in anyway").click();
   await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await press(button(page, "Hard"));
@@ -189,6 +190,7 @@ test("the longest notes print compactly, with nothing cut", async ({ page, brows
   await button(page, /^Approve and send/).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   await page.goto("/doctor");
+  await openAll(page);
   const tap = page.getByRole("region", { name: "All shared check-ins" });
   await expect(tap.getByRole("listitem")).toHaveCount(calendar.length);
   const pdf = await page.pdf({ format: "A4", margin, path: info.outputPath("long.pdf") });
@@ -239,6 +241,7 @@ const clean = { spills: 0, overlaps: 0 };
 
 test("home holds together at 200% text", async ({ page }) => {
   const check = async (state: string) => {
+    await settled(page);
     expect(await overflow(page), state).toBeLessThanOrEqual(0);
     const week = page.getByRole("list", { name: "This week" });
     expect(await collisions(week.getByRole("listitem")), `week, ${state}`).toEqual(clean);

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans } from "next/font/google";
 import { FocusKeeper } from "@/components/focus";
+import { TextMotion } from "@/components/text-motion";
 import "./globals.css";
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-dvh flex-col antialiased print:block">
         {children}
         <FocusKeeper />
+        <TextMotion />
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Tap } from "@/lib/state";
 import { Doodle, type DoodleName } from "./doodle";
+import { Drawn } from "./drawn";
 
 const faces = { good: ["fill-good", "M9 18.5q6 5.5 12 0"], okay: ["fill-okay", "M10 20h10"], hard: ["fill-hard", "M9.5 21.5q5.5-4.5 11 0"] };
 
@@ -33,20 +34,20 @@ export function GoldLines() {
 /** The green top of a page, under a header with `grain`. The lines stay in the room beside the words: `left` and `right` are how wide that room is. */
 export function Band({ left, right = left, className = "", children }: { left: string; right?: string; className?: string; children: ReactNode }) {
   return (
-    <div className={`grain relative overflow-clip bg-deep px-5 pt-3 text-on-deep rounded-b-[28px] ${className}`}>
-      {/* Still, because the check-in brings this back with every question. */}
-      <div aria-hidden="true" className="max-wide:hidden mask-[linear-gradient(transparent,black_45%)] absolute inset-0 [&_path]:animate-none!">
-        <div className={`absolute inset-y-0 left-0 overflow-clip ${left}`}>
+    <div data-band className={`grain relative overflow-clip bg-deep px-5 pt-3 text-on-deep rounded-b-[28px] ${className}`}>
+      {/* The same lines in the same place on every page. They fade out towards the words and the header. */}
+      <Drawn className="max-wide:hidden mask-[linear-gradient(transparent,black_3.5rem)] absolute inset-0 [&_path]:animate-none!">
+        <div className={`absolute inset-y-0 left-0 overflow-clip mask-[linear-gradient(to_left,transparent,black_4rem)] ${left}`}>
           <div className="absolute bottom-0 left-0 h-[820px] w-[390px]">
             <GoldLines />
           </div>
         </div>
-        <div className={`absolute inset-y-0 right-0 overflow-clip ${right}`}>
+        <div className={`absolute inset-y-0 right-0 overflow-clip mask-[linear-gradient(to_right,transparent,black_4rem)] ${right}`}>
           <div className="absolute top-0 right-0 h-[820px] w-[390px]">
             <GoldLines />
           </div>
         </div>
-      </div>
+      </Drawn>
       {children}
     </div>
   );
@@ -66,11 +67,13 @@ export function Stage({ picture, open, children }: { picture: DoodleName; open?:
   );
 }
 
-/** Three thin lines in the top corner of the check-in. They leave when a doctor is connected, whose name sits there. */
+/** Three thin lines in the top corner of the header on a phone. They leave when a doctor is connected, whose name sits there. */
 export function Arcs() {
   return (
-    <svg viewBox="0 0 138 70" aria-hidden="true" className="pointer-events-none absolute top-0 right-0 h-17.5 w-34.5 fill-none stroke-gold opacity-75 wide:hidden [header:has(button)>&]:hidden" strokeWidth={1.4}>
-      <path d="M10 -10C48 40 100 56 148 60M34 -10C66 24 108 36 148 40M58 -10C84 10 116 18 148 20" />
+    <svg viewBox="0 0 138 70" aria-hidden="true" className="gold-lines pointer-events-none absolute top-0 right-0 h-17.5 w-34.5 fill-none stroke-gold opacity-75 wide:hidden [header:has(button)>&]:hidden" strokeWidth={1.4}>
+      {["M10 -10C48 40 100 56 148 60", "M34 -10C66 24 108 36 148 40", "M58 -10C84 10 116 18 148 20"].map((d, i) => (
+        <path key={d} d={d} pathLength={1} strokeDasharray={1} style={n(i)} />
+      ))}
     </svg>
   );
 }

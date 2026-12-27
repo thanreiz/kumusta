@@ -1,6 +1,6 @@
 // specs/end-to-end.md, acceptance 1 and 3: one device, one visit to /demo, then only what is on screen.
 import { expect, test, type Page } from "@playwright/test";
-import { begin, expectFits, watchConsole } from "./helpers";
+import { begin, expectFits, watchConsole, openAll, yesDelete } from "./helpers";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 /** A main button may be built as a link. */
@@ -47,7 +47,7 @@ test("check in, approve, read, finish and come back to the demo", async ({ page 
   await approveAndOpenDoctor(page);
 
   await next(page, "Finish consult").click();
-  await button(page, "Yes, delete").click(); // deleting is asked about first
+  await yesDelete(page); // deleting is asked about first
   await expect(page.getByText("Consult finished.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toHaveCount(0);
   await expectFits(page);
@@ -66,12 +66,13 @@ test("a check-in Ana starts herself reaches the week, My notes and the doctor", 
   await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill(line);
   await button(page, "Hard").click();
-  await expect(page.getByRole("heading", { name: "Saved." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your day was hard." })).toBeVisible();
   await expect(page.getByRole("list", { name: "This week" }).getByRole("listitem").last()).toContainText("Hard");
 
   await next(page, toNotes).click();
   await expect(page.getByRole("region", { name: "Quick check-in" })).toContainText(line);
   await approveAndOpenDoctor(page);
+  await openAll(page);
   await expect(page.getByRole("region", { name: "All shared check-ins" }).getByRole("listitem").filter({ hasText: line })).toHaveCount(1);
   expect(errors).toEqual([]);
 });

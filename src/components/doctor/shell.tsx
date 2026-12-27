@@ -11,7 +11,6 @@ import { consultAt } from "@/lib/notes";
 import { DOCTOR, PATIENT } from "@/lib/session-types";
 import type { Approval, AppState } from "@/lib/state";
 import { formatWhen } from "@/lib/time";
-import { cameUp } from "./patient";
 
 const labels = { invited: "Invited", connected: "Connected, no notes yet", ready: "Notes ready" };
 
@@ -34,7 +33,7 @@ type Props = {
   state: AppState;
   title: string;
   step?: string;
-  /** Set: the top shows the check-in counts, what came up and Print. */
+  /** Set: the top shows the check-in counts and Print. */
   approval?: Approval | null;
   children: ReactNode;
 };
@@ -44,11 +43,10 @@ export function Shell({ current, care, state, title, step, approval = null, chil
   const { alerts, requests } = staffLogs(care, state);
   const logged = alerts.length + requests.length;
   const now = status(care, state);
-  const found = approval ? cameUp(approval) : [];
   const print = "print:rounded-none print:bg-transparent print:p-0 print:text-ink";
   return (
     <div className="flex flex-1 flex-col print:block">
-      <Band left="w-[calc(50%-35rem)] mask-[linear-gradient(to_right,black_30%,transparent)]" right="w-[calc(50%-18rem)]" className={`pb-22 wide:pt-4 wide:pb-25 ${print}`}>
+      <Band left="w-[calc(50%-35rem)]" right="w-[calc(50%-19.25rem)]" className={`pb-22 wide:pt-4 wide:pb-25 ${print}`}>
         <div className="relative mx-auto max-w-[68rem] wrap-anywhere">
           <div className="no-print flex items-center justify-between gap-2">
             <Link href="/tour" aria-label="Kumusta, how it works" className="flex min-h-11 min-w-11 items-center gap-2 text-[0px] leading-none font-semibold tracking-[-0.015em] wide:text-[1.625rem]">
@@ -80,7 +78,7 @@ export function Shell({ current, care, state, title, step, approval = null, chil
             <div className="flex flex-wrap items-center gap-2 text-sm wide:max-w-[38rem] wide:justify-end print:text-ink">
               <p className="hidden font-semibold print:block">{PATIENT} ·</p>
               {current === "patient" ? (
-                <p className={`${topTag} print:p-0`}>
+                <p className={`${topTag} print:bg-transparent print:p-0`}>
                   <Icon name="consult" className="size-4.5 print:hidden" />
                   {formatWhen(consultAt)}
                 </p>
@@ -89,7 +87,7 @@ export function Shell({ current, care, state, title, step, approval = null, chil
                 {now}
               </p>
               {approval ? (
-                <p className={`${topTag} print:p-0`}>
+                <p className={`${topTag} print:bg-transparent print:p-0`}>
                   {approval.entries.length} check-ins shared · {approval.removedCount} withheld
                 </p>
               ) : null}
@@ -101,13 +99,6 @@ export function Shell({ current, care, state, title, step, approval = null, chil
               ) : null}
             </div>
           </div>
-          {found.length ? (
-            <section aria-label="What came up" className="no-print mt-3 text-sm text-on-deep-muted">
-              <p>
-                Came up: <span className="font-semibold text-on-deep">{found.join(", ")}</span>
-              </p>
-            </section>
-          ) : null}
         </div>
       </Band>
       <main className="relative mx-auto -mt-17 flex w-full min-w-0 max-w-[70rem] flex-1 flex-col gap-4 px-4 pb-8 wide:-mt-19 print:mt-0 print:block print:p-0">{children}</main>

@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MoodFace, Stage } from "@/components/art";
 import { DemoNext } from "@/components/demo-next";
+import { Ease } from "@/components/ease";
+import { EntryText, entryLine } from "@/components/entry-row";
+import { FaceChoice, faceGrid } from "@/components/face-choice";
 import { Heading, focusOn } from "@/components/focus";
 import { Icon } from "@/components/icon";
 import { PageTop, topTag } from "@/components/page-top";
-import { Button, IconHeading, buttonClass, fieldClass } from "@/components/ui";
+import { Button, IconHeading, buttonClass, unfold } from "@/components/ui";
 import { words } from "@/components/week-strip";
+import { WriteField } from "@/components/write-field";
 import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
 import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, sendStatus, setAbout, setTopic, shareable } from "@/lib/notes";
@@ -69,6 +73,39 @@ const shut = "invisible transition-[visibility] duration-300";
 
 const titleOf = (entry: Entry) => eventById(entry.eventId)?.title ?? "Check-in";
 
+/** A part that folds away, and back, so what is below follows. */
+function Fold({ open, className = "", as: Box = "div", children }: { open: boolean; className?: string; as?: "div" | "li"; children: ReactNode }) {
+  return (
+    <Box className={`fold ${className}`} data-open={open || undefined} data-gone={!open || undefined}>
+      <div inert={!open} className={open ? "" : shut}>
+        {children}
+      </div>
+    </Box>
+  );
+}
+
+/** The list, and also what was taken out of it while the screen was up, in its old place, so its row can fold away. */
+function useLeaving<T>(items: T[], id: (item: T) => string) {
+  const [seen, setSeen] = useState({ items, all: items });
+  if (seen.items !== items) {
+    const all = [...items];
+    seen.all.forEach((old, i) => {
+      if (!items.some((x) => id(x) === id(old))) all.splice(i, 0, old);
+    });
+    setSeen({ items, all });
+  }
+  return seen.all.map((item) => ({ item, key: id(item), here: items.some((x) => id(x) === id(item)) }));
+}
+
+/** The pressed button is about to fold away. Focus goes to the next one that stays, or to the heading of what stays. */
+function leaveRow(button: HTMLElement) {
+  const list = button.closest("section")!;
+  const next = [...list.querySelectorAll<HTMLElement>("li:not([data-gone]) button")].find((b) => b !== button);
+  // With the last muted topic the whole card goes, so then it is the first heading of the column.
+  const card = list.getAttribute("aria-label") === "Never bring up" ? list.closest("[data-column]")! : list;
+  focusOn(next ?? card.querySelector<HTMLElement>("h2")!);
+}
+
 /** One row. Tapping it shows what can be done with that note. */
 function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isTopic: boolean }) {
   const [open, setOpen] = useState(false);
@@ -103,89 +140,76 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
       <div className="fold" data-open={!removed || undefined}>
         <div inert={removed} className={removed ? shut : ""}>
           <div className={`transition-colors duration-200 ${open ? "bg-bg" : ""}`}>
-            <div className={`relative flex gap-3 px-4.5 py-3 ${open ? "" : "items-center hover:bg-bg"}`}>
-              <MoodFace tap={entry.tap} className="size-10" />
-              <div className="flex min-w-0 flex-1 flex-col wrap-anywhere">
-                {/* The whole row is the button. */}
-                <h3 className="leading-snug!">
-                  <button type="button" aria-expanded={open} className="text-left font-semibold after:absolute after:inset-0" onClick={() => setOpen(!open)}>
-                    {title}
-                  </button>
-                </h3>
-                <p className="-order-1 text-xs text-muted">
-                  {formatDay(entry.at)}, {words[entry.tap]}
-                </p>
-                {entry.line && draft === null ? <p className={`text-[0.9375rem] leading-snug ${open ? "mt-0.5" : "truncate text-muted"}`}>{entry.line}</p> : null}
+            {/* The line shows in full when the row opens, and leaves while it is edited. */}
+            <Ease>
+              <div className={`@container relative flex gap-3 px-4.5 py-3 ${open ? "" : "hover:bg-bg"}`}>
+                <MoodFace tap={entry.tap} className="size-10 shrink-0 @max-[16rem]:hidden" />
+                <EntryText
+                  at={entry.at}
+                  tap={entry.tap}
+                  title={
+                    <h3 className="leading-snug!">
+                      {/* The whole row is the button. */}
+                      <button type="button" aria-expanded={open} className="text-left font-semibold after:absolute after:inset-0" onClick={() => setOpen(!open)}>
+                        {title}
+                      </button>
+                    </h3>
+                  }
+                >
+                  {entry.line && draft === null ? <p className={`${entryLine} ${open ? "" : "truncate text-muted"}`}>{entry.line}</p> : null}
+                </EntryText>
+                {isTopic ? <Icon name="star" filled className="size-5 shrink-0 self-center text-accent" /> : null}
+                <Icon name="chevron" className={`size-4.5 shrink-0 self-center text-muted transition-transform duration-300 ease-out ${open ? "-rotate-90" : "rotate-90"}`} />
               </div>
-              {isTopic ? <Icon name="star" filled className="size-5 text-accent" /> : null}
-              <Icon name="chevron" className={`size-4.5 text-muted transition-transform duration-300 ease-out ${open ? "mt-3 -rotate-90" : "rotate-90"}`} />
-            </div>
+            </Ease>
             <div className="fold" data-open={open || undefined}>
               <div inert={!open} className={open ? "" : shut}>
-                {draft === null ? (
-                  <div className="grid grid-cols-2 gap-2 px-4.5 pb-4 wide:flex wide:pl-17.5">
-                    <button
-                      type="button"
-                      aria-pressed={isTopic}
-                      className={`${pill} col-span-2 ${isTopic ? "bg-gold-soft text-ink" : "bg-accent text-on-accent hover:bg-accent-strong"}`}
-                      onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}
-                    >
-                      <Icon key={String(isTopic)} name="star" filled={isTopic} className="size-4.5 transition duration-400 ease-out starting:-rotate-70 starting:scale-60" />
-                      Talk about this first
-                    </button>
-                    <button type="button" className={lightPill} onClick={() => setDraft({ line: entry.line ?? "", tap: entry.tap })}>
-                      <Icon name="edit" className="size-4.5" />
-                      Edit
-                    </button>
-                    <button type="button" className={lightPill} onClick={() => update((s) => removeEntry(s, entry.eventId))}>
-                      <Icon name="trash" className="size-4.5" />
-                      Remove
-                    </button>
-                  </div>
-                ) : (
-                  <div className="rises px-4.5 pb-4">
-                    <div role="group" aria-label="How it felt" className="mb-2 grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
-                      {taps.map((tap) => (
-                        <button
-                          key={tap}
-                          type="button"
-                          aria-pressed={draft.tap === tap}
-                          className={`flex min-h-11 flex-col items-center gap-1 rounded-2xl py-2 text-sm font-semibold transition-colors duration-200 ${draft.tap === tap ? "bg-accent text-on-accent" : "bg-surface"}`}
-                          onClick={() => setDraft({ ...draft, tap })}
-                        >
-                          <MoodFace tap={tap} className="size-9" />
-                          {words[tap]}
-                        </button>
-                      ))}
+                {/* Inside the fold, which takes its height from here once it is open. */}
+                <Ease>
+                  {draft === null ? (
+                    <div className="grid grid-cols-2 gap-2 px-4.5 pb-4 wide:flex wide:pl-17.5">
+                      <button
+                        type="button"
+                        aria-pressed={isTopic}
+                        className={`${pill} col-span-2 ${isTopic ? "bg-gold-soft text-ink" : "bg-accent text-on-accent hover:bg-accent-strong"}`}
+                        onClick={() => update((s) => setTopic(s, isTopic ? null : entry.eventId))}
+                      >
+                        <Icon key={String(isTopic)} name="star" filled={isTopic} className="size-4.5 transition duration-400 ease-out starting:-rotate-70 starting:scale-60" />
+                        Talk about this first
+                      </button>
+                      <button type="button" className={lightPill} onClick={() => setDraft({ line: entry.line ?? "", tap: entry.tap })}>
+                        <Icon name="edit" className="size-4.5" />
+                        Edit
+                      </button>
+                      <button type="button" className={lightPill} onClick={() => update((s) => removeEntry(s, entry.eventId))}>
+                        <Icon name="trash" className="size-4.5" />
+                        Remove
+                      </button>
                     </div>
-                    <label htmlFor={`edit-${entry.eventId}`} className="text-sm">
-                      Edit your line
-                    </label>
-                    <textarea
-                      id={`edit-${entry.eventId}`}
-                      autoFocus
-                      rows={3}
-                      maxLength={MAX_LINE}
-                      value={draft.line}
-                      onChange={(e) => setDraft({ ...draft, line: e.target.value })}
-                      className={`mt-2 ${fieldClass}`}
-                    />
-                    <div className="mt-2">
-                      <Button
-                        className="mr-2"
-                        onClick={() => {
+                  ) : (
+                    <div className="px-4.5 pb-4">
+                      <div role="group" aria-label="How it felt" className={`mb-3 ${faceGrid}`}>
+                        {taps.map((tap) => (
+                          <FaceChoice key={tap} size="small" tap={tap} chosen={draft.tap} onClick={() => setDraft({ ...draft, tap })} />
+                        ))}
+                      </div>
+                      <WriteField
+                        id={`edit-${entry.eventId}`}
+                        topic={entry.eventId}
+                        label="Edit your line"
+                        rows={3}
+                        max={MAX_LINE}
+                        value={draft.line}
+                        onChange={(line) => setDraft({ ...draft, line })}
+                        onBack={doneEditing}
+                        onSave={() => {
                           update((s) => editLine(s, entry.eventId, draft.line, draft.tap));
                           doneEditing();
                         }}
-                      >
-                        Save
-                      </Button>
-                      <Button variant="quiet" onClick={doneEditing}>
-                        Cancel
-                      </Button>
+                      />
                     </div>
-                  </div>
-                )}
+                  )}
+                </Ease>
               </div>
             </div>
           </div>
@@ -199,51 +223,46 @@ function About({ text }: { text: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <section aria-label="Anything else you want Dr. Lim to know?" className={card}>
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <IconHeading icon="quote">Anything else you want Dr. Lim to know?</IconHeading>
+      {/* The heading too: without its button it can take one line less. */}
+      <Ease>
+        {/* With large letters the button goes under the words instead of squeezing them. */}
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+          <IconHeading icon="quote" className="flex-1 basis-40 text-lg">Anything else you want Dr. Lim to know?</IconHeading>
+          {draft === null ? (
+            <button
+              type="button"
+              aria-label={text ? "Edit" : "Add something"}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong transition duration-150 ease-out hover:bg-ring-deep active:scale-96"
+              onClick={() => setDraft(text)}
+            >
+              <Icon name={text ? "edit" : "add"} className="size-5" />
+            </button>
+          ) : null}
+        </div>
         {draft === null ? (
-          <button
-            type="button"
-            aria-label={text ? "Edit" : "Add something"}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong transition duration-150 ease-out hover:bg-ring-deep active:scale-96"
-            onClick={() => setDraft(text)}
-          >
-            <Icon name={text ? "edit" : "add"} className="size-5" />
-          </button>
-        ) : null}
-      </div>
-      {draft === null ? (
-        text ? (
-          <p className="mt-1 wrap-anywhere">{text}</p>
-        ) : null
-      ) : (
-        <>
-          <label htmlFor="edit-about" className="sr-only">
-            Anything else you want Dr. Lim to know?
-          </label>
-          <textarea
-            id="edit-about"
-            autoFocus
-            rows={3}
-            maxLength={MAX_LINE}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            className={`mt-2 ${fieldClass}`}
-          />
-          <Button
-            className="mt-2 mr-2"
-            onClick={() => {
-              update((s) => setAbout(s, draft));
-              setDraft(null);
-            }}
-          >
-            Save
-          </Button>
-          <Button variant="quiet" onClick={() => setDraft(null)}>
-            Cancel
-          </Button>
-        </>
-      )}
+          text ? (
+            <p className="mt-1 wrap-anywhere">{text}</p>
+          ) : null
+        ) : (
+          <div className="mt-2">
+            <WriteField
+              id="edit-about"
+              topic="about"
+              label="Anything else you want Dr. Lim to know?"
+              labelHidden
+              rows={3}
+              max={MAX_LINE}
+              value={draft}
+              onChange={setDraft}
+              onBack={() => setDraft(null)}
+              onSave={() => {
+                update((s) => setAbout(s, draft));
+                setDraft(null);
+              }}
+            />
+          </div>
+        )}
+      </Ease>
     </section>
   );
 }
@@ -271,6 +290,11 @@ function NotesList({ state }: { state: AppState }) {
     focusOn(heading.current!);
   }, [pending]);
   const withheld = state.entries.length - shared.length;
+  // The number stays in its line while that folds away.
+  const [leftOut, setLeftOut] = useState(withheld);
+  if (withheld && withheld !== leftOut) setLeftOut(withheld);
+  const scores = useLeaving(state.scores, (x) => x.id);
+  const muted = useLeaving(state.muted, (t) => t);
   const asked = askYou(starters, shared, state.topicId);
   const byId = new Map(state.entries.map((e) => [e.eventId, e]));
   const topic = state.topicId ? byId.get(state.topicId) : undefined;
@@ -341,25 +365,27 @@ function NotesList({ state }: { state: AppState }) {
       {/* One column on a phone, in the order it is read. On a computer the notes are on the left. */}
       <div className="slides relative mx-auto -mt-17 flex w-full max-w-[70rem] flex-1 flex-col gap-3.5 px-5 pb-5 wide:-mt-19 wide:grid wide:grid-cols-[minmax(0,1fr)_23rem] wide:grid-rows-[auto_1fr] wide:items-start wide:gap-x-5">
         <div className="flex min-w-0 flex-col gap-3.5 wide:row-span-2">
-          <section aria-label="Talk about first" className={`rounded-card p-4.5 shadow-soft ${topic ? "bg-gold-soft" : "bg-card"}`}>
-            <h2 className={`flex items-center gap-2 ${topic ? "text-[0.9375rem] font-semibold!" : "text-lg"}`}>
-              <Icon name="star" filled={Boolean(topic)} className={topic ? "size-5" : "size-5.5 text-accent"} />
-              {topic ? "Talk about this first" : "What do you want to talk about first?"}
-            </h2>
-            {topic ? (
-              <div className="mt-3 flex gap-3.5">
-                <MoodFace tap={topic.tap} className="size-12" />
-                <div className="min-w-0 flex-1 wrap-anywhere">
-                  <p className="text-[1.375rem] leading-snug font-bold tracking-[-0.01em]">{topic.line ? `“${topic.line}”` : titleOf(topic)}</p>
-                  <p className="mt-1.5 text-sm text-muted">
-                    {topic.line ? `${titleOf(topic)}, ` : ""}
-                    {formatDay(topic.at)}, {words[topic.tap]}
-                  </p>
+          <section aria-label="Talk about first" className={`rounded-card p-4.5 shadow-soft transition-colors duration-300 ${topic ? "bg-gold-soft" : "bg-card"}`}>
+            <Ease>
+              <h2 className={`flex items-center gap-2 ${topic ? "text-[0.9375rem] font-semibold!" : "text-lg"}`}>
+                <Icon name="star" filled={Boolean(topic)} className={topic ? "size-5" : "size-5.5 text-accent"} />
+                {topic ? "Talk about this first" : "What do you want to talk about first?"}
+              </h2>
+              {topic ? (
+                <div className="mt-3 flex gap-3.5">
+                  <MoodFace tap={topic.tap} className="size-12" />
+                  <div className="min-w-0 flex-1 wrap-anywhere">
+                    <p className="text-[1.375rem] leading-snug font-bold tracking-[-0.01em]">{topic.line ? `“${topic.line}”` : titleOf(topic)}</p>
+                    <p className="mt-1.5 text-sm text-muted">
+                      {topic.line ? `${titleOf(topic)}, ` : ""}
+                      {formatDay(topic.at)}, {words[topic.tap]}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <p className="mt-1 text-[0.9375rem] text-muted">{rows.length ? "Tap a note below, then “Talk about this first”." : "You have no check-ins yet."}</p>
-            )}
+              ) : (
+                <p className="mt-1 text-[0.9375rem] text-muted">{rows.length ? "Tap a note below, then “Talk about this first”." : "You have no check-ins yet."}</p>
+              )}
+            </Ease>
           </section>
 
           <About text={state.about ?? ""} />
@@ -376,18 +402,19 @@ function NotesList({ state }: { state: AppState }) {
           ))}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3.5">
+        <div data-column className="flex min-w-0 flex-col gap-3.5">
           <section aria-label="What Dr. Lim may ask you" className={card}>
             <IconHeading ref={heading} icon="talk" className="scroll-mt-4 text-lg">
               What Dr. Lim may ask you
             </IconHeading>
-            {asked.length ? (
-              <>
+            <Ease>
+              {asked.length ? (
                 <ul className="mt-1.5">
-                  {asked.map((q) => {
+                  {/* By place, so a new order changes the words and no row jumps. */}
+                  {asked.map((q, i) => {
                     const about = q.id ? byId.get(q.id) : undefined;
                     return (
-                      <li key={q.question} className="flex gap-3 border-t border-line py-3 wrap-anywhere first:border-0">
+                      <li key={i} className="flex gap-3 border-t border-line py-3 wrap-anywhere first:border-0">
                         {about ? <MoodFace tap={about.tap} className="size-8" /> : <Icon name="talk" className="size-8 p-1 text-accent" />}
                         <div className="min-w-0 flex-1">
                           <p className="leading-snug font-semibold">{q.question}</p>
@@ -402,24 +429,31 @@ function NotesList({ state }: { state: AppState }) {
                     );
                   })}
                 </ul>
-                {/* When the exact words are already above, they are not repeated. */}
-                {asked[0].question === starters[0].text ? null : (
-                  <details className="group border-t border-line">
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium text-accent-strong [&::-webkit-details-marker]:hidden">
-                      Exact words Dr. Lim gets
-                      <Icon name="chevron" className="size-4 transition-transform group-open:rotate-90" />
-                    </summary>
-                    <ol className="flex list-decimal flex-col gap-2 pb-2 pl-5 text-sm wrap-anywhere">
-                      {starters.map((s) => (
-                        <li key={s.text}>{s.text}</li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-              </>
-            ) : (
-              <p className="mt-1 text-sm text-muted">No check-ins to share yet.</p>
+              ) : (
+                <p className="mt-1 text-sm text-muted">No check-ins to share yet.</p>
+              )}
+            </Ease>
+            {/* When the exact words are already above, they are not repeated. */}
+            {!asked.length || asked[0].question === starters[0].text ? null : (
+              <details className={`group border-t border-line ${unfold}`}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium text-accent-strong [&::-webkit-details-marker]:hidden">
+                  Exact words Dr. Lim gets
+                  <Icon name="chevron" className="size-4 rotate-90 transition-transform duration-300 ease-out group-open:-rotate-90" />
+                </summary>
+                {/* Another star rewrites these while they are open. */}
+                <Ease>
+                  <ol className="flex list-decimal flex-col gap-2 pb-2 pl-5 text-sm wrap-anywhere">
+                    {starters.map((s) => (
+                      <li key={s.text}>{s.text}</li>
+                    ))}
+                  </ol>
+                </Ease>
+              </details>
             )}
+            {/* With what is sent, not in a card of its own. */}
+            <Fold open={!state.approval && withheld > 0}>
+              {leftOut ? <p className="border-t border-line py-3 text-sm">Left out: {leftOut}. Your doctor sees only the number.</p> : null}
+            </Fold>
             <Link href="/ai-view" className="-mb-2 flex min-h-11 items-center gap-1.5 text-sm text-muted underline underline-offset-4 hover:text-ink">
               <Icon name="shield" className="size-4.5" />
               See which names and places are replaced
@@ -430,51 +464,67 @@ function NotesList({ state }: { state: AppState }) {
             <IconHeading icon="clipboard">Mood questions</IconHeading>
             <p className="mt-0.5 text-sm text-muted">{DOCTOR} sees only the last two totals.</p>
             <ul className="mt-1">
-              {state.scores.map((x) => (
-                <li key={x.id} className="flex items-center justify-between gap-2 text-sm">
-                  PHQ-{x.form}, {formatDay(x.at)}
-                  <button type="button" className={`${pill} -mr-2.5 px-2.5! text-accent hover:bg-accent-soft`} onClick={() => update((s) => deleteScore(s, x.id))}>
-                    <Icon name="trash" className="size-4.5" />
-                    Delete
-                  </button>
-                </li>
+              {scores.map(({ item: x, key, here }) => (
+                <Fold key={key} as="li" open={here}>
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    PHQ-{x.form}, {formatDay(x.at)}
+                    <button
+                      type="button"
+                      className={`${pill} -mr-2.5 px-2.5! text-accent hover:bg-accent-soft`}
+                      onClick={(e) => {
+                        leaveRow(e.currentTarget);
+                        update((s) => deleteScore(s, x.id));
+                      }}
+                    >
+                      <Icon name="trash" className="size-4.5" />
+                      Delete
+                    </button>
+                  </div>
+                </Fold>
               ))}
             </ul>
-            <Link href="/phq" className={`mt-2 w-full ${buttonClass("secondary")}`}>
+            <Link href="/phq?from=notes" className={`mt-2 w-full ${buttonClass("secondary")}`}>
               Answer the short check
             </Link>
           </section>
 
-          {state.muted.length ? (
-            <section aria-label="Never bring up" className={card}>
-              <IconHeading icon="mute">Never bring up</IconHeading>
-              <p className="mt-0.5 text-sm text-muted">I won&apos;t ask about these, and their check-ins are not sent.</p>
-              <ul className="mt-1">
-                {state.muted.map((t) => (
-                  <li key={t} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="first-letter:capitalize">{t}</span>
-                    <button type="button" className={`${pill} -mr-2.5 px-2.5! text-accent hover:bg-accent-soft`} onClick={() => update((s) => unmute(s, t))}>
-                      <Icon name="undo" className="size-4.5" />
-                      Undo
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {muted.length ? (
+            // The margins cancel the gap of the column once it is folded away.
+            <Fold open={state.muted.length > 0} className="-mt-3.5">
+              <section aria-label="Never bring up" className={`mt-3.5 ${card}`}>
+                <IconHeading icon="mute">Never bring up</IconHeading>
+                <p className="mt-0.5 text-sm text-muted">I won&apos;t ask about these, and their check-ins are not sent.</p>
+                <ul className="mt-1">
+                  {muted.map(({ item: t, key, here }) => (
+                    <Fold key={key} as="li" open={here}>
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="first-letter:capitalize">{t}</span>
+                        <button
+                          type="button"
+                          className={`${pill} -mr-2.5 px-2.5! text-accent hover:bg-accent-soft`}
+                          onClick={(e) => {
+                            leaveRow(e.currentTarget);
+                            update((s) => unmute(s, t));
+                          }}
+                        >
+                          <Icon name="undo" className="size-4.5" />
+                          Undo
+                        </button>
+                      </div>
+                    </Fold>
+                  ))}
+                </ul>
+              </section>
+            </Fold>
           ) : null}
 
-          {!state.approval && (withheld || !open) ? (
+          {!state.approval && !open ? (
             <section aria-label="Send to your doctor" className={card}>
-              {withheld ? <p className="text-sm">Left out: {withheld}. Your doctor sees only the number.</p> : null}
-              {open ? null : (
-                <>
-                  <div className={withheld ? "mt-2" : undefined}>{approveButton}</div>
-                  <p className="mt-2 text-sm text-muted">You can send this from {formatWhen(reviewFrom())}.</p>
-                  <Button variant="secondary" className="mt-2 w-full px-3!" onClick={() => update((s) => ({ ...s, now: reviewFrom() }))}>
-                    Jump to the evening before
-                  </Button>
-                </>
-              )}
+              {approveButton}
+              <p className="mt-2 text-sm text-muted">You can send this from {formatWhen(reviewFrom())}.</p>
+              <Button variant="secondary" className="mt-2 w-full px-3!" onClick={() => update((s) => ({ ...s, now: reviewFrom() }))}>
+                Jump to the evening before
+              </Button>
             </section>
           ) : null}
           {state.approval || state.everSent ? (

@@ -32,7 +32,7 @@ export default function Inbox() {
     <>
       <BrandBar />
       <Screen title="Inbox" intro={PATIENT_EMAIL}>
-        <p className="rounded-btn bg-accent-soft px-4 py-2 text-sm">This inbox is inside Kumusta. Nothing was emailed.</p>
+        <p className="rounded-card bg-accent-soft px-4 py-3 text-sm">This inbox is inside Kumusta. Nothing was emailed.</p>
         {invite === undefined ? (
           <p role="status" className="text-center text-muted">
             One moment…
@@ -48,7 +48,7 @@ export default function Inbox() {
               type="button"
               aria-expanded={open}
               onClick={() => setOpen(!open)}
-              className="flex min-h-16 w-full items-center gap-3 rounded-card bg-card p-4 text-left transition duration-150 ease-out active:scale-98"
+              className="flex min-h-16 w-full items-center gap-3 rounded-card bg-card p-4 text-left transition duration-150 ease-out active:scale-98 wide:p-5"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong @max-[15rem]/screen:hidden">
                 <Icon name="mail" />
@@ -57,24 +57,26 @@ export default function Inbox() {
                 <span className="block text-xs text-muted">Kumusta</span>
                 <span className="block font-semibold">{subject}</span>
               </span>
-              <Icon name="chevron" className={`size-5 text-muted ${open ? "rotate-90" : ""}`} />
+              <Icon name="chevron" className={`size-5 text-muted transition-transform duration-300 ease-out ${open ? "-rotate-90" : "rotate-90"}`} />
             </button>
-            {open ? (
-              <Card label="Email">
-                <p className="text-xs text-muted">From: Kumusta</p>
-                <h2 className="text-lg">{subject}</h2>
-                <p className="mt-3 text-sm">
-                  Hi {PATIENT}, your E-Konsulta consult with {DOCTOR} is on {formatWhen(consultAt)}. {DOCTOR} invites you to share how your days are going before then. {DOCTOR} only sees what you approve. Don&apos;t know {DOCTOR}? Ignore this.
-                </p>
-                {/* A full page load, so /join reads the code after the # at once. */}
-                <a
-                  href={`/join#i=${invite}`}
-                  className={`mt-4 w-full ${buttonClass("primary")}`}
-                >
-                  Open Kumusta
-                </a>
-              </Card>
-            ) : null}
+            <div className="fold" data-open={open || undefined} inert={!open}>
+              <div>
+                <Card label="Email">
+                  <p className="text-xs text-muted">From: Kumusta</p>
+                  <h2 className="mt-1 text-lg">{subject}</h2>
+                  <p className="mt-4 text-sm">
+                    Hi {PATIENT}, your E-Konsulta consult with {DOCTOR} is on {formatWhen(consultAt)}. {DOCTOR} invites you to share how your days are going before then. {DOCTOR} only sees what you approve. Don&apos;t know {DOCTOR}? Ignore this.
+                  </p>
+                  {/* A full page load, so /join reads the code after the # at once. */}
+                  <a
+                    href={`/join#i=${invite}`}
+                    className={`mt-4 w-full ${buttonClass("primary")}`}
+                  >
+                    Open Kumusta
+                  </a>
+                </Card>
+              </div>
+            </div>
           </>
         )}
       </Screen>

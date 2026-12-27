@@ -13,7 +13,7 @@ test("remove with undo, mark a topic, send the evening before", async ({ page })
   await inNote(mrt, "Remove");
   await expect(page.getByText("Left out: 1.")).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText(/Left out:/)).toHaveCount(0);
+  await expect(page.getByText(/Left out:/)).toBeHidden();
   await inNote(mrt, "Remove");
 
   await inNote(page.getByRole("region", { name: "Family dinner" }), "Talk about this first");

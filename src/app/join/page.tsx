@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Doodle } from "@/components/doodle";
 import { BAD_INVITE } from "@/components/doctor-link";
+import { Ease } from "@/components/ease";
 import { HotlineBanner } from "@/components/hotline";
 import { Icon } from "@/components/icon";
 import { BrandBar } from "@/components/nav";
@@ -64,7 +65,7 @@ export default function Join() {
   /** An answer with nothing to decide. */
   const note = (text: string, more?: React.ReactNode) => (
     <Card>
-      <div className="flex flex-col items-center gap-3 text-center">
+      <div className="flex flex-col items-center gap-4 text-center">
         <Doodle name="laying" />
         <p role="status">{text}</p>
         {more}
@@ -77,53 +78,54 @@ export default function Join() {
     <>
       <BrandBar />
       <Screen title="Invitation">
-        {mine ? (
-          note(`You're connected to ${mine.doctor}.`)
-        ) : invite && declined === invite ? (
-          note("Okay. Nothing was shared.")
-        ) : !reply ? (
-          <p role="status" className="text-center text-muted">
-            One moment…
-          </p>
-        ) : reply.status === "ended" ? (
-          note(BAD_INVITE)
-        ) : reply.status === "unavailable" ? (
-          note(
-            "We can't check this invitation right now. Please try again soon.",
-            <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
-              <Icon name="retry" className="size-5" />
-              Try again
-            </Button>,
-          )
-        ) : (
-          <Card label="Invitation">
-            <Doodle name="laying" />
-            <p className="mt-3 text-center text-lg">
-              {reply.doctor} invited you to Kumusta, to share check-ins before your consult. {reply.doctor} only sees what you approve.
+        <Ease>
+          {mine ? (
+            note(`You're connected to ${mine.doctor}.`)
+          ) : invite && declined === invite ? (
+            note("Okay. Nothing was shared.")
+          ) : !reply ? (
+            <p role="status" className="text-center text-muted">
+              One moment…
             </p>
-            <div className="mt-4 flex flex-col gap-2">
-              <Button
-                onClick={() => {
-                  // The patient pages join once consent is given.
-                  setStored(PENDING_KEY, invite!);
-                  router.push("/");
-                }}
-              >
-                Accept
-              </Button>
-              <Button
-                variant="secondary"
-               
-                onClick={() => {
-                  setStored(PENDING_KEY, null);
-                  setDeclined(invite!);
-                }}
-              >
-                Not now
-              </Button>
-            </div>
-          </Card>
-        )}
+          ) : reply.status === "ended" ? (
+            note(BAD_INVITE)
+          ) : reply.status === "unavailable" ? (
+            note(
+              "We can't check this invitation right now. Please try again soon.",
+              <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
+                <Icon name="retry" className="size-5" />
+                Try again
+              </Button>,
+            )
+          ) : (
+            <Card label="Invitation">
+              <Doodle name="laying" />
+              <p className="mt-4 text-center text-lg">
+                {reply.doctor} invited you to Kumusta, to share check-ins before your consult. {reply.doctor} only sees what you approve.
+              </p>
+              <div className="mt-4 flex flex-col gap-2">
+                <Button
+                  onClick={() => {
+                    // The patient pages join once consent is given.
+                    setStored(PENDING_KEY, invite!);
+                    router.push("/");
+                  }}
+                >
+                  Accept
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setStored(PENDING_KEY, null);
+                    setDeclined(invite!);
+                  }}
+                >
+                  Not now
+                </Button>
+              </div>
+            </Card>
+          )}
+        </Ease>
       </Screen>
       <HotlineBanner />
     </>

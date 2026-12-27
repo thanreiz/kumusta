@@ -28,13 +28,23 @@ export function nextQuietDay(s: AppState): string {
   return atHour(dayKey(new Date(at).toISOString()), 20);
 }
 
-/** The one thing to ask about: the latest event that ended in the past day and is still open, or a day that had none. */
-export function duePrompt(s: AppState): CalEvent | null {
+/** What ended in the past day and has no answer yet, the latest first. */
+export function openEvents(s: AppState): CalEvent[] {
   const now = Date.parse(s.now);
-  const open = events.filter(
-    (e) => ended(e, s.now) && now - Date.parse(e.end) < DAY && !isMuted(s, e.id) && !s.skipped.includes(e.id) && !s.entries.some((x) => x.eventId === e.id),
-  );
-  return open.sort((a, b) => Date.parse(b.end) - Date.parse(a.end))[0] ?? quietDay(s);
+  return events
+    .filter((e) => ended(e, s.now) && now - Date.parse(e.end) < DAY && !isMuted(s, e.id) && !s.skipped.includes(e.id) && !s.entries.some((x) => x.eventId === e.id))
+    .sort((a, b) => Date.parse(b.end) - Date.parse(a.end));
+}
+
+/**
+ * The one thing to ask about: the latest event, or a day that had none. After an answer or a skip,
+ * nothing from before it is asked, so a busy day is not one question after another. Those wait in a list.
+ */
+export function duePrompt(s: AppState): CalEvent | null {
+  const latest = openEvents(s)[0];
+  if (!latest) return quietDay(s);
+  const handled = events.filter((e) => ended(e, s.now) && (s.skipped.includes(e.id) || s.entries.some((x) => x.eventId === e.id)));
+  return handled.some((e) => Date.parse(e.end) >= Date.parse(latest.end)) ? null : latest;
 }
 
 export function nextEvent(s: AppState): CalEvent | null {
@@ -52,14 +62,16 @@ export function endOfDay(s: AppState): CalEvent[] {
 
 export const markAsked = (s: AppState): AppState => ({ ...s, asked: [...s.asked, ...endOfDay(s).map((e) => e.id)] });
 
-/** The event picked from the end-of-day card. It is still asked after a reload, on the same day. */
+/** The event the patient picked from a list. It is still asked after a reload, on the same day. */
 export function revisited(s: AppState): CalEvent | null {
   const event = s.revisit ? eventById(s.revisit) : undefined;
-  if (!event || !ended(event, s.now) || dayKey(event.end) !== dayKey(s.now) || isMuted(s, event.id)) return null;
+  if (!event || !ended(event, s.now) || isMuted(s, event.id)) return null;
+  // Last night's dinner can be picked this morning too.
+  if (dayKey(event.end) !== dayKey(s.now) && !openEvents(s).includes(event)) return null;
   return s.entries.some((e) => e.eventId === event.id) ? null : event;
 }
 
-export const pickSkipped = (s: AppState, eventId: string): AppState => ({ ...markAsked(s), revisit: eventId });
+export const pickEvent = (s: AppState, eventId: string): AppState => ({ ...markAsked(s), revisit: eventId });
 
 /** The calendar events that would be asked about if the clock stood at their end. */
 export const askableEvents = (s: AppState) => events.filter((e) => duePrompt({ ...s, now: e.end })?.id === e.id);
@@ -100,6 +112,9 @@ export function addLine(s: AppState, eventId: string, line: string): AppState {
   const entries = s.entries.map((e) => (e.eventId === eventId ? { eventId, tap: e.tap, at: e.at, ...(text ? { line: text } : {}) } : e));
   return raise({ ...s, entries, approval: null }, classify(text), eventId);
 }
+
+/** Words left behind without saving them are still checked for risk. Saved words were checked already, and one safety screen is enough. */
+export const leaveLine = (s: AppState, eventId: string, typed: string): AppState => (s.crisis || !s.consentAt ? s : raise(s, classify(typed), eventId));
 
 /** X: nothing is saved, but any words already typed are still checked for risk. */
 export function skipEvent(s: AppState, eventId: string, typed = ""): AppState {

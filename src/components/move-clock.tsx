@@ -19,13 +19,13 @@ export function MoveClock() {
   return (
     <section className="rounded-card bg-card p-5">
       <h2 className="text-lg">Try another time of day</h2>
-      <p className="mt-1 text-muted">Now it is {formatWhen(state.now)} for Ana.</p>
-      <div className="mt-3 grid gap-3 wide:grid-cols-2 wide:items-end">
+      <p className="mt-2 text-muted">Now it is {formatWhen(state.now)} for Ana.</p>
+      <div className="mt-4 grid gap-3 wide:grid-cols-2 wide:items-end">
         <div>
           <label className="text-sm" htmlFor="jump">
             Jump to the end of an event
           </label>
-          <select id="jump" className={`mt-1 ${fieldClass}`} value="" onChange={(e) => e.target.value && jump(e.target.value)}>
+          <select id="jump" className={`mt-2 ${fieldClass}`} value="" onChange={(e) => e.target.value && jump(e.target.value)}>
             <option value="">{askable.length ? "Choose an event" : "No event left to ask about"}</option>
             {askable.map((e) => (
               <option key={e.id} value={e.end}>

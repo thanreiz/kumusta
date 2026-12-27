@@ -1,5 +1,7 @@
 # Dr. Lim's side, redesigned
 
+The layout is now in `doctor-summary.md`.
+
 A doctor with two minutes sees what to ask and why, first, in the same look as My notes and Learned. Replaces the design part of `doctor-page.md`; its rules stay.
 
 - Green top on every doctor and staff page: one title that says where things stand, with the visit, the status and what was shared as small tags. No side panel.

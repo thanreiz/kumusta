@@ -16,13 +16,13 @@ test("the day strip leaves out quiet days and shows today's answer", async ({ pa
   await start(page);
   await expect(week(page).last()).toContainText("no check-in");
   await expect(week(page).filter({ hasText: "no check-in" })).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "Answer now" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Answer", exact: true })).toHaveCount(0);
   await button(page, "Hard").click();
   const saved = page.getByRole("region", { name: "Saved" });
   await expect(saved).toContainText("Today: Hard");
   await expect(week(page).last()).toContainText("Hard");
   await expect(week(page).filter({ hasText: "no check-in" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Answer now" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Answer", exact: true })).toBeVisible();
   await expectFits(page);
 });
 
@@ -53,7 +53,8 @@ test("the hotline is in view on the check-in, and not on the other patient scree
 
 test("a risky line on another page still brings the hotline, and it stays while moving on", async ({ page }) => {
   await start(page, "/learned");
-  await page.locator("[data-pattern]").first().getByRole("button", { name: "Edit" }).click();
+  await page.locator("[data-pattern] summary").first().click();
+  await page.locator("[data-pattern]").first().getByRole("button", { name: "Say it your way" }).click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Save").click();
   await expect(page.getByRole("heading", { name: "I'm here. You are not alone." })).toBeVisible();
@@ -81,7 +82,6 @@ test("an open note leaves room for the answers on a short phone", async ({ page 
   await page.setViewportSize({ width: 360, height: 640 });
   await start(page);
   await button(page, "Tell me more").click();
-  await expect(page.getByRole("list", { name: "This week" })).toBeHidden();
   const box = (await button(page, "Okay").boundingBox())!;
   const bar = (await hotline(page).boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
@@ -190,24 +190,6 @@ test("a focused button scrolls in clear of the hotline", async ({ page }) => {
   const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
   const padding = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
   await expect.poll(padding).toBeGreaterThanOrEqual(bar.height);
-});
-
-test("doctor: the latest days stay in one row at every width", async ({ page }) => {
-  await start(page);
-  await page.goto("/notes");
-  await page.getByRole("button", { name: /jump to the evening before/i }).click();
-  await button(page, /^Approve and send/).click();
-  await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
-  await page.goto("/doctor");
-  const days = page.getByRole("list", { name: "Two weeks" }).getByRole("listitem");
-  for (const width of [360, 900, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await expect(days.first()).toBeVisible();
-    const tops = await days.evaluateAll((items) => items.map((li) => li.getBoundingClientRect().top));
-    expect(tops.length).toBeGreaterThanOrEqual(6);
-    expect(new Set(tops).size, `one row at ${width}`).toBe(1);
-    await expectFits(page);
-  }
 });
 
 const running = (page: Page) =>

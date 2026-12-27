@@ -6,7 +6,7 @@ Replaces `specs/lantern-look.md`. The approved design is the mockup "Kumusta car
 
 - **Green screens** (`Stage`): the opener, "Sent" and "Consult finished". Gold lines draw themselves, then one hand-drawn picture rises in (see `brand/brand-guide.md`).
 - **Every other screen** is white with grey cards (`bg-card`). A card has no shadow and no border. White tiles sit inside a card only for answers.
-- **Check-in**: green curved header, greeting, day strip, then one card with the question and three faces. A tap marks the face, and a dot flies to today's place in the strip. A day in the strip opens what was said that day.
+- **Check-in**: green curved header, greeting, day strip, then one card with the question and three faces. A tap marks the face, and it pops up on today in the strip. A day in the strip opens what was said that day right under it, in the same card. The question stays. The day again, or the X, closes it.
 - **Tab bar**: a floating green pill that fills like water once. The rectangle behind the current tab slides to the next one. The hotline row sits right above it on the check-in.
 - **Doctor page**: a green side panel with the patient and "What came up" on a computer; one column on a phone.
 - **Small states** (waiting, empty, error, setup): `Doodle`, a hand-drawn picture (see `brand/brand-guide.md`).

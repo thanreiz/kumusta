@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { askableEvents, closeAnytime, duePrompt, newAnytimeId, pickSkipped, revisited, saveCheckin, skipEvent } from "@/lib/checkin";
+import { askableEvents, closeAnytime, duePrompt, newAnytimeId, pickEvent, revisited, saveCheckin, skipEvent } from "@/lib/checkin";
 import { isAnytime } from "@/lib/events";
 import { patterns } from "@/lib/learned";
 import { approve, editLine, removeEntry, sendStatus, shareable } from "@/lib/notes";
@@ -68,14 +68,14 @@ describe("end-of-day pick", () => {
   const skipped = { ...skipEvent(base, "e17"), now: eight };
 
   test("stays after a reload until answered or skipped again", () => {
-    const s = parseState(JSON.stringify(pickSkipped(skipped, "e17")));
+    const s = parseState(JSON.stringify(pickEvent(skipped, "e17")));
     expect(revisited(s)?.id).toBe("e17");
     expect(revisited(saveCheckin(s, "e17", "okay"))).toBeNull();
     expect(revisited(skipEvent(s, "e17"))).toBeNull();
   });
 
   test("is dropped when the demo day changes", () => {
-    const s = pickSkipped(skipped, "e17");
+    const s = pickEvent(skipped, "e17");
     expect(revisited({ ...s, now: "2026-12-28T09:00:00+08:00" })).toBeNull();
     expect(revisited({ ...s, now: "2026-12-27T12:00:00+08:00" })).toBeNull();
   });

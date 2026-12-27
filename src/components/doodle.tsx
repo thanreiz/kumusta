@@ -10,7 +10,6 @@ import greenHello from "@/art/green-hello.svg";
 import greenWait from "@/art/green-wait.svg";
 import laying from "@/art/laying.svg";
 import loving from "@/art/loving.svg";
-import plant from "@/art/plant.svg";
 import readingSide from "@/art/reading-side.svg";
 import sittingReading from "@/art/sitting-reading.svg";
 import sitting from "@/art/sitting.svg";
@@ -25,7 +24,6 @@ const doodles = {
   "green-wait": greenWait,
   laying,
   loving,
-  plant,
   "reading-side": readingSide,
   "sitting-reading": sittingReading,
   sitting,
@@ -40,6 +38,6 @@ export function Doodle({ name, className = "mx-auto h-42 w-64 max-w-full object-
 
 /** Fetches these pictures early, because sending, saving, deleting and errors can all happen offline. */
 export function OfflineDoodles() {
-  useEffect(() => (["strolling", "plant", "clumsy", "green-wait", "green-heart"] as const).forEach((name) => void (new window.Image().src = doodles[name].src)), []);
+  useEffect(() => (["strolling", "clumsy", "green-wait", "green-heart"] as const).forEach((name) => void (new window.Image().src = doodles[name].src)), []);
   return null;
 }

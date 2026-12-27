@@ -9,7 +9,7 @@ export const topTag = "flex items-center gap-1.5 rounded-2xl bg-deep-raised px-3
 /** The green top of a patient page: the title, and its tags on the right on a computer. The first cards overlap its lower edge. */
 export function PageTop({ title, step, children }: { title: ReactNode; step: string; children: ReactNode }) {
   return (
-    <Band left="w-[calc(50%-35rem)] mask-[linear-gradient(to_right,black_30%,transparent)]" right="w-[calc(50%-18rem)]" className="pb-22 wide:pt-7 wide:pb-25">
+    <Band left="w-[calc(50%-35rem)]" right="w-[calc(50%-19.25rem)]" className="pb-22 wide:pt-7 wide:pb-25">
       <div className="relative mx-auto max-w-[67.5rem] wrap-anywhere">
         <div className="flex flex-col gap-3 wide:flex-row wide:items-center wide:justify-between">
           <Heading step={step} className="text-[2.375rem] tracking-[-0.02em] wide:text-4xl">

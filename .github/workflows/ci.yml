@@ -25,5 +25,20 @@ jobs:
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run e2e
+  # Each browser on two machines at once.
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [{ project: android-360, engine: chromium }, { project: safari-360, engine: webkit }]
+        part: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser.engine }}
+      - run: npx playwright test --project=${{ matrix.browser.project }} --shard=${{ matrix.part }}/2

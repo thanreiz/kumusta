@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectFits, inNote, start, watchConsole } from "./helpers";
+import { expectFits, inNote, openAll, start, watchConsole, yesDelete } from "./helpers";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 const sentHeading = (page: Page) => page.getByRole("heading", { name: "Sent to Dr. Lim." });
@@ -56,7 +56,6 @@ test("check in anyway, as often as wanted, and a risky line still shows the hotl
   const errors = watchConsole(page);
   await start(page);
   await button(page, "Skip this check-in").click();
-  await button(page, "Skip this check-in").click();
   for (const mood of ["Good", "Hard"]) {
     await button(page, "Check in anyway").click();
     await expect(page.getByRole("heading", { name: "How are you right now?" })).toBeFocused();
@@ -87,6 +86,7 @@ test("the reach-out reply goes away with the next action", async ({ page }) => {
   await button(page, "Yes, please").click();
   const reply = page.getByText("Your request is logged");
   await expect(reply).toBeVisible();
+  await button(page, /^Sunday mass/).click();
   await button(page, "Skip this check-in").click();
   await expect(reply).toHaveCount(0);
 });
@@ -184,7 +184,6 @@ async function connect(page: Page) {
 test("a check-in started by Ana reaches the connected doctor", async ({ page }) => {
   await connect(page);
   await button(page, "Skip this check-in").click();
-  await button(page, "Skip this check-in").click();
   await button(page, "Check in anyway").click();
   await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("Quiet night at home.");
@@ -193,7 +192,9 @@ test("a check-in started by Ana reaches the connected doctor", async ({ page }) 
   await button(page, /^Approve and send/).click();
   await inView(page);
   await button(page, "Next: Dr. Lim’s page").click();
-  await expect(page.getByText("Quiet night at home.").first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Quiet night at home.").first()).toBeAttached({ timeout: 10_000 });
+  await openAll(page);
+  await expect(page.getByRole("region", { name: "All shared check-ins" }).getByText("Quiet night at home.")).toBeVisible();
 });
 
 test("a risky line leaves no smile, also after the reply is gone", async ({ page }) => {
@@ -202,6 +203,7 @@ test("a risky line leaves no smile, also after the reply is gone", async ({ page
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Okay").click();
   await button(page, "Not now").click();
+  await button(page, /^Sunday mass/).click();
   await button(page, "Skip this check-in").click();
   await expect(page.getByText("The hotline is here if you need it.")).toHaveCount(0);
   // A mood's face is the only ink stroke on it.
@@ -233,7 +235,7 @@ test("once the doctor finishes, My notes says the session ended and keeps every 
   await button(patient, "Back to my notes").click();
 
   await button(doctor, "Finish consult").click();
-  await button(doctor, "Yes, delete").click();
+  await yesDelete(doctor);
   await expect(doctor.getByRole("heading", { name: "Consult finished." })).toBeVisible();
 
   // Nothing is touched on Ana's side: the page finds out by itself.
@@ -253,7 +255,7 @@ test("on one device too, a finished consult is not called taken back", async ({ 
   await button(page, /^Approve and send/).click();
   await button(page, "Next: Dr. Lim’s page").click();
   await button(page, "Finish consult").click();
-  await button(page, "Yes, delete").click();
+  await yesDelete(page);
   await expect(page.getByRole("heading", { name: "Consult finished." })).toBeVisible();
   await page.goto("/notes");
   await expect(page.getByRole("status").filter({ hasText: "Your session with Dr. Lim has ended." })).toBeVisible();

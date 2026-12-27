@@ -27,8 +27,11 @@ Moves the approved look in `brand/` into the app. Layouts come from `brand/scree
 1. `src/app/globals.css` has the same colours, sizes, radii and shadow as `brand/tokens.css` (`tests/look.test.ts`).
 2. The string has no "no check-in" item except Today.
 3. Saved shows the word that was tapped, and the string shows it for Today.
-4. "Answer now" is absent under a question and present after an answer.
+4. "Answer" is absent under a question and present after an answer.
 5. The hotline link is inside the window at 360 px on the opener, consent, both setup questions, all four tabs and the questionnaire, before scrolling.
 6. With a note open at 360 x 640, the three answers are not covered by the navigation.
 7. The doctor card marks the topic and the mismatches. The demo data prints on one A4 page.
 8. Nothing scrolls sideways at 360 px, also at 200% text. No console errors.
+- A text field opens in place with a short, soft drop. The greeting, the question and the faces stand still; only the cards below ease down or up. Nothing is hidden while typing, but on a touch screen the menu waits at the end of the page. With less motion set on the phone it is there at once.
+- After any answer the three faces stay. The chosen one has a line around it in its own colour and the other two fade. Only after risky words is the chosen face alone.
+- On every screen, words that change ease in (`src/components/text-motion.tsx`). Words that stay the same stand still. With less motion set on the phone nothing moves.

@@ -187,7 +187,7 @@ function Body({ kind, care, state }: { kind: Kind; care: Care; state: AppState }
 
 function EndSession() {
   return (
-    <div className="no-print self-center text-center">
+    <div className="no-print w-full max-w-sm self-center text-center">
       <Confirm quiet action="End session" question={`End the session with ${PATIENT}? Anything sent, and the staff log, is deleted.`} run={cancelInvite} />
     </div>
   );
