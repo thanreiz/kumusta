@@ -47,7 +47,7 @@ One 700 title for each screen or card. If two things next to each other are bold
 
 ## Shape
 
-Radius: 14 for fields, 20 for cards, full for buttons and the tab bar. Spacing goes in steps of 4. Tap targets are at least 44 px. White tiles sit inside a card only for answers and for what the AI sees.
+Radius: 14 for fields, 20 for cards and the tab bar, full for buttons. Spacing goes in steps of 4. Tap targets are at least 44 px. White tiles sit inside a card only for answers and for what the AI sees.
 
 ## The drawings and the lines
 

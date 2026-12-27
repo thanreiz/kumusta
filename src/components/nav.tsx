@@ -67,7 +67,7 @@ export function Dock() {
         aria-label="Main"
         className="no-print sticky bottom-0 z-20 order-last bg-bg px-[12px] pb-[12px] wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0"
       >
-        <div ref={pill} className="relative isolate overflow-hidden rounded-4xl bg-accent-soft max-wide:focus-within:outline-offset-0 wide:rounded-none wide:bg-transparent">
+        <div ref={pill} className="relative isolate overflow-hidden rounded-card bg-accent-soft max-wide:focus-within:outline-offset-0 wide:rounded-none wide:bg-transparent">
           {["fill-leaf", "fill-deep"].map((fill) => (
             <svg key={fill} viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" className={`fills absolute bottom-0 left-0 -z-10 h-[150%] w-[200%] wide:hidden ${fill}`}>
               <path d={wave} />
@@ -81,7 +81,7 @@ export function Dock() {
                   key={l.href}
                   href={l.href}
                   aria-current={on ? "page" : undefined}
-                  className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[26px] text-xs transition-colors duration-[380ms] ease-in-out -outline-offset-4! focus-visible:outline-focus-deep! wide:min-h-12 wide:flex-row wide:gap-2 wide:rounded-field wide:px-3 wide:text-sm ${
+                  className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-card)-6px)] text-xs transition-colors duration-[380ms] ease-in-out -outline-offset-4! focus-visible:outline-focus-deep! wide:min-h-12 wide:flex-row wide:gap-2 wide:rounded-field wide:px-3 wide:text-sm ${
                     on ? "font-semibold text-on-deep" : "text-on-deep-muted hover:text-on-deep wide:hover:bg-deep-raised"
                   }`}
                 >
