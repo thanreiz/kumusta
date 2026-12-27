@@ -31,7 +31,7 @@ export function GoldLines() {
 
 const Hand = ({ skin, crease }: { skin: string; crease: string }) => (
   <>
-    <path d="M-90 72H40C70 60 100 74 104 104S86 156 50 156H-90Z" fill={skin} />
+    <path d="M-900 72H40C70 60 100 74 104 104S86 156 50 156H-900Z" fill={skin} />
     <path
       d="M58 86C66 62 72 44 84 20M84 92C112 86 136 80 160 80M88 108C122 110 146 116 172 126M80 126C106 136 126 148 144 164M56 138C70 152 84 170 92 188"
       stroke={skin}
@@ -102,14 +102,14 @@ export function Curve() {
   );
 }
 
-/** The mark from brand/logo/mark.svg, two hands that meet, and the name in the colour around it. */
+/** The mark from brand/logo/mark.svg, a heart made of two arms, and the name in the colour around it. */
 export function Logo() {
   return (
     <>
       <svg viewBox="0 0 32 32" aria-hidden="true" className="size-8 shrink-0" fill="none" strokeLinecap="round">
         <rect width="32" height="32" rx="9" className="fill-deep-raised" />
-        <path stroke="#c98d5f" strokeWidth={5} d="M27 9.5C22 9.5 19.5 12 17.5 15.5S13 21.5 9.5 21.5" />
-        <path stroke="#fbdcb1" strokeWidth={5} d="M5 9.5C10 9.5 12.5 12 14.5 15.5S19 21.5 22.5 21.5" />
+        <path stroke="#c98d5f" strokeWidth={9.5} d="M21 13L16 18.2" />
+        <path stroke="#fbdcb1" strokeWidth={9.5} d="M11 13L16 18.2" />
       </svg>
       Kumusta
     </>

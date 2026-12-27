@@ -27,6 +27,8 @@
   /* Gold: thin lines and one marked block. Never text. */
   --color-gold: #c9ab78;
   --color-gold-soft: #fbe7c4;
+  --color-peach: #f3d3ac;
+  --color-on-peach: #5a3a22;
 
   /* Moods: always with a face and a word */
   --color-good: #8ccba9;
