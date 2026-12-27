@@ -47,6 +47,25 @@ async function connect(browser: Browser) {
   return { doctor, patient, inbox, join, errors };
 }
 
+test("the whole question stays above the hotline when connected, and after a skip", async ({ browser }) => {
+  const { patient } = await connect(browser);
+  const fits = async (state: string) => {
+    const mute = patient.getByRole("button", { name: "Don't bring this up again" });
+    await expect(mute).toBeVisible();
+    const card = (await patient.getByRole("region", { name: "Check-in" }).boundingBox())!;
+    const hotline = (await patient.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
+    expect(card.y + card.height, state).toBeLessThanOrEqual(hotline.y);
+    const add = (await button(patient, "Add a line").boundingBox())!;
+    expect(Math.abs(add.y - (await mute.boundingBox())!.y), "one row").toBeLessThan(2);
+  };
+  // Some phones draw text a little wider.
+  await patient.addStyleTag({ content: "main button { letter-spacing: 0.3px }" });
+  await fits("connected");
+  await button(patient, "Skip this check-in").click();
+  await expect(patient.getByRole("heading", { name: "How was your Sunday mass?" })).toBeVisible();
+  await fits("connected, after a skip");
+});
+
 const stored = (page: Page, key: string) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), key);
 
 test("phone: one row, and the first starter is on the first screen", async ({ page }) => {
