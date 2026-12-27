@@ -36,14 +36,14 @@ describe("what Kumusta learned", () => {
   test("harder days are one pattern, with the check-ins of each day", () => {
     const days = patterns(base).filter((p) => p.id === "days");
     expect(days).toHaveLength(1);
-    expect(days[0].text).toBe("Mondays, Thursdays and Fridays look harder for you");
+    expect(days[0].text).toBe("Mondays, Thursdays and Fridays may be harder for you");
     expect(days[0].days!.map((d) => [d.day, d.entries.length])).toEqual([["Monday", 2], ["Thursday", 2], ["Friday", 2]]);
     expect(patterns(forgetPattern(base, "days")).some((p) => p.id === "days")).toBe(false);
   });
 
   test("a day forgotten before the days were merged stays forgotten", () => {
     const s = { ...base, learned: { "day-Monday": null } };
-    expect(patterns(s).find((p) => p.id === "days")!.text).toBe("Thursdays and Fridays look harder for you");
+    expect(patterns(s).find((p) => p.id === "days")!.text).toBe("Thursdays and Fridays may be harder for you");
   });
 
   test("every pattern shows as many check-ins as it counts, newest first", () => {
