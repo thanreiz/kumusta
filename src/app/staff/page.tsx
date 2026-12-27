@@ -51,7 +51,7 @@ function Body({ care, state }: { care: Care; state: AppState }) {
       <>
         <Card label="Session ended">
           <p role="status" className="text-sm">
-            This demo session has ended. Invite your patient again.
+            This session has ended. Invite your patient again.
           </p>
           <Link href="/doctor" className="inline-flex min-h-11 items-center text-sm text-accent underline">
             Go to the doctor page

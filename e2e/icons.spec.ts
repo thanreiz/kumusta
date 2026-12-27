@@ -40,7 +40,7 @@ test("the current page has the filled icon, and every icon button can be named a
 
 test("headings on the printed doctor page have no icons", async ({ page }) => {
   await start(page);
-  await page.goto("/demo");
+  await page.goto("/tour");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
   await page.getByRole("button", { name: /Next: Dr. Lim/ }).click();

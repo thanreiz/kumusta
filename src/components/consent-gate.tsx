@@ -17,10 +17,10 @@ import { Button, buttonClass } from "./ui";
 const promises: { icon: IconName; title: string; body: string }[] = [
   { icon: "calendar", title: "What I read", body: "Calendar titles and times, not who is invited. Your answers and short mood questions (PHQ)." },
   { icon: "doctor", title: "What your doctor sees", body: "Only what you approve. You can remove anything first. Other people’s names and places are replaced." },
-  { icon: "phone", title: "If your life may be at risk", body: "Any answer that sounds risky shows the hotline. For the most serious ones, on-duty clinic staff are alerted even if you don’t ask." },
+  { icon: "phone", title: "If your life may be at risk", body: "Any answer that sounds risky shows the hotline. Once a clinic is connected, on-duty clinic staff are alerted to the most serious ones, even if you don’t ask." },
   {
     icon: "info",
-    title: "This is a demo",
+    title: "No clinic is connected yet",
     body: "Use made-up details, not private feelings or health details. Approved notes and alert times can be opened from our server for 24 hours, then are deleted within a day. Nobody is watching, and no real clinic is alerted.",
   },
 ];
@@ -38,8 +38,8 @@ function Opener({ onStart }: { onStart: () => void }) {
         </Button>
         {/* "Start as Ana" on the tour drops an accepted invite. */}
         {invited ? null : (
-          <Link href="/demo" className={`-mb-6 text-sm ${buttonClass("ghost")}`}>
-            See the demo tour
+          <Link href="/tour" className={`-mb-6 text-sm ${buttonClass("ghost")}`}>
+            See how it works
           </Link>
         )}
       </Stage>
@@ -57,7 +57,7 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (consented) clearDeletion();
   }, [consented]);
-  // So that "Reset the demo" begins at the opener again.
+  // So that "Start over" begins at the opener again.
   if (started && state?.consentAt) setStarted(false);
   if (!state) {
     return (

@@ -3,7 +3,7 @@ import { begin, expectFits, watchConsole } from "./helpers";
 
 test("three demo moments, end to end", async ({ page }) => {
   const errors = watchConsole(page);
-  await page.goto("/demo");
+  await page.goto("/tour");
   await expectFits(page);
   await expect(page.getByText("Starts over.")).toHaveCount(0);
 
@@ -14,14 +14,14 @@ test("three demo moments, end to end", async ({ page }) => {
   await page.getByRole("button", { name: "Okay", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "saved" })).toBeVisible();
 
-  await page.goto("/demo");
+  await page.goto("/tour");
   await expect(page.getByRole("button", { name: "Start as Ana" })).toHaveAccessibleDescription("Starts over. Clears progress so far.");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await page.getByRole("region", { name: "Dinner", exact: true }).getByRole("button", { name: /talk about this/ }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 
-  await page.goto("/demo");
+  await page.goto("/tour");
   const started = Date.now();
   await page.getByRole("button", { name: "Open the doctor page" }).click();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();

@@ -106,7 +106,7 @@ test("focus follows accepting an invite, leaving, and the doctor's steps", async
   await expect(doctor.locator("body")).toBeFocused();
   await press(button(doctor, "Invite patient"));
   await expect(heading(doctor, "Invite Ana")).toBeFocused();
-  await patient.goto((await doctor.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!);
+  await patient.goto((await doctor.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!);
   await button(patient, /wants to connect with you/).click();
   await patient.getByRole("link", { name: "Open Kumusta" }).click();
   await press(button(patient, "Accept"));
@@ -151,7 +151,7 @@ test("a long word with no spaces wraps everywhere", async ({ page }) => {
     expect(await overflow(page), tab).toBeLessThanOrEqual(0);
   }
   await page.getByRole("link", { name: "My notes" }).click();
-  await button(page, /jump to the evening before/).click();
+  await button(page, /jump to the evening before/i).click();
   await button(page.getByRole("region", { name: "Dinner", exact: true }), /talk about this/).click();
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
@@ -183,7 +183,7 @@ test("the longest notes print compactly, with nothing cut", async ({ page, brows
     [line, calendar] as const,
   );
   await page.goto("/notes");
-  await button(page, /jump to the evening before/).click();
+  await button(page, /jump to the evening before/i).click();
   await button(page.getByRole("region", { name: "Dinner", exact: true }), /talk about this/).click();
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
@@ -202,7 +202,7 @@ test("a few long notes still print on one page", async ({ page, browserName }) =
   test.skip(browserName !== "chromium", "page.pdf is Chromium only");
   await start(page);
   await page.goto("/notes");
-  await button(page, /jump to the evening before/).click();
+  await button(page, /jump to the evening before/i).click();
   await button(page.getByRole("region", { name: "Family dinner" }), /talk about this/).click();
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
@@ -264,7 +264,7 @@ test("home holds together at 200% text", async ({ page }) => {
   await check("after");
 
   await page.goto("/notes");
-  await button(page, /jump to the evening before/).click();
+  await button(page, /jump to the evening before/i).click();
   const clearOfBar = async (floating: boolean) => {
     await expect(async () => {
       const approve = (await button(page, "Approve and show my doctor").boundingBox())!;

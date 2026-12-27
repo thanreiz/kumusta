@@ -77,3 +77,4 @@ Ethan asked for this to be finished and merged unattended, so these were not sho
 - Ethan moved the app away from the parol theme, because it did not look medical enough, and chose a care look after a reference video: deep green, gold lines, two hands. This replaces "The mascot is a parol". The spec is `specs/care-look.md`.
 - The hands are drawn for Kumusta and not taken from the video. The patient has an initial, not a photo, because Ana is made up.
 - The lantern reference pages moved to `brand/archive/lantern`.
+- Screens no longer say "demo", and the tour moved from `/demo` to `/tour` (the old address redirects). What stays in plain words: use made-up details, no clinic is connected yet, nobody will contact you from here, and nothing was emailed. The site is public, so nobody may think that help is on its way.

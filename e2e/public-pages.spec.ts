@@ -18,7 +18,7 @@ test("a shared link has a title, a description and a 1200 x 630 picture", async 
   await page.goto("/");
   const meta = (name: string) => page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute("content");
   expect(await meta("og:title")).toBe("Kumusta");
-  expect(await meta("og:description")).toContain("Demo with made-up data.");
+  expect(await meta("og:description")).toContain("One page for your doctor");
   expect(await meta("twitter:card")).toBe("summary_large_image");
 
   const image = (await meta("og:image"))!;
@@ -46,3 +46,24 @@ for (const path of ["/inbox", "/join"]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("no screen calls itself a demo, and the old tour address still works", async ({ page }) => {
+  const seen = async () => {
+    const { text, labels } = await page.evaluate(() => ({
+      text: document.title + document.body.innerText,
+      labels: [...document.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" "),
+    }));
+    expect(text + labels, page.url()).not.toMatch(/\bdemo\b/i);
+  };
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByText("no real clinic is alerted")).toBeVisible();
+  await seen();
+  await page.getByRole("button", { name: "Okay, I understand" }).click();
+  for (const path of ["/", "/notes", "/ai-view", "/learned", "/phq", "/doctor", "/staff", "/inbox", "/join", "/demo"]) {
+    await page.goto(path);
+    await expect(page.locator("main, h1").first()).toBeVisible();
+    await seen();
+  }
+  await expect(page).toHaveURL("/tour");
+});

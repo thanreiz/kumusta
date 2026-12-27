@@ -51,7 +51,7 @@ function Qr({ url }: { url: string }) {
   const { data, size } = encode(url, { border: 4 });
   const path = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ""))).join("");
   return (
-    <svg role="img" aria-label="QR code for the demo inbox link" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" className="h-auto w-[260px] max-w-full rounded-btn border border-line bg-white">
+    <svg role="img" aria-label="QR code for the inbox link" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" className="h-auto w-[260px] max-w-full rounded-btn border border-line bg-white">
       <path d={path} className="fill-ink" />
     </svg>
   );
@@ -69,11 +69,11 @@ export function InviteOpen({ inviteToken }: { inviteToken: string }) {
       <div className="flex flex-wrap items-center justify-center gap-6 p-2 wide:gap-9">
         <Qr url={url} />
         <div className="flex min-w-0 flex-1 basis-72 flex-col items-start gap-4 text-sm">
-          <p className="text-lg leading-relaxed">{"Invitation sent to Ana's demo inbox. No real email was sent. It works once and ends in 24 hours."}</p>
+          <p className="text-lg leading-relaxed">{"The invitation is in Ana's Kumusta inbox. Nothing was emailed. It works once and ends in 24 hours."}</p>
           <div className="flex flex-wrap items-center gap-2">
             <Link href={path} className={buttonClass("primary")}>
               <Icon name="mail" className="size-5" />
-              Open demo inbox
+              Open Ana’s inbox
             </Link>
             <Button
               variant="secondary"

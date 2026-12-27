@@ -50,7 +50,7 @@ export function Shell({ current, care, state, approval = null, children }: Props
         </div>
         <div className="relative flex items-start gap-2 px-4 pt-2 wide:min-h-full wide:flex-col wide:items-stretch wide:gap-6 wide:px-5 wide:py-6">
           {/* On a phone only the mark shows. The name stays for screen readers. */}
-          <Link href="/demo" aria-label="Kumusta demo" className={`flex min-h-11 min-w-11 items-center gap-2 text-[0px] leading-none font-semibold tracking-[-0.015em] wide:rounded-field wide:px-2 wide:text-xl ${square}`}>
+          <Link href="/tour" aria-label="Kumusta, how it works" className={`flex min-h-11 min-w-11 items-center gap-2 text-[0px] leading-none font-semibold tracking-[-0.015em] wide:rounded-field wide:px-2 wide:text-xl ${square}`}>
             <Logo />
           </Link>
           <div className="rises flex flex-col gap-6 px-2 [--at:120ms] max-wide:hidden">
@@ -82,7 +82,6 @@ export function Shell({ current, care, state, approval = null, children }: Props
           </nav>
           <p className="hidden rounded-field px-2.5 py-1 text-xs leading-snug text-on-deep-muted wide:mt-auto wide:block wide:w-fit wide:bg-deep">
             <span className="block font-semibold text-on-deep">{DOCTOR}</span>
-            Demo data
           </p>
         </div>
       </aside>

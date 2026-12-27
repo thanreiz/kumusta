@@ -59,8 +59,8 @@ export function Finished() {
       <p className="text-on-deep-muted">
         {PATIENT}&apos;s shared notes are deleted. {PATIENT} keeps every check-in.
       </p>
-      <Link href="/demo" className={`mt-2 w-full ${buttonClass("light")}`}>
-        Back to the demo
+      <Link href="/tour" className={`mt-2 w-full ${buttonClass("light")}`}>
+        Back to the start
       </Link>
       <Button
         variant="ghost"

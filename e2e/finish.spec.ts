@@ -9,7 +9,7 @@ const button = (page: Page, name: string | RegExp) => page.getByRole("button", {
 
 /** From My notes: approve, and come back to the notes. */
 async function approve(page: Page) {
-  const jump = page.getByRole("button", { name: /jump to the evening before/ });
+  const jump = page.getByRole("button", { name: /jump to the evening before/i });
   await expect(jump.or(button(page, "Approve and show my doctor")).first()).toBeVisible();
   if (await jump.count()) await jump.click();
   await button(page, "Approve and show my doctor").first().click();
@@ -35,7 +35,7 @@ async function connect(browser: Browser) {
   const errors = [watchConsole(doctor), watchConsole(patient)];
   await doctor.goto("/doctor");
   await button(doctor, "Invite patient").click();
-  const inbox = (await doctor.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!;
+  const inbox = (await doctor.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!;
   await patient.goto(inbox);
   await patient.getByRole("button", { name: /wants to connect with you/ }).click();
   await patient.getByRole("link", { name: "Open Kumusta" }).click();
@@ -72,13 +72,13 @@ test("phone: one row, and the first starter is on the first screen", async ({ pa
   await oneDevice(page);
   // The care look puts the patient and what came up above the starters.
   await expect(starters(page).getByRole("listitem").first()).toBeInViewport();
-  const logo = (await page.getByRole("link", { name: "Kumusta demo" }).boundingBox())!;
+  const logo = (await page.getByRole("link", { name: "Kumusta, how it works" }).boundingBox())!;
   const staff = (await page.getByRole("link", { name: /Staff log/ }).boundingBox())!;
   expect(Math.abs(logo.y - staff.y)).toBeLessThan(10);
   for (const box of [logo, staff]) expect(box.height).toBeGreaterThanOrEqual(44);
   await expectFits(page);
-  await page.getByRole("link", { name: "Kumusta demo" }).click();
-  await expect(page).toHaveURL(/\/demo$/);
+  await page.getByRole("link", { name: "Kumusta, how it works" }).click();
+  await expect(page).toHaveURL(/\/tour$/);
 });
 
 test("200% text: no sideways scroll", async ({ page }) => {
@@ -110,8 +110,8 @@ test("talked about stays after a reload and finishing deletes the notes", async 
   const state = await stored(page, "kumusta:v3");
   expect(state.approval).toBeNull();
   expect(state.entries.length).toBeGreaterThan(5);
-  await page.getByRole("link", { name: "Back to the demo" }).click();
-  await expect(page).toHaveURL(/\/demo$/);
+  await page.getByRole("link", { name: "Back to the start" }).click();
+  await expect(page).toHaveURL(/\/tour$/);
   expect(errors).toEqual([]);
 });
 
@@ -228,17 +228,17 @@ test("one device without a reload: after a new approval the finished screen is g
   await page.goto("/notes");
   // From here on, only what is on screen: a full load would forget the finish anyway.
   await approve(page);
-  await page.getByRole("link", { name: /open the doctor page/ }).click();
+  await page.getByRole("link", { name: /open the doctor page/i }).click();
   await button(page, "Finish consult").click();
   await button(page, "Yes, delete").click();
-  await page.getByRole("link", { name: "Back to the demo" }).click();
+  await page.getByRole("link", { name: "Back to the start" }).click();
   await button(page, "Jump to the evening before").click();
   await button(page, "Approve and show my doctor").first().click();
   await button(page, "Next: Dr. Lim’s page").click();
   await expect(starters(page)).toBeVisible();
   await page.getByRole("link", { name: /Back to the patient view/ }).click();
   await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: "Remove" }).click();
-  await page.getByRole("link", { name: /open the doctor page/ }).click();
+  await page.getByRole("link", { name: /open the doctor page/i }).click();
   await expect(page.getByRole("heading", { name: "Ana changed the notes. Waiting for a new OK." })).toBeVisible();
 });
 

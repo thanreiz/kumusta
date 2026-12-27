@@ -8,7 +8,7 @@ test("doctor sees nothing until approval, then one page", async ({ page, browser
   await expect(page.getByRole("heading", { name: "Waiting for the patient" })).toBeVisible();
 
   await page.getByRole("link", { name: /Back to the patient/ }).click();
-  await page.getByRole("button", { name: /jump to the evening before/ }).click();
+  await page.getByRole("button", { name: /jump to the evening before/i }).click();
   await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: /talk about this/ }).click();
   await page.getByRole("region", { name: "Commute home" }).last().getByRole("button", { name: "Remove" }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();

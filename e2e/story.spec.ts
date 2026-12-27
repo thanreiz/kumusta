@@ -9,7 +9,7 @@ const toNotes = /^Next: Ana.s notes$/;
 const toDoctor = /^Next: Dr\. Lim.s page$/;
 
 async function startAsAna(page: Page) {
-  await page.goto("/demo");
+  await page.goto("/tour");
   await button(page, "Start as Ana").click();
   await begin(page);
 }
@@ -51,8 +51,8 @@ test("check in, approve, read, finish and come back to the demo", async ({ page 
   await expect(page.getByText("Consult finished.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toHaveCount(0);
   await expectFits(page);
-  await next(page, "Back to the demo").click();
-  await expect(page).toHaveURL("/demo");
+  await next(page, "Back to the start").click();
+  await expect(page).toHaveURL("/tour");
   expect(errors).toEqual([]);
 });
 

@@ -11,7 +11,7 @@ import { restartDemo } from "@/lib/care";
 import { reviewFrom } from "@/lib/notes";
 import { update, useAppState } from "@/lib/store";
 
-export default function Demo() {
+export default function Tour() {
   const router = useRouter();
   const started = Boolean(useAppState()?.consentAt);
   const steps = [
@@ -92,7 +92,7 @@ export default function Demo() {
             </Link>
           </section>
           <p className="text-center text-sm text-muted">
-            Ana and Dr. Lim are made up. Approved notes can be opened for up to 24 hours.{" "}
+            Ana and Dr. Lim are sample people. Approved notes can be opened for up to 24 hours.{" "}
             <Link href="/staff" className="inline-flex min-h-11 items-center underline">
               Clinic staff log
             </Link>

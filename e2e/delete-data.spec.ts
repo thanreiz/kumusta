@@ -5,7 +5,7 @@ import { begin, start } from "./helpers";
 // specs/delete-my-data.md
 
 const MARKER = "Purple umbrella on the windowsill";
-const ENDED = "This demo session has ended. Invite your patient again.";
+const ENDED = "This session has ended. Invite your patient again.";
 const DONE = "Your data is deleted.";
 const WAITING = "Deleted from this device.";
 const DONE_TEXT = "It is gone from this device and from our server.";
@@ -94,7 +94,7 @@ async function connected(browser: Browser, expected?: (text: string, url: string
   const errors = [watch(doctor), watch(patient, expected)];
   await doctor.goto("/doctor");
   await doctor.getByRole("button", { name: "Invite patient" }).click();
-  await patient.goto((await doctor.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!);
+  await patient.goto((await doctor.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!);
   await patient.getByRole("button", { name: /Dr\. Lim wants to connect with you/ }).click();
   await patient.getByRole("link", { name: "Open Kumusta" }).click();
   await button(patient, "Accept").click();

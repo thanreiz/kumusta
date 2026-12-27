@@ -12,6 +12,8 @@ const headers = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers }],
+  // The old address of the tour, which was already shared.
+  redirects: async () => [{ source: "/demo", destination: "/tour", permanent: false }],
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

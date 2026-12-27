@@ -94,11 +94,11 @@ test("doctor: a failed refresh is said under the page heading", async ({ page })
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/doctor");
   await button(page, "Invite patient").click();
-  await expect(page.getByRole("link", { name: "Open demo inbox" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open Ana’s inbox" })).toBeVisible();
   await page.goto("/");
   await start(page);
   await page.goto("/notes");
-  await page.getByRole("button", { name: /jump to the evening before/ }).click();
+  await page.getByRole("button", { name: /jump to the evening before/i }).click();
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.route("**/api/care", (route) => route.fulfill({ status: 500, body: "" }));
@@ -119,7 +119,7 @@ test("the reply after the safety screen is in view on a long page too", async ({
   await own.getByRole("button", { name: "Save", exact: true }).click();
   await button(page, "Yes, please").click();
   await expect(page.getByRole("heading", { name: "Your notes for the consult" })).toBeVisible();
-  const reply = page.getByRole("status").filter({ hasText: "Your request to be contacted is logged." });
+  const reply = page.getByRole("status").filter({ hasText: "Your request is logged" });
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 740 });
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -170,7 +170,7 @@ test("setup: a focused button scrolls in clear of the hotline", async ({ page })
 test("doctor: the latest days stay in one row at every width", async ({ page }) => {
   await start(page);
   await page.goto("/notes");
-  await page.getByRole("button", { name: /jump to the evening before/ }).click();
+  await page.getByRole("button", { name: /jump to the evening before/i }).click();
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.goto("/doctor");
@@ -204,7 +204,7 @@ test("with reduced motion nothing runs and every screen is complete", async ({ p
   await expect(button(page, "Start")).toBeVisible();
   expect(await running(page)).toBe(0);
   await start(page);
-  for (const path of ["/", "/notes", "/ai-view", "/learned", "/phq", "/demo", "/doctor"]) {
+  for (const path of ["/", "/notes", "/ai-view", "/learned", "/phq", "/tour", "/doctor"]) {
     await page.goto(path);
     await expect(page.getByRole("heading").first()).toBeVisible();
     expect(await running(page), path).toBe(0);

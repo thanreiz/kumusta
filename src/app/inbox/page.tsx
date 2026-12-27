@@ -32,7 +32,7 @@ export default function Inbox() {
     <>
       <BrandBar />
       <Screen title="Inbox" intro={PATIENT_EMAIL}>
-        <p className="rounded-btn bg-accent-soft px-4 py-2 text-sm">Demo inbox. No real email was sent.</p>
+        <p className="rounded-btn bg-accent-soft px-4 py-2 text-sm">This inbox is inside Kumusta. Nothing was emailed.</p>
         {invite === undefined ? (
           <p role="status" className="text-center text-muted">
             One moment…
@@ -54,14 +54,14 @@ export default function Inbox() {
                 <Icon name="mail" />
               </span>
               <span className="min-w-0 flex-1 wrap-anywhere">
-                <span className="block text-xs text-muted">Kumusta (demo)</span>
+                <span className="block text-xs text-muted">Kumusta</span>
                 <span className="block font-medium">{subject}</span>
               </span>
               <Icon name="chevron" className={`size-5 text-muted ${open ? "rotate-90" : ""}`} />
             </button>
             {open ? (
               <Card label="Email">
-                <p className="text-xs text-muted">From: Kumusta (demo)</p>
+                <p className="text-xs text-muted">From: Kumusta</p>
                 <h2 className="text-lg">{subject}</h2>
                 <p className="mt-3 text-sm">
                   Hi {PATIENT}, your E-Konsulta consult with {DOCTOR} is on {formatWhen(consultAt)}. {DOCTOR} invites you to share how your days are going before then. {DOCTOR} only sees what you approve. Don&apos;t know {DOCTOR}? Ignore this.

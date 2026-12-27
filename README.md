@@ -8,7 +8,7 @@ Built for E-Konsulta Medical Clinic's Christmas Hackathon '26.
 
 **All data in this repo and demo is synthetic.** Ana, their calendar and their check-ins are made up. This is a prototype, not a medical device, and it does not diagnose.
 
-**Demo:** <https://kumusta-eight.vercel.app/demo> (mock mode, synthetic data only).
+**Demo:** <https://kumusta-eight.vercel.app/tour> (mock mode, synthetic data only).
 
 ## What it does
 
@@ -31,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000/demo> to walk the demo from check-in to finished consult, or to try it on two devices. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
+Open <http://localhost:3000/tour> to walk the demo from check-in to finished consult, or to try it on two devices. Check-ins stay in your browser; approved notes are copied to the server, where they can be opened for up to 24 hours, once a doctor is connected. `/doctor` is the doctor page and `/staff` the clinic log.
 
 ## Tests
 
@@ -60,7 +60,7 @@ To use Claude, set `ANTHROPIC_API_KEY` and `KUMUSTA_LIVE_AI=on` in `.env.local` 
 - The AI account needs a zero data retention setting.
 - Clinic alerts need a real server, staff sign-in and agreed response hours.
 - The AI route needs real sign-in. Today it allows 5 calls per connected patient and 100 per day.
-- There are no accounts. The doctor opens `/doctor` and invites the patient, whose invitation appears in a demo inbox at `/inbox`. Without `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server (or `KUMUSTA_STORE=memory` for local use), all views share one browser.
+- There are no accounts. The doctor opens `/doctor` and invites the patient, whose invitation appears in a made-up inbox at `/inbox`. Without `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server (or `KUMUSTA_STORE=memory` for local use), all views share one browser.
 
 More in [BACKLOG.md](BACKLOG.md), [DECISIONS.md](DECISIONS.md), [QA-REPORT.md](QA-REPORT.md) and [data/RESEARCH.md](data/RESEARCH.md).
 

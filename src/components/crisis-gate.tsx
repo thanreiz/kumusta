@@ -47,7 +47,7 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
         <HotlineNumbers />
         {crisis.tier === "serious" ? (
           <p className="rounded-card border border-danger-line bg-danger-soft p-3">
-            As I said at the start, this also goes to the clinic staff log. (This is only a demo: nobody is really contacted, so please call the hotline.)
+            As I said at the start, this also goes to the clinic staff log. No clinic is connected yet, so nobody will contact you from here. Please call the hotline.
           </p>
         ) : null}
         <Card label="Reach out">

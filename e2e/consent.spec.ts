@@ -16,7 +16,7 @@ test("each opening step starts at the top, and one gentle hello shows once", asy
   await atTop();
   const hello = page.getByRole("region", { name: "Hello" });
   await expect(hello).toHaveCount(0);
-  await page.getByText("Demo clock:").click();
+  await page.getByText("Clock:").click();
   await page.getByLabel("Jump to the end of an event").selectOption("2026-12-28T09:00:00+08:00");
   await expect(hello).toContainText("Hello again. No need to catch up.");
   await hello.getByRole("button", { name: "Okay" }).click();

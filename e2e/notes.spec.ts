@@ -7,7 +7,7 @@ test("remove with undo, mark a topic, send the evening before", async ({ page })
   await page.getByRole("link", { name: "My notes" }).click();
   const send = page.getByRole("button", { name: "Approve and show my doctor" });
   await expect(send).toBeDisabled();
-  await page.getByRole("button", { name: /jump to the evening before/ }).click();
+  await page.getByRole("button", { name: /jump to the evening before/i }).click();
 
   const mrt = page.getByRole("region", { name: "Commute home" }).last();
   await mrt.getByRole("button", { name: "Remove" }).click();

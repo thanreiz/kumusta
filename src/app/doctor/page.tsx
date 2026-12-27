@@ -34,7 +34,7 @@ function SameDevice({ state, nested }: { state: AppState; nested?: boolean }) {
       <Page approval={state.approval} nested={nested} changed={state.everSent && !closed} />
       <p className="no-print text-sm">
         <Link href="/notes" className="inline-flex min-h-11 items-center text-muted underline">
-          Back to the patient view (demo)
+          Back to the patient view
         </Link>
       </p>
     </>
@@ -77,7 +77,7 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
       <div className="no-print">
         <Card label="Session ended">
           <p role="status" className="mb-3 text-sm">
-            This demo session has ended. Invite your patient again.
+            This session has ended. Invite your patient again.
           </p>
           <InviteForm />
         </Card>

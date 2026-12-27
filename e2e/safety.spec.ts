@@ -52,7 +52,7 @@ test("English phrases typed on a phone keyboard reach the safety screen", async 
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible({ timeout: 1000 });
   await expect(page.getByText("also goes to the clinic staff log")).toHaveCount(0);
   await page.getByRole("button", { name: "Not now" }).click();
-  await page.goto("/demo");
+  await page.goto("/tour");
   await page.getByRole("button", { name: "Start as Ana" }).click();
   await begin(page);
   await page.getByRole("button", { name: "Add a line" }).click();

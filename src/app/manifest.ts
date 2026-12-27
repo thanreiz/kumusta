@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kumusta",
     short_name: "Kumusta",
-    description: "One tap about your day. One page for your doctor, approved by you. Demo with made-up data.",
+    description: "One tap about your day. One page for your doctor, approved by you.",
     start_url: "/",
     display: "standalone",
     theme_color: "#37715a",
