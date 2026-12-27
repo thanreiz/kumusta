@@ -72,7 +72,7 @@ test("check in anyway, as often as wanted, and a risky line still shows the hotl
   await expect(page.getByRole("region", { name: "Quick check-in" })).toHaveCount(2);
   await page.getByRole("banner").getByRole("link", { name: "Kumusta" }).click(); // the dev badge covers the first tab
   await button(page, "Check in anyway").click();
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("gusto ko nang mamatay");
   await button(page, "Hard").click();
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible();
@@ -81,7 +81,7 @@ test("check in anyway, as often as wanted, and a risky line still shows the hotl
 
 test("the reach-out reply goes away with the next action", async ({ page }) => {
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Hard").click();
   await button(page, "Yes, please").click();
@@ -186,7 +186,7 @@ test("a check-in started by Ana reaches the connected doctor", async ({ page }) 
   await button(page, "Skip this check-in").click();
   await button(page, "Skip this check-in").click();
   await button(page, "Check in anyway").click();
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("Quiet night at home.");
   await button(page, "Okay").click();
   await button(page, "Next: Ana’s notes").click();
@@ -198,7 +198,7 @@ test("a check-in started by Ana reaches the connected doctor", async ({ page }) 
 
 test("a risky line leaves no smile, also after the reply is gone", async ({ page }) => {
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Okay").click();
   await button(page, "Not now").click();

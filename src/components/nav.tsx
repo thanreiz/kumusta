@@ -19,37 +19,35 @@ const links: { href: string; label: string; icon: IconName }[] = [
 
 const wave = "M0 20Q25 0 50 20T100 20T150 20T200 20V100H0Z";
 
-/** A white dot that travels from the last tab's icon to this one's. */
-function useDot(path: string) {
+/** The rectangle behind the current tab slides over from the last one, and takes its width on the way. */
+function useSlide(path: string) {
   const pill = useRef<HTMLDivElement>(null);
   const last = useRef(path);
+  // Where the rectangle was when another tab was tapped before it arrived.
+  const cut = useRef<{ x: number; width: number } | null>(null);
   useEffect(() => {
     const from = last.current;
     last.current = path;
     if (from === path || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const box = pill.current!.getBoundingClientRect();
-    const middle = (href: string) => {
-      const r = pill.current!.querySelector(`a[href="${href}"] svg`)?.getBoundingClientRect();
-      return r ? [r.x + r.width / 2 - box.x, r.y + r.height / 2 - box.y] : null;
+    const tab = (href: string) => pill.current!.querySelector<HTMLElement>(`a[href="${href}"]`);
+    const [old, now] = [tab(from), tab(path)];
+    const mark = now?.querySelector("[data-mark]");
+    if (!old || !now || !mark) return;
+    const end = now.getBoundingClientRect();
+    const start = cut.current ?? old.getBoundingClientRect();
+    cut.current = null;
+    const slide = mark.animate(
+      [
+        { transform: `translateX(${start.x - end.x}px)`, width: `${start.width}px` },
+        { transform: "none", width: `${end.width}px` },
+      ],
+      { duration: 380, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
+    );
+    return () => {
+      const done = slide.effect?.getComputedTiming().progress;
+      if (done != null) cut.current = { x: start.x + (end.x - start.x) * done, width: start.width + (end.width - start.width) * done };
+      slide.cancel();
     };
-    const [a, b] = [middle(from), middle(path)];
-    if (!a || !b) return;
-    const dot = document.createElement("i");
-    dot.setAttribute("aria-hidden", "true");
-    dot.className = "pointer-events-none absolute top-0 left-0 -m-[5px] size-2.5 rounded-full bg-surface";
-    pill.current!.append(dot);
-    dot
-      .animate(
-        [
-          { transform: `translate(${a[0]}px,${a[1]}px) scale(.4)` },
-          { transform: `translate(${(a[0] + b[0]) / 2}px,${a[1] - 17}px)` },
-          { transform: `translate(${b[0]}px,${b[1]}px) scale(.4)` },
-        ],
-        { duration: 360, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
-      )
-      .finished.catch(() => {})
-      .then(() => dot.remove());
-    return () => dot.remove();
   }, [path]);
   return pill;
 }
@@ -58,7 +56,7 @@ function useDot(path: string) {
 export function Dock() {
   const path = usePathname();
   const nav = useRef<HTMLElement>(null);
-  const pill = useDot(path);
+  const pill = useSlide(path);
   useHeight(nav, "--nav-h");
 
   return (
@@ -67,15 +65,15 @@ export function Dock() {
       <nav
         ref={nav}
         aria-label="Main"
-        className="no-print sticky bottom-0 z-20 order-last bg-surface px-[12px] pb-[12px] wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0"
+        className="no-print sticky bottom-0 z-20 order-last bg-bg px-[12px] pb-[12px] wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0"
       >
         <div ref={pill} className="relative isolate overflow-hidden rounded-4xl bg-accent-soft max-wide:focus-within:outline-offset-0 wide:rounded-none wide:bg-transparent">
-          {["fill-leaf", "fill-accent"].map((fill) => (
+          {["fill-leaf", "fill-deep"].map((fill) => (
             <svg key={fill} viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" className={`fills absolute bottom-0 left-0 -z-10 h-[150%] w-[200%] wide:hidden ${fill}`}>
               <path d={wave} />
             </svg>
           ))}
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] px-[8px] wide:flex wide:gap-1 wide:p-0">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] p-[6px] wide:flex wide:gap-1 wide:p-0">
             {links.map((l) => {
               const on = path === l.href;
               return (
@@ -83,11 +81,12 @@ export function Dock() {
                   key={l.href}
                   href={l.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-3xl text-xs -outline-offset-6! focus-visible:outline-focus-deep! wide:min-h-12 wide:flex-row wide:gap-2 wide:rounded-field wide:px-3 wide:text-sm ${
-                    on ? "font-semibold text-on-deep wide:bg-deep-raised" : "text-on-deep-muted hover:text-on-deep wide:hover:bg-deep-raised"
+                  className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[26px] text-xs transition-colors duration-[380ms] ease-in-out -outline-offset-4! focus-visible:outline-focus-deep! wide:min-h-12 wide:flex-row wide:gap-2 wide:rounded-field wide:px-3 wide:text-sm ${
+                    on ? "font-semibold text-on-deep" : "text-on-deep-muted hover:text-on-deep wide:hover:bg-deep-raised"
                   }`}
                 >
-                  <Icon key={String(on)} name={l.icon} filled={on} className={`size-6 ${on ? "sweeps" : ""}`} />
+                  {on ? <span data-mark aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-full rounded-[inherit] bg-leaf" /> : null}
+                  <Icon name={l.icon} />
                   {l.label}
                 </Link>
               );

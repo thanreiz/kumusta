@@ -1,9 +1,9 @@
 # Kumusta brand guide
 
-The idea: two hands that reach for each other. They are apart while nothing was shared, and they meet when the patient sends her notes.
+The idea: two hands that reach for each other, in the logo. The drawings show people in everyday moments.
 
 - Values: [tokens.css](tokens.css). The app in `src/` uses the same ones in `src/app/globals.css`; `tests/look.test.ts` fails if the two differ, so change both.
-- Parts: `src/components/ui.tsx`, `art.tsx`, `icon.tsx`, `day-strip.tsx`. See them at `/styleguide`.
+- Parts: `src/components/ui.tsx`, `art.tsx`, `icon.tsx`, `week-strip.tsx`. See them at `/styleguide`.
 - Before you finish any screen, run `node brand/check.mjs`. It fails on raw colours and on contrast that is too low.
 - The earlier lantern look is in [archive/lantern](archive/lantern). It is history, not a reference.
 
@@ -13,7 +13,7 @@ The idea: two hands that reach for each other. They are apart while nothing was 
 2. A day without a check-in is left out. Never draw a gap, an empty ring, a count or a streak.
 3. A mood is always a face and a word. Colour only helps.
 4. The hotline is on every patient screen, right above the tab bar, and never the loudest thing.
-5. The safety screen has no hands, no gold lines and no motion. Numbers first.
+5. The safety screen has no drawings, no gold lines and no motion. Numbers first.
 6. No diagnosis, no severity label, no praise for answering.
 
 ## Colour
@@ -21,11 +21,11 @@ The idea: two hands that reach for each other. They are apart while nothing was 
 | Use | Token |
 |---|---|
 | Page, tiles and fields | `bg`, `surface` |
-| Cards | `card`, with no shadow and no border |
+| Cards | `card` (white) on the soft green `bg`, with `shadow-soft` and no border |
 | Text, quieter text | `ink`, `muted` |
 | The main action, links, what is picked | `accent`; hover `accent-strong`; second button `accent-soft` |
 | Green screens, the header, the tab bar, the doctor's panel | `deep`, with `on-deep` text |
-| Bright green for shapes: tick boxes, the edge of the header curve, water. White on it only at 24 px or as an icon | `leaf` |
+| Lighter green for what is picked: the tapped answer, the current tab, tick boxes | `leaf` |
 | Thin lines, one marked word or block | `gold`, `gold-soft` |
 | The patient's initial | `peach`, `on-peach` |
 | Moods | `good`, `okay`, `hard` |
@@ -36,15 +36,24 @@ Gold is never text and never a button. Red is for the hotline, errors and the on
 
 ## Type
 
-DM Sans for everything: 500 for headings, 600 for labels and buttons, 400 for text. Nothing is smaller than 13 px, and fields are 16 px or more, so phones do not zoom in.
+DM Sans for everything: four weights, so the eye lands in order:
+
+- 700: the title or question of a screen, card headings, and the one quote or number that matters most.
+- 600: buttons, answers, names of list rows, and a key fact inside a sentence.
+- 500: quotes and small actions beside something bolder.
+- 400: everything else. Times, counts and help text are also `muted`.
+
+One 700 title for each screen or card. If two things next to each other are bold, one of them should not be. Nothing is smaller than 13 px, and fields are 16 px or more, so phones do not zoom in.
 
 ## Shape
 
-Radius: 14 for fields, 18 for cards, full for buttons and the tab bar. Spacing goes in steps of 4. Tap targets are at least 44 px. White tiles sit inside a card only for answers and for what the AI sees.
+Radius: 14 for fields, 20 for cards, full for buttons and the tab bar. Spacing goes in steps of 4. Tap targets are at least 44 px. White tiles sit inside a card only for answers and for what the AI sees.
 
-## The hands and the lines
+## The drawings and the lines
 
-Use `Stage` for a whole green screen and `HandsBadge` for a small panel. `reach` is apart, `meet` is for notes that were sent, `wave` is for a finished consult. The two skin tones are fixed. The hands never point, judge or celebrate, and they are never the only sign of a state.
+Use `Stage` for a whole green screen. It has one drawing: a dog on the opener, someone waiting while notes are on their way, a heart once they are sent, a hello for a finished consult. A drawing is never the only sign of a state.
+
+All drawings use `Doodle`: hand-drawn people from Open Doodles by Pablo Stanley (CC0, opendoodles.com). They are in `ink` and `good` everywhere. On dark green the figure is also filled with `bg` and has a thin `bg` edge, and its file starts with `green-`. The files are in `src/art`. One picture per screen, straight on the page, and never on the safety screen. Do not draw new ones in another style.
 
 ## Motion
 
@@ -60,7 +69,7 @@ Things that arrive use `ease-out`; things that travel use `ease-move`. Nothing l
 
 ## Icons
 
-Phosphor, through `Icon` in `src/components/icon.tsx`. Outline by default; filled only for something that is on, such as the current page. Use one to help find an action, a section or a state. Leave it out on answers, "Cancel", "Skip" and "Not now". An icon never stands in for a word, except on a small button with an `aria-label`. Headings lose theirs on paper. Do not draw new ones by hand.
+Phosphor, through `Icon` in `src/components/icon.tsx`. Outline by default; filled only for something that is on, such as the picked topic. The tabs stay outlined. Use one to help find an action, a section or a state. Leave it out on answers, "Cancel", "Skip" and "Not now". An icon never stands in for a word, except on a small button with an `aria-label`. Headings lose theirs on paper. Do not draw new ones by hand.
 
 ## Words
 

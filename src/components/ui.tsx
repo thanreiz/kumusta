@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "choice" | "quiet" | "danger" | "light"
 
 const variants: Record<Variant, string> = {
   primary: "justify-center bg-accent text-on-accent hover:bg-accent-strong",
-  secondary: "justify-center bg-accent-soft text-accent-strong hover:bg-line",
+  secondary: "justify-center bg-accent-soft text-accent-strong hover:bg-ring-deep",
   /** One of several answers to a question. */
   choice: "w-full border-[1.5px] border-field bg-surface text-left text-ink hover:border-accent-strong hover:bg-accent-soft",
   quiet: "justify-center font-normal! text-muted underline underline-offset-4 hover:text-ink",

@@ -53,7 +53,7 @@ test("the hotline is in view on every patient screen", async ({ page }) => {
 test("an open note leaves room for the answers on a short phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await expect(page.getByRole("list", { name: "This week" })).toBeHidden();
   const box = (await button(page, "Okay").boundingBox())!;
   const bar = (await hotline(page).boundingBox())!;
@@ -78,7 +78,7 @@ test("computer: the navigation is in the header and covers nothing", async ({ pa
 
 test("after the safety screen the header stays at the top and the reply is in view", async ({ page }) => {
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Hard").click();
   await button(page, "Not now").click();
@@ -140,7 +140,7 @@ test("the leave dialog has the focus ring for light areas", async ({ page }) => 
   await page.keyboard.press("Tab");
   const probe = page.getByRole("button", { name: "Probe" });
   await probe.focus();
-  expect(await probe.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(39, 88, 67)");
+  expect(await probe.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(20, 60, 47)");
 });
 
 test("nothing smiles after a hard answer", async ({ page }) => {
@@ -174,7 +174,7 @@ test("doctor: the latest days stay in one row at every width", async ({ page }) 
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.goto("/doctor");
-  const days = page.getByRole("list", { name: "Latest check-ins, jump to one" }).getByRole("listitem");
+  const days = page.getByRole("list", { name: "Two weeks" }).getByRole("listitem");
   for (const width of [360, 900, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(days.first()).toBeVisible();
@@ -190,7 +190,7 @@ const running = (page: Page) =>
 
 test("the safety screen never animates", async ({ page }) => {
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Hard").click();
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible();

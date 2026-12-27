@@ -5,7 +5,7 @@ import { Icon } from "@/components/icon";
 import { staffLogs, type Care } from "@/lib/care";
 import { DOCTOR, PATIENT } from "@/lib/session-types";
 import type { Approval, AppState } from "@/lib/state";
-import { CameUp, Initial, Who } from "./patient";
+import { CameUp, Who } from "./patient";
 
 const labels = { invited: "Invited", connected: "Connected, no notes yet", ready: "Notes ready" };
 
@@ -20,7 +20,7 @@ const item = "flex min-h-11 items-center gap-2.5 rounded-field px-2.5 text-sm tr
 /** The current page: green text on a phone, a darker pill in the panel. */
 const look = (on: boolean) =>
   on
-    ? "text-accent-strong wide:bg-deep-raised wide:text-on-deep"
+    ? "text-accent-strong wide:bg-leaf wide:text-on-deep"
     : "text-muted hover:text-ink wide:text-on-deep-muted wide:hover:bg-deep-raised wide:hover:text-on-deep";
 /** On a phone the two ends of the top row are grey squares. */
 const square = "max-wide:size-11 max-wide:shrink-0 max-wide:justify-center max-wide:rounded-xl max-wide:bg-card max-wide:px-0";
@@ -55,10 +55,9 @@ export function Shell({ current, care, state, approval = null, children }: Props
           </Link>
           <div className="rises flex flex-col gap-6 px-2 [--at:120ms] max-wide:hidden">
             <div className="flex flex-col items-start gap-3">
-              <Initial />
               <Who approval={approval} quiet="text-on-deep-muted" time="mt-0.5" />
             </div>
-            {approval ? <CameUp approval={approval} pill="bg-surface text-accent" /> : null}
+            {approval ? <CameUp approval={approval} pill="bg-accent-soft text-accent-strong" /> : null}
           </div>
           <nav aria-label="Patients" className="flex min-w-0 flex-1 items-start gap-2 wide:flex-none wide:flex-col wide:items-stretch wide:gap-1">
             {/* On a phone the patient and the status are the line under the title. */}

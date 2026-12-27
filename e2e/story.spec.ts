@@ -63,7 +63,7 @@ test("a check-in Ana starts herself reaches the week, My notes and the doctor", 
   await quiet(page);
   await button(page, "Check in anyway").click();
   await expect(page.getByRole("heading", { name: "How are you right now?" })).toBeVisible();
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill(line);
   await button(page, "Hard").click();
   await expect(page.getByRole("heading", { name: "Saved." })).toBeVisible();
@@ -80,7 +80,7 @@ test("a risky line in Check in anyway shows the safety screen", async ({ page })
   await startAsAna(page);
   await quiet(page);
   await button(page, "Check in anyway").click();
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Hard").click();
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible({ timeout: 1000 });

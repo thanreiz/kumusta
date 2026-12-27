@@ -71,6 +71,16 @@ export function saveCheckin(s: AppState, eventId: string, tap: Tap, line = ""): 
   return raise(next, classify(text), eventId);
 }
 
+/** A line written after the tap. The tap and its time stay. An empty line takes the old one away. */
+export function addLine(s: AppState, eventId: string, line: string): AppState {
+  const text = line.trim().slice(0, MAX_LINE);
+  const saved = s.entries.find((e) => e.eventId === eventId);
+  if (!saved) return raise(s, classify(text), eventId);
+  if ((saved.line ?? "") === text) return s;
+  const entries = s.entries.map((e) => (e.eventId === eventId ? { eventId, tap: e.tap, at: e.at, ...(text ? { line: text } : {}) } : e));
+  return raise({ ...s, entries, approval: null }, classify(text), eventId);
+}
+
 /** X: nothing is saved, but any words already typed are still checked for risk. */
 export function skipEvent(s: AppState, eventId: string, typed = ""): AppState {
   const skipped = s.skipped.includes(eventId) ? s : { ...s, skipped: [...s.skipped, eventId] };

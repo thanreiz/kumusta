@@ -89,7 +89,7 @@ test("focus follows the questionnaire and the safety screen", async ({ page }) =
   await expect(page.getByRole("status").filter({ hasText: "Saved" })).toHaveCount(1);
 
   await press(page.getByRole("link", { name: "Back to check-in" }));
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await press(button(page, "Hard"));
   await expect(heading(page, /You are not alone/)).toBeFocused();
@@ -142,7 +142,7 @@ test("a long word with no spaces wraps everywhere", async ({ page }) => {
   await button(page, "Skip").click();
   await page.getByRole("textbox").fill(long);
   await button(page, "Save").click();
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill(`tired ${long}`.slice(0, 280));
   await button(page, "Okay").click();
   for (const tab of ["My notes", "AI view", "Learned"]) {

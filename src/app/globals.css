@@ -2,37 +2,37 @@
 
 /* Values come from brand/tokens.css; tests/look.test.ts keeps the two the same. */
 @theme {
-  --color-bg: #fdfffe;
+  --color-bg: #edf4f0;
   --color-surface: #ffffff;
-  --color-card: #f8f8f8;
-  --color-ink: #22333a;
-  --color-muted: #546168;
-  --color-line: #dfe5e2;
-  --color-field: #6f7f78;
-  --color-accent: #38775f;
-  --color-accent-strong: #275843;
-  --color-accent-soft: #eaf3ef;
+  --color-card: #ffffff;
+  --color-ink: #1d2f2a;
+  --color-muted: #50625b;
+  --color-line: #dcebe3;
+  --color-field: #647d73;
+  --color-accent: #1f5e49;
+  --color-accent-strong: #143c2f;
+  --color-accent-soft: #dcebe3;
   --color-on-accent: #ffffff;
-  --color-leaf: #469073;
-  --color-deep: #37715a;
-  --color-deep-raised: #275843;
+  --color-leaf: #2f6d57;
+  --color-deep: #1c4d3d;
+  --color-deep-raised: #143c2f;
   --color-on-deep: #ffffff;
-  --color-on-deep-muted: #e6f1eb;
+  --color-on-deep-muted: #dcebe3;
   --color-ring-deep: #b4d3c4;
   --color-gold: #c9ab78;
-  --color-gold-soft: #fdeed3;
+  --color-gold-soft: #fbe3b4;
   --color-peach: #f3d3ac;
   --color-on-peach: #5a3a22;
-  --color-mark: #fdeed3;
+  --color-mark: #fbe3b4;
   --color-good: #8ccba9;
   --color-okay: #f0cf8f;
   --color-hard: #a9b9de;
   --color-danger: #a8231c;
   --color-danger-soft: #fdf4f2;
   --color-danger-line: #ecd5d0;
-  --color-focus: #275843;
+  --color-focus: #143c2f;
   --color-focus-deep: #ffffff;
-  --color-backdrop: rgb(43 74 63 / 0.6);
+  --color-backdrop: rgb(20 60 47 / 0.6);
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.4;
   --text-sm: 0.875rem;
@@ -51,8 +51,8 @@
   --text-4xl--line-height: 1.14;
   --radius-field: 14px;
   --radius-btn: 26px;
-  --radius-card: 18px;
-  --shadow-soft: 0 1px 2px rgb(34 51 58 / 0.06), 0 8px 24px rgb(34 51 58 / 0.08);
+  --radius-card: 20px;
+  --shadow-soft: 0 1px 2px rgb(20 60 47 / 0.06), 0 10px 28px rgb(20 60 47 / 0.09);
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
@@ -73,12 +73,16 @@ body {
 h1,
 h2,
 h3 {
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.14;
   /* So that a text size utility does not bring its body line height. */
   --tw-leading: 1.14;
   text-wrap: balance;
+}
+/* The title of a row in a list, one step below its section. */
+h3 {
+  font-weight: 600;
 }
 
 :focus-visible {
@@ -94,11 +98,6 @@ h3 {
 }
 
 /* Motion. specs/care-look.md. Everything here ends on the plain, finished page, and nothing loops. */
-@property --sweep {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 360deg;
-}
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -135,35 +134,9 @@ h3 {
     stroke-dashoffset: 1;
   }
 }
-@keyframes hand-in {
-  from {
-    transform: translateX(var(--from));
-  }
-}
-@keyframes hand-wave {
-  20% {
-    transform: rotate(-9deg);
-  }
-  45% {
-    transform: rotate(7deg);
-  }
-  70% {
-    transform: rotate(-6deg);
-  }
-}
-@keyframes pour-in {
-  from {
-    transform: translateY(-100%);
-  }
-}
 @keyframes fill-up {
   from {
     transform: translate(-50%, 100%);
-  }
-}
-@keyframes sweep-in {
-  from {
-    --sweep: 0deg;
   }
 }
 
@@ -210,32 +183,18 @@ main {
   .gold-lines path {
     animation: draw-line 1300ms var(--ease-move) calc(var(--n) * 45ms) backwards;
   }
-  .hand {
-    animation: hand-in 1100ms var(--ease-out) 200ms backwards;
-  }
-  .hand-wave {
-    transform-origin: -20px 114px;
-    animation: hand-wave 1500ms ease-in-out 900ms;
-  }
-  .pours {
-    animation: pour-in 760ms var(--ease-out) backwards;
-  }
   .fills {
     animation: fill-up 1100ms var(--ease-out) 180ms backwards;
   }
   .fills + .fills {
     animation-delay: 320ms;
   }
-  .sweeps {
-    mask: conic-gradient(#000 var(--sweep), transparent 0);
-    animation: sweep-in 420ms var(--ease-move) 260ms backwards;
-  }
 }
 
-/* Without room for ten, only the latest days show. */
-@container days (width < 28.5rem) {
-  [data-early] {
-    display: none;
+/* Every white card lifts a little off the page. */
+@media screen {
+  .rounded-card.bg-card {
+    box-shadow: var(--shadow-soft);
   }
 }
 
@@ -251,6 +210,11 @@ main {
 .fold > * {
   min-height: 0;
   overflow: hidden;
+}
+/* Once open, a card's shadow is not cut off at the edge. */
+.fold[data-open] > * {
+  overflow: visible;
+  transition: overflow 0s 300ms allow-discrete;
 }
 
 /* What the hotline and the navigation cover at the bottom. Their heights are measured by use-height.ts. */

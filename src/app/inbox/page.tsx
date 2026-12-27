@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HandsBadge } from "@/components/art";
+import { Doodle } from "@/components/doodle";
 import { Icon } from "@/components/icon";
 import { BrandBar } from "@/components/nav";
 import { Card, Screen, buttonClass } from "@/components/ui";
@@ -39,7 +39,7 @@ export default function Inbox() {
           </p>
         ) : invite === null ? (
           <Card>
-            <HandsBadge />
+            <Doodle name="sitting" />
             <p className="mt-3 text-center text-muted">No messages yet. Your doctor&apos;s invitation shows up here.</p>
           </Card>
         ) : (
@@ -50,12 +50,12 @@ export default function Inbox() {
               onClick={() => setOpen(!open)}
               className="flex min-h-16 w-full items-center gap-3 rounded-card bg-card p-4 text-left transition duration-150 ease-out active:scale-98"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-accent-strong @max-[15rem]/screen:hidden">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong @max-[15rem]/screen:hidden">
                 <Icon name="mail" />
               </span>
               <span className="min-w-0 flex-1 wrap-anywhere">
                 <span className="block text-xs text-muted">Kumusta</span>
-                <span className="block font-medium">{subject}</span>
+                <span className="block font-semibold">{subject}</span>
               </span>
               <Icon name="chevron" className={`size-5 text-muted ${open ? "rotate-90" : ""}`} />
             </button>

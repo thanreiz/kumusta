@@ -13,7 +13,7 @@ function Item({ pattern, onForget }: { pattern: Pattern; onForget: () => void })
   return (
     <Card label="Pattern">
       {draft === null ? (
-        <p className="font-medium wrap-anywhere">{pattern.text}</p>
+        <p className="font-semibold wrap-anywhere">{pattern.text}</p>
       ) : (
         <>
           <label htmlFor={pattern.id} className="sr-only">
@@ -85,7 +85,7 @@ export default function Learned() {
       <div className="mb-3">
         <Card label="If I don't hear from you">
           <fieldset>
-            <legend className="mb-1 text-lg font-medium tracking-[-0.015em]">If I don&apos;t hear from you</legend>
+            <legend className="mb-1 text-lg font-bold tracking-[-0.015em]">If I don&apos;t hear from you</legend>
             {(
               [
                 ["nothing", "Nothing, that's okay"],

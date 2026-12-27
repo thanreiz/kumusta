@@ -30,7 +30,7 @@ function Opener({ onStart }: { onStart: () => void }) {
   const invited = useStored(PENDING_KEY);
   return (
     <>
-      <Stage pose="reach">
+      <Stage picture="green-dog">
         <Heading className="text-[length:min(3rem,17vw)]">Kumusta?</Heading>
         <p className="max-w-[30ch] text-lg text-on-deep-muted">One tap about your day. You decide what your doctor sees.</p>
         <Button variant="light" className="min-h-14 min-w-44" onClick={onStart}>
@@ -75,24 +75,23 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
       <div className="relative flex flex-1 flex-col">
         <div aria-hidden="true" className="absolute inset-0 bg-deep" />
         <main data-open className="relative flex w-full flex-1 flex-col bg-bg px-5 py-5">
-          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3">
-            <Heading className="text-xl">Before we start</Heading>
-            <div className="rises flex flex-col gap-3 [--at:450ms]">
+          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 wide:justify-center wide:gap-9">
+            <Heading className="text-2xl wide:text-3xl">Before we start</Heading>
+            <div className="rises flex flex-col gap-4 [--at:450ms] wide:gap-7">
               {promises.map((p) => (
-                <section key={p.title} className="flex gap-3">
+                <section key={p.title} className="flex gap-3.5 wide:gap-5">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
                     <Icon name={p.icon} />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="text-lg">{p.title}</h2>
-                    <p className="mt-0.5 text-sm text-muted">{p.body}</p>
+                    <h2 className="text-base wide:text-lg wide:leading-snug">{p.title}</h2>
+                    <p className="mt-1 text-sm text-pretty text-muted wide:text-base">{p.body}</p>
                   </div>
                 </section>
               ))}
-              <p className="text-sm text-muted">I&apos;m not a doctor and I don&apos;t diagnose.</p>
             </div>
             {/* Not in the rising group, so it can be tapped at once. */}
-            <Button onClick={() => update(acceptConsent)}>Okay, I understand</Button>
+            <Button className="wide:min-h-14" onClick={() => update(acceptConsent)}>Okay, I understand</Button>
           </div>
         </main>
       </div>

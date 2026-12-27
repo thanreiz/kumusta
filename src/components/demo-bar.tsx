@@ -15,7 +15,7 @@ export function DemoBar() {
   const jump = (now: string) => update((s) => ({ ...s, now }));
   const askable = askableEvents(state);
   return (
-    <details className="no-print mx-auto mb-2 w-full max-w-xl px-4">
+    <details className="no-print mx-auto mb-2 w-full max-w-[38.5rem] px-5">
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
         <Icon name="clock" className="size-5" />
         Clock: {formatWhen(state.now)}
@@ -37,10 +37,10 @@ export function DemoBar() {
             </option>
           ))}
         </select>
-        <Button variant="secondary" className="bg-surface!" onClick={() => jump(atHour(dayKey(state.now), 20))}>
+        <Button variant="secondary" onClick={() => jump(atHour(dayKey(state.now), 20))}>
           Set to 8 PM (end of day)
         </Button>
-        <Button variant="secondary" className="bg-surface!" onClick={restartDemo}>
+        <Button variant="secondary" onClick={restartDemo}>
           <Icon name="undo" className="size-5" />
           Start over
         </Button>

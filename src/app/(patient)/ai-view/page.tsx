@@ -28,7 +28,7 @@ export default function AiView() {
         return (
           <Card key={e.eventId} label={title}>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-accent">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
                 <Icon name={eventIcon(title)} className="size-5" />
               </span>
               <span className="flex-1">{formatWhen(e.at)}</span>
@@ -47,8 +47,8 @@ export default function AiView() {
             ) : (
               <div className="mt-2 flex flex-col gap-3 wrap-anywhere">
                 <div>
-                  <h2 className="text-xs text-muted">You wrote</h2>
-                  <p className="font-medium">
+                  <h2 className="text-xs font-normal! text-muted">You wrote</h2>
+                  <p className="font-semibold">
                     <Original text={title} />
                   </p>
                   {e.line ? (
@@ -57,12 +57,12 @@ export default function AiView() {
                     </p>
                   ) : null}
                 </div>
-                <div className="rounded-field bg-surface p-3">
-                  <h2 className="flex items-center gap-1.5 text-xs text-accent">
+                <div className="rounded-field bg-bg p-3">
+                  <h2 className="flex items-center gap-1.5 text-xs font-normal! text-accent">
                     <Icon name="shield" className="size-4" />
                     The AI sees
                   </h2>
-                  <p className="font-medium">
+                  <p className="font-semibold">
                     <Swapped text={title} delay={delay} />
                   </p>
                   {e.line ? (

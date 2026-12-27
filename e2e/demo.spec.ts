@@ -9,7 +9,7 @@ test("three demo moments, end to end", async ({ page }) => {
 
   await page.getByRole("button", { name: "Start as Ana" }).click();
   await begin(page);
-  await page.getByRole("button", { name: "Add a line" }).click();
+  await page.getByRole("button", { name: "Tell me more" }).click();
   await page.getByRole("textbox").fill("It was fine. I'm really tired.");
   await page.getByRole("button", { name: "Okay", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "saved" })).toBeVisible();

@@ -24,13 +24,13 @@ export const Initial = ({ className = "" }: { className?: string }) => (
 export function Who({ approval, quiet, time }: { approval: Approval | null; quiet: string; time: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-lg font-medium print:text-sm">{PATIENT}</p>
+      <p className="text-lg font-bold wide:text-[2.125rem] wide:tracking-[-0.02em] wide:leading-tight print:text-sm">{PATIENT}</p>
       {approval ? (
         <p className={`text-sm ${quiet}`}>
           {approval.entries.length} check-ins shared · {approval.removedCount} withheld
         </p>
       ) : null}
-      <p className={`mt-1.5 text-sm font-medium ${time}`}>{formatWhen(consultAt)}</p>
+      <p className={`mt-1.5 text-sm font-semibold ${time}`}>{formatWhen(consultAt)}</p>
     </div>
   );
 }
@@ -41,10 +41,10 @@ export function CameUp({ approval, pill, className = "" }: { approval: Approval;
   if (!found.length) return null;
   return (
     <section aria-label="What came up" className={`no-print ${className}`}>
-      <h2 className="text-xl">What came up</h2>
+      <h2 className="text-lg wide:text-[0.9375rem]">What came up</h2>
       <ul className="pops mt-2 flex flex-wrap gap-2 [--at:300ms]">
         {found.map(([name]) => (
-          <li key={name} className={`rounded-lg px-3 py-1.5 text-sm ${pill}`}>
+          <li key={name} className={`rounded-full px-3 py-1 text-sm ${pill}`}>
             {name}
           </li>
         ))}

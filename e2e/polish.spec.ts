@@ -7,7 +7,7 @@ test("consent: the button is in view above the hotline without scrolling", async
   await page.goto("/");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Before we start" })).toBeVisible();
-  for (const fact of [/titles and times/, /Only what you approve/, /names and places are replaced/, /on-duty clinic staff are alerted/, /24 hours/, /made-up details, not private/, /remove anything first/, /don't diagnose/]) {
+  for (const fact of [/titles and times/, /Only what you approve/, /names and places are replaced/, /on-duty clinic staff are alerted/, /24 hours/, /made-up details, not private/, /remove anything first/]) {
     await expect(page.getByText(fact)).toBeVisible();
   }
   const button = (await page.getByRole("button", { name: "Okay, I understand" }).boundingBox())!;

@@ -1,3 +1,4 @@
+import { OfflineDoodles } from "@/components/doodle";
 import { ConsentGate } from "@/components/consent-gate";
 import { CrisisGate } from "@/components/crisis-gate";
 import { DemoBar } from "@/components/demo-bar";
@@ -9,6 +10,7 @@ import { SyncStarter } from "@/components/doctor-link";
 export default function PatientLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <OfflineDoodles />
       {/* Outside the gates, so alerts are still copied while the crisis screen is open. */}
       <SyncStarter />
       <ConsentGate>

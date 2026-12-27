@@ -39,7 +39,7 @@ export function Confirm({ action, question, quiet, run }: { action: string; ques
           </Button>
         </div>
       ) : (
-        <Button variant={quiet ? "quiet" : "light"} onClick={() => setAsking(true)}>
+        <Button variant={quiet ? "quiet" : "primary"} onClick={() => setAsking(true)}>
           {action}
         </Button>
       )}
@@ -54,7 +54,7 @@ export function Confirm({ action, question, quiet, run }: { action: string; ques
 export function Finished() {
   const [problem, setProblem] = useState("");
   return (
-    <Stage pose="wave" open>
+    <Stage picture="green-hello" open>
       <Heading className="text-3xl">Consult finished.</Heading>
       <p className="text-on-deep-muted">
         {PATIENT}&apos;s shared notes are deleted. {PATIENT} keeps every check-in.

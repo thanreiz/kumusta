@@ -18,7 +18,7 @@ const poor = (page: Page) =>
       .map((b) => b.outerHTML.slice(0, 120)),
   );
 
-test("the current page has the filled icon, and every icon button can be named and tapped", async ({ page }) => {
+test("a tab keeps its icon when it is picked, and every icon button can be named and tapped", async ({ page }) => {
   const errors = watchConsole(page);
   await start(page);
   const nav = page.getByRole("navigation", { name: "Main" });
@@ -34,7 +34,7 @@ test("the current page has the filled icon, and every icon button can be named a
     expect(await poor(page), path).toEqual([]);
     await expectFits(page);
   }
-  for (const [, name] of tabs) expect(on.get(name), name).not.toBe(off.get(name));
+  for (const [, name] of tabs) expect(on.get(name), name).toBe(off.get(name));
   expect(errors).toEqual([]);
 });
 
@@ -44,8 +44,8 @@ test("headings on the printed doctor page have no icons", async ({ page }) => {
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
   await page.getByRole("button", { name: /Next: Dr. Lim/ }).click();
-  const icon = page.getByRole("heading", { name: "Conversation starters", exact: true }).locator("svg");
-  await expect(icon).toBeVisible();
+  await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
   await page.emulateMedia({ media: "print" });
-  await expect(icon).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Conversation starters", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading").locator("svg").filter({ visible: true })).toHaveCount(0);
 });

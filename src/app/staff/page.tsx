@@ -23,7 +23,7 @@ function List({ title, icon, items, empty }: { title: string; icon: IconName; it
         ) : (
           <ul className="slides mt-2 flex flex-col gap-2 text-sm">
             {items.map((l, i) => (
-              <li key={i} className="rounded-field bg-surface px-3 py-2">
+              <li key={i} className="rounded-field bg-bg px-3 py-2">
                 Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : l.eventId === "phq" ? "depression questionnaire" : l.eventId === "about" ? "their own words at the start" : "an edit to a learned pattern"}
               </li>
             ))}

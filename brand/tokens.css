@@ -3,31 +3,31 @@
    Contrast for every pair in use is checked by `node brand/check.mjs`. */
 :root {
   /* Ground and text */
-  --color-bg: #fdfffe;
+  --color-bg: #edf4f0;
   --color-surface: #ffffff;
-  --color-card: #f8f8f8;
-  --color-ink: #22333a;
-  --color-muted: #546168;
-  --color-line: #dfe5e2; /* dividers only, never the edge of a control */
-  --color-field: #6f7f78; /* edges of fields and choices, 3:1 or more */
+  --color-card: #ffffff;
+  --color-ink: #1d2f2a;
+  --color-muted: #50625b;
+  --color-line: #dcebe3; /* dividers only, never the edge of a control */
+  --color-field: #647d73; /* edges of fields and choices, 3:1 or more */
 
   /* Green: actions */
-  --color-accent: #38775f;
-  --color-accent-strong: #275843;
-  --color-accent-soft: #eaf3ef;
+  --color-accent: #1f5e49;
+  --color-accent-strong: #143c2f;
+  --color-accent-soft: #dcebe3;
   --color-on-accent: #ffffff;
 
   /* Deep: the green screens, the header and the tab bar */
-  --color-leaf: #469073;
-  --color-deep: #37715a;
-  --color-deep-raised: #275843;
+  --color-leaf: #2f6d57;
+  --color-deep: #1c4d3d;
+  --color-deep-raised: #143c2f;
   --color-on-deep: #ffffff;
-  --color-on-deep-muted: #e6f1eb;
+  --color-on-deep-muted: #dcebe3;
   --color-ring-deep: #b4d3c4;
 
   /* Gold: thin lines and one marked block. Never text. */
   --color-gold: #c9ab78;
-  --color-gold-soft: #fdeed3;
+  --color-gold-soft: #fbe3b4;
   --color-peach: #f3d3ac;
   --color-on-peach: #5a3a22;
 
@@ -41,9 +41,9 @@
   --color-danger-soft: #fdf4f2;
   --color-danger-line: #ecd5d0;
 
-  --color-focus: #275843;
+  --color-focus: #143c2f;
   --color-focus-deep: #ffffff;
-  --color-backdrop: rgb(43 74 63 / 0.6);
+  --color-backdrop: rgb(20 60 47 / 0.6);
 
   /* Type */
   --font-heading: var(--font-dm-sans, "DM Sans"), system-ui, sans-serif;
@@ -61,7 +61,7 @@
   --tracking-heading: -0.015em;
   --weight-body: 400;
   --weight-strong: 600;
-  --weight-heading: 500;
+  --weight-heading: 700;
   --measure: 65ch;
 
   /* Spacing: steps of 4 */
@@ -82,7 +82,7 @@
   /* Shape */
   --radius-field: 14px;
   --radius-btn: 26px;
-  --radius-card: 18px;
+  --radius-card: 20px;
   --radius-round: 999px;
   --border: 1px;
   --border-control: 1.5px;
@@ -90,7 +90,7 @@
   --ring: 3px;
 
   /* Depth: a card has this shadow or a border, never both */
-  --shadow-soft: 0 1px 2px rgb(34 51 58 / 0.06), 0 8px 24px rgb(34 51 58 / 0.08);
+  --shadow-soft: 0 1px 2px rgb(20 60 47 / 0.06), 0 10px 28px rgb(20 60 47 / 0.09);
 
   /* Motion */
   --time-fast: 150ms;

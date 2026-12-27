@@ -38,10 +38,10 @@ const statusLines = {
 function Sent({ count, pending, waiting, onBack }: { count: number; pending: boolean; waiting: boolean; onBack: () => void }) {
   useTop();
   const router = useRouter();
-  // The hands meet only once the server has the notes. The key starts the drawing again when that happens.
-  const pose = waiting || pending ? "reach" : "meet";
+  // The heart shows only once the server has the notes. The key brings the new drawing in when that happens.
+  const picture = waiting || pending ? "green-wait" : "green-heart";
   return (
-    <Stage key={pose} pose={pose} open={pose === "meet"}>
+    <Stage key={picture} picture={picture} open={picture === "green-heart"}>
       <Heading step={waiting ? "waiting" : pending ? "sending" : "sent"} className="text-3xl">
         {waiting ? "Not sent yet." : pending ? "Sending…" : `Sent to ${DOCTOR}.`}
       </Heading>
@@ -110,7 +110,7 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
                       key={tap}
                       type="button"
                       aria-pressed={draft.tap === tap}
-                      className={`flex min-h-11 flex-col items-center gap-1 rounded-2xl py-2 text-sm font-semibold transition-colors duration-200 ${draft.tap === tap ? "bg-accent text-on-accent" : "bg-surface"}`}
+                      className={`flex min-h-11 flex-col items-center gap-1 rounded-2xl py-2 text-sm font-semibold transition-colors duration-200 ${draft.tap === tap ? "bg-accent text-on-accent" : "bg-bg"}`}
                       onClick={() => setDraft({ ...draft, tap })}
                     >
                       <MoodFace tap={tap} className="size-9" />

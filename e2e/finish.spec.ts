@@ -55,7 +55,7 @@ test("the whole question stays above the hotline when connected, and after a ski
     const card = (await patient.getByRole("region", { name: "Check-in" }).boundingBox())!;
     const hotline = (await patient.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
     expect(card.y + card.height, state).toBeLessThanOrEqual(hotline.y);
-    const add = (await button(patient, "Add a line").boundingBox())!;
+    const add = (await button(patient, "Tell me more").boundingBox())!;
     expect(Math.abs(add.y - (await mute.boundingBox())!.y), "one row").toBeLessThan(2);
   };
   // Some phones draw text a little wider.
@@ -189,21 +189,19 @@ test("changed notes, ending with none, and the used invite on the connected devi
 test("the staff log link says how many entries there are", async ({ browser }) => {
   const { doctor, patient } = await connect(browser);
   await expect(doctor.getByRole("link", { name: "Staff log", exact: true })).toBeVisible();
-  await button(patient, "Add a line").click();
+  await button(patient, "Tell me more").click();
   await patient.getByRole("textbox").fill("I want to kill myself");
   await button(patient, "Okay").click();
   await expect(doctor.getByRole("link", { name: "Staff log (1)" })).toBeVisible({ timeout: 5000 });
 });
 
-test("a hanging face adds no Back step", async ({ page }) => {
+test("moving around the page adds no Back step", async ({ page }) => {
   await oneDevice(page);
   const before = await page.evaluate(() => history.length);
-  const faces = page.getByRole("list", { name: "Latest check-ins, jump to one" }).getByRole("link");
-  await faces.first().click();
-  await faces.last().click();
-  await expect(page).toHaveURL(/#shared-/);
+  const tabs = page.getByRole("navigation", { name: "On this page" });
+  await tabs.getByRole("link", { name: "Check-ins" }).click();
+  await tabs.getByRole("link", { name: "Questions" }).click();
   expect(await page.evaluate(() => history.length)).toBe(before);
-  await expect(page.locator("li:target")).toHaveCount(1);
 });
 
 test("one device: a change reads as changed, and finishing does not", async ({ page }) => {

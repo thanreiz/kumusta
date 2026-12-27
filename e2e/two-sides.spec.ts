@@ -78,7 +78,7 @@ test("declining sends nothing, and a used invite does not work again", async ({ 
 test("a serious answer reaches the staff log on the doctor's device without its words", async ({ browser }) => {
   const { doctor, patient, sent } = await connect(browser);
   await accept(patient);
-  await patient.getByRole("button", { name: "Add a line" }).click();
+  await patient.getByRole("button", { name: "Tell me more" }).click();
   await patient.getByRole("textbox").fill("gusto ko nang magpakamatay");
   await patient.getByRole("button", { name: "Okay", exact: true }).click();
   await expect(patient.getByRole("link", { name: /1553 free/ })).toBeVisible({ timeout: 1000 });
@@ -138,7 +138,7 @@ test("offline: the hotline still shows at once, and the copy is sent later", asy
   const { doctor, patient } = await connect(browser);
   await accept(patient);
   await patient.context().setOffline(true);
-  await patient.getByRole("button", { name: "Add a line" }).click();
+  await patient.getByRole("button", { name: "Tell me more" }).click();
   await patient.getByRole("textbox").fill("I want to kill myself");
   await patient.getByRole("button", { name: "Okay", exact: true }).click();
   await expect(patient.getByRole("link", { name: /1553 free/ })).toBeVisible({ timeout: 1000 });

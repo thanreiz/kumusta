@@ -55,7 +55,7 @@ async function expectOnlyDoctorLeft(page: Page) {
 
 /** A line the patient typed, older-version keys, an inbox invite and a doctor session in the same browser. */
 async function addData(page: Page) {
-  await page.getByRole("button", { name: "Add a line" }).click();
+  await page.getByRole("button", { name: "Tell me more" }).click();
   await page.getByRole("textbox").fill(MARKER);
   await button(page, "Okay").click();
   await expect(page.getByRole("heading", { name: "Saved." })).toBeVisible();
