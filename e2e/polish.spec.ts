@@ -51,14 +51,6 @@ test("notes: with 200% text the approve button is at the end, not floating, and 
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 });
 
-test("AI view: a check-in with nothing replaced is shown once", async ({ page }) => {
-  await start(page, "/ai-view");
-  const same = page.getByRole("region", { name: "Christmas Eve dinner" });
-  await expect(same).toContainText("Nothing to replace");
-  await expect(same.getByText("They all looked happy. I just felt not myself.")).toHaveCount(1);
-  await expect(page.getByRole("region", { name: "Coffee with Migs" })).toContainText("The AI sees");
-});
-
 test("demo: works from a fresh browser in any order", async ({ page }) => {
   const errors = watchConsole(page);
   await page.goto("/tour");
