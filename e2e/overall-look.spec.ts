@@ -92,7 +92,7 @@ test("the rectangle behind the tab slides to the next one", async ({ page }) => 
     const mark = nav.locator("[data-mark]");
     const x = async () => (await mark.boundingBox())?.x ?? NaN; // none for a moment while the tab changes
     await expect.poll(async () => (await x()) > from.x + 5 && (await x()) < to.x - 5, { intervals: [50] }).toBe(true);
-    await expect.poll(async () => Math.abs((await x()) - to.x), { timeout: 6000 }).toBeLessThan(6);
+    await expect.poll(async () => Math.abs((await x()) - (await nav.getByRole("link", { name: "Learned" }).boundingBox())!.x), { timeout: 6000 }).toBeLessThan(1); // where the tab is now: bold text made it wider
     await expect(mark).toHaveCount(1);
   }
 });
