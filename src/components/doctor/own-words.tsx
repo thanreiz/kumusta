@@ -9,7 +9,7 @@ export function OwnWords({ text }: { text: string }) {
       <IconHeading icon="quote" className="text-base print:text-sm">
         {PATIENT}&apos;s own words
       </IconHeading>
-      <blockquote className="mt-2 text-lg leading-snug font-medium whitespace-pre-line wrap-anywhere print:mt-1 print:text-base print:font-normal">“{text}”</blockquote>
+      <blockquote className="mt-3 text-lg leading-snug font-medium whitespace-pre-line wrap-anywhere print:mt-1 print:text-base print:font-normal">“{text}”</blockquote>
     </section>
   );
 }

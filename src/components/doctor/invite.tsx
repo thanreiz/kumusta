@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState, type ReactNode, type Ref } from "react";
 import { encode } from "uqr";
+import { Ease } from "@/components/ease";
 import { Icon } from "@/components/icon";
-import { Button, Card, buttonClass } from "@/components/ui";
+import { Button, Card, buttonClass, unfold } from "@/components/ui";
 import { cancelInvite, createInvite } from "@/lib/care";
 import { PATIENT_EMAIL } from "@/lib/session-types";
 
@@ -17,42 +18,44 @@ export function InviteForm() {
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
   return (
-    <div id="invite" className="no-print flex flex-col items-center gap-3">
-      <p className="text-sm text-muted">
-        <span className="sr-only">Patient email: </span>
-        {PATIENT_EMAIL}
-      </p>
-      <Button
-        disabled={sending}
-        onClick={async () => {
-          setSending(true);
-          setProblem("");
-          const result = await createInvite();
-          setSending(false);
-          if (result !== "ok") setProblem(inviteProblems[result]);
-          // The QR code is at the top, and this button may be far below it.
-          else window.scrollTo(0, 0);
-        }}
-      >
-        <Icon name="invite" className="size-5" />
-        Invite patient
-      </Button>
-      <p role="status" className="text-sm text-danger empty:hidden">
-        {problem}
-      </p>
-    </div>
+    <Ease className="w-full">
+      <div id="invite" className="no-print flex flex-col items-center gap-3">
+        <p className="text-sm text-muted">
+          <span className="sr-only">Patient email: </span>
+          {PATIENT_EMAIL}
+        </p>
+        <Button
+          disabled={sending}
+          onClick={async () => {
+            setSending(true);
+            setProblem("");
+            const result = await createInvite();
+            setSending(false);
+            if (result !== "ok") setProblem(inviteProblems[result]);
+            // The QR code is at the top, and this button may be far below it.
+            else window.scrollTo(0, 0);
+          }}
+        >
+          <Icon name="invite" className="size-5" />
+          Invite patient
+        </Button>
+        <p role="status" className="text-sm text-danger empty:hidden">
+          {problem}
+        </p>
+      </div>
+    </Ease>
   );
 }
 
 /** A rarely needed thing, closed until asked for. */
 export function ClosedRow({ label, children, ref }: { label: ReactNode; children: ReactNode; ref?: Ref<HTMLDetailsElement> }) {
   return (
-    <details ref={ref} className="group rounded-card bg-card px-4 shadow-soft wide:px-5">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-accent-strong [&::-webkit-details-marker]:hidden">
+    <details ref={ref} className={`group/row rounded-card bg-card shadow-soft ${unfold}`}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-card px-4 text-sm font-medium wide:px-5 text-accent-strong [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 wrap-anywhere">{label}</span>
-        <Icon name="chevron" className="size-4 shrink-0 transition-transform group-open:rotate-90" />
+        <Icon name="chevron" className="size-4 shrink-0 rotate-90 transition-transform duration-300 ease-out group-open/row:-rotate-90" />
       </summary>
-      <div className="pt-1 pb-4">{children}</div>
+      <div className="px-4 pt-1 pb-4 wide:px-5">{children}</div>
     </details>
   );
 }
@@ -78,7 +81,7 @@ export function InviteOpen({ inviteToken }: { inviteToken: string }) {
     <Card label="Invitation">
       <div className="flex flex-col items-center gap-6 p-2 wide:flex-row wide:justify-center wide:gap-10">
         <Qr url={url} />
-        <div className="flex min-w-0 flex-col items-center gap-4 text-center wide:max-w-sm wide:items-start wide:text-left">
+        <div className="flex min-w-0 flex-col items-center gap-4 text-center wide:max-w-sm wide:items-start wide:self-start wide:pt-12 wide:text-left">
           <p className="text-lg leading-relaxed">{"The invitation is in Ana's Kumusta inbox. Nothing was emailed. It works once and ends in 24 hours."}</p>
           <Link href={path} className={buttonClass("primary")}>
             <Icon name="mail" className="size-5" />
