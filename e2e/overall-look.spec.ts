@@ -94,10 +94,21 @@ test("the rectangle behind the tab slides to the next one", async ({ page }) => 
     const nav = page.getByRole("navigation", { name: "Main" });
     const from = (await nav.getByRole("link", { name: "Check-in" }).boundingBox())!;
     const to = (await nav.getByRole("link", { name: "Learned" }).boundingBox())!;
+    // Looked at in the page itself, frame by frame.
+    await page.evaluate(() => {
+      const seen: number[] = [];
+      (window as unknown as { seen: number[] }).seen = seen;
+      const look = () => {
+        const mark = document.querySelector("nav [data-mark]");
+        if (mark) seen.push(mark.getBoundingClientRect().x);
+        requestAnimationFrame(look);
+      };
+      look();
+    });
     await nav.getByRole("link", { name: "Learned" }).click();
     const mark = nav.locator("[data-mark]");
     const x = async () => (await mark.boundingBox())?.x ?? NaN; // none for a moment while the tab changes
-    await expect.poll(async () => (await x()) > from.x + 5 && (await x()) < to.x - 5, { intervals: [50] }).toBe(true);
+    await expect.poll(() => page.evaluate(([from, to]) => (window as unknown as { seen: number[] }).seen.some((x) => x > from + 5 && x < to - 5), [from.x, to.x])).toBe(true);
     await expect.poll(async () => Math.abs((await x()) - (await nav.getByRole("link", { name: "Learned" }).boundingBox())!.x), { timeout: 6000 }).toBeLessThan(1); // where the tab is now: bold text made it wider
     await expect(mark).toHaveCount(1);
   }
@@ -202,14 +213,21 @@ const follow = (page: Page, name: string) =>
       return { green: green.bottom, week: card.top, height: card.height, gap: next.top - card.bottom };
     };
     const seen = [at()];
+    // At a quarter of the speed from the first frame on, so a slow computer also draws frames on the way.
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const a = animate.apply(this, args);
+      a.playbackRate = 0.25;
+      return a;
+    };
     [...document.querySelectorAll("button")].find((b) => b.innerText.includes(name))!.click();
     const start = performance.now();
     while (performance.now() - start < 2200) {
       await new Promise(requestAnimationFrame);
-      // At a quarter of the speed, so a slow computer also draws frames on the way.
       for (const a of document.getAnimations()) a.playbackRate = 0.25;
       seen.push(at());
     }
+    Element.prototype.animate = animate;
     return seen;
   }, name);
 type Seen = Awaited<ReturnType<typeof follow>>;
@@ -299,14 +317,21 @@ const followField = (page: Page, name: string) =>
       };
     };
     const seen = [at()];
+    // At a quarter of the speed from the first frame on, so a slow computer also draws frames on the way.
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const a = animate.apply(this, args);
+      a.playbackRate = 0.25;
+      return a;
+    };
     [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === name)!.click();
     const start = performance.now();
     while (performance.now() - start < 2200) {
       await new Promise(requestAnimationFrame);
-      // At a quarter of the speed, so a slow computer also draws frames on the way.
       for (const a of document.getAnimations()) a.playbackRate = 0.25;
       seen.push(at());
     }
+    Element.prototype.animate = animate;
     return seen;
   }, name);
 
@@ -427,14 +452,26 @@ test("nothing flashes between tabs: the green and the cards are solid from the f
 
 test("the gold lines are drawn when a tab opens, at the same place on each, and stay between questions", async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 820 });
+  // Counted as they start, so a slow computer cannot miss them.
+  await page.addInitScript(() => {
+    const counted = window as unknown as { drawn: number };
+    counted.drawn = 0;
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      if ((options as KeyframeAnimationOptions).id === "lines") counted.drawn++;
+      return animate.call(this, frames, options);
+    };
+  });
   await start(page);
+  const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn);
   const drawing = () => page.evaluate(() => document.getAnimations().filter((a) => a.id === "lines").length);
   const places = new Set<string>();
   const lines = page.locator("[data-band] .gold-lines").last();
   await expect.poll(drawing).toBe(0);
   for (const [name, path] of [["My notes", "/notes"], ["AI view", "/ai-view"], ["Learned", "/learned"], ["Check-in", "/"]]) {
+    const before = await drawn();
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
-    await expect.poll(drawing, name).toBeGreaterThan(0);
+    await expect.poll(drawn, name).toBeGreaterThan(before);
     await expect(page).toHaveURL(path);
     await expect.poll(drawing, name).toBe(0);
     await expect(lines).toBeVisible();
@@ -442,8 +479,10 @@ test("the gold lines are drawn when a tab opens, at the same place on each, and 
     places.add([box.x, box.y, box.width, box.height].map(Math.round).join());
   }
   expect([...places]).toHaveLength(1);
+  const before = await drawn();
   await page.getByRole("button", { name: "Good", exact: true }).click();
-  expect(await drawing()).toBe(0);
+  await expect(button(page, "Done")).toBeVisible();
+  expect(await drawn()).toBe(before);
 });
 
 test("one tab melts into the next, also when tabs are tapped quickly", async ({ page }) => {
