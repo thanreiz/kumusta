@@ -115,7 +115,8 @@ export function BrandBar() {
 
 /** The header on every page but the check-in, which has its own with the week in it. */
 export function TopBar() {
-  if (usePathname() === "/") return null;
+  const path = usePathname();
+  if (path === "/") return null;
   return (
     <>
       <header className={`no-print bg-deep text-on-deep ${topRow}`}>
@@ -124,7 +125,8 @@ export function TopBar() {
         </Link>
         <DoctorLink />
       </header>
-      <SafetyReply />
+      {/* These go on in green under the header, so it is part of that. */}
+      {path === "/notes" || path === "/learned" ? null : <SafetyReply />}
     </>
   );
 }

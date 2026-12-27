@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { begin, expectFits, watchConsole } from "./helpers";
+import { begin, expectFits, inNote, watchConsole } from "./helpers";
 
 test("three demo moments, end to end", async ({ page }) => {
   const errors = watchConsole(page);
@@ -17,8 +17,8 @@ test("three demo moments, end to end", async ({ page }) => {
   await page.goto("/tour");
   await expect(page.getByRole("button", { name: "Start as Ana" })).toHaveAccessibleDescription("Starts over. Clears progress so far.");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
-  await page.getByRole("region", { name: "Dinner", exact: true }).getByRole("button", { name: /talk about this/ }).click();
-  await page.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await inNote(page.getByRole("region", { name: "Dinner", exact: true }), "Talk about this first");
+  await page.getByRole("button", { name: /^Approve and send/ }).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 
   await page.goto("/tour");

@@ -56,7 +56,7 @@ describe("a day with nothing planned", () => {
         expect(text).toMatch(/how the day went/);
         expect(text).not.toMatch(/after how|How the day went felt/);
       }
-      expect(patterns(s).map((p) => p.text).join()).not.toMatch(/lighter after/);
+      expect(patterns(s).map((p) => p.id)).not.toContain("good");
     }
   });
 });

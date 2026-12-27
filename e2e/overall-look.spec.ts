@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectFits, start, watchConsole } from "./helpers";
 
 // specs/overall-look.md
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const entry = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("kumusta:v3")!).entries.at(-1));
 
 test("the question after a tap follows the answer, and its line is saved", async ({ page }) => {
@@ -58,7 +58,7 @@ test("the doctor sees the first starter with its face, and two weeks of days", a
   await button(page, "Okay").click();
   await page.goto("/notes");
   await page.getByRole("button", { name: /jump to the evening before/i }).click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });

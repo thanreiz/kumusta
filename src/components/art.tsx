@@ -30,6 +30,28 @@ export function GoldLines() {
   );
 }
 
+/** The green top of a page, under a header with `grain`. The lines stay in the room beside the words: `left` and `right` are how wide that room is. */
+export function Band({ left, right = left, className = "", children }: { left: string; right?: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={`grain relative overflow-clip bg-deep px-5 pt-3 text-on-deep rounded-b-[28px] ${className}`}>
+      {/* Still, because the check-in brings this back with every question. */}
+      <div aria-hidden="true" className="max-wide:hidden mask-[linear-gradient(transparent,black_45%)] absolute inset-0 [&_path]:animate-none!">
+        <div className={`absolute inset-y-0 left-0 overflow-clip ${left}`}>
+          <div className="absolute bottom-0 left-0 h-[820px] w-[390px]">
+            <GoldLines />
+          </div>
+        </div>
+        <div className={`absolute inset-y-0 right-0 overflow-clip ${right}`}>
+          <div className="absolute top-0 right-0 h-[820px] w-[390px]">
+            <GoldLines />
+          </div>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /** A whole green page with a drawing. Put the heading, a line and the buttons in it. */
 export function Stage({ picture, open, children }: { picture: DoodleName; open?: boolean; children: ReactNode }) {
   return (

@@ -42,7 +42,7 @@ test("headings on the printed doctor page have no icons", async ({ page }) => {
   await start(page);
   await page.goto("/tour");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
-  await page.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await page.getByRole("button", { name: /^Approve and send/ }).click();
   await page.getByRole("button", { name: /Next: Dr. Lim/ }).click();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
   await page.emulateMedia({ media: "print" });

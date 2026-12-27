@@ -36,6 +36,8 @@ import { StarIcon } from "@phosphor-icons/react/dist/ssr/Star";
 import { StethoscopeIcon } from "@phosphor-icons/react/dist/ssr/Stethoscope";
 import { TrainIcon } from "@phosphor-icons/react/dist/ssr/Train";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
+import { LockSimpleIcon } from "@phosphor-icons/react/dist/ssr/LockSimple";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { UserPlusIcon } from "@phosphor-icons/react/dist/ssr/UserPlus";
 import { UsersThreeIcon } from "@phosphor-icons/react/dist/ssr/UsersThree";
 import { WarningIcon } from "@phosphor-icons/react/dist/ssr/Warning";
@@ -49,6 +51,8 @@ const icons = {
   learned: LightbulbIcon,
   phone: PhoneIcon,
   edit: PencilSimpleIcon,
+  add: PlusIcon,
+  lock: LockSimpleIcon,
   trash: TrashIcon,
   star: StarIcon,
   doctor: StethoscopeIcon,

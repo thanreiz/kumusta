@@ -15,7 +15,7 @@ const NO_LONGER = "Dr. Lim will no longer see your notes.";
 const OWN_DOCTOR = JSON.stringify({ doctorToken: "d".repeat(32), inviteToken: "i".repeat(32), expiresAt: "2099-01-01T00:00:00.000Z" });
 
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true });
-const button = (page: Page | Locator, name: string) => page.getByRole("button", { name, exact: true });
+const button = (page: Page | Locator, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const hotline = (page: Page) => page.getByRole("link", { name: /1553/ });
 const dialogOf = (page: Page) => page.getByRole("dialog", { name: "Delete everything?" });
 

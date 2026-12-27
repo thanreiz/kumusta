@@ -29,7 +29,7 @@ async function quiet(page: Page) {
 }
 
 async function approveAndOpenDoctor(page: Page) {
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeInViewport();
   await expectFits(page);
   await next(page, toDoctor).click();

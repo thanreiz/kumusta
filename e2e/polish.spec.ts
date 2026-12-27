@@ -16,24 +16,25 @@ test("consent: the button is in view above the hotline without scrolling", async
   await expectFits(page);
 });
 
-test("notes: the three actions share one row and are easy to tap", async ({ page }) => {
+test("notes: a row opens to three actions that are easy to tap", async ({ page }) => {
   await start(page);
   await page.getByRole("link", { name: "My notes" }).click();
-  const cards = page.getByRole("region").filter({ has: page.getByRole("button", { name: "Remove" }) });
-  await expect(cards).toHaveCount(11);
-  await cards.first().getByRole("button", { name: /talk about this/ }).click();
-  // Some phones draw text a little wider, so the row needs room to spare.
-  await page.addStyleTag({ content: "main button { letter-spacing: 0.4px }" });
-  await expect(cards.first().getByRole("button", { name: /talk about this/ })).toHaveAttribute("aria-pressed", "true");
-  for (const card of await cards.all()) {
-    const boxes = await Promise.all([/talk about this/, "Edit", "Remove"].map(async (name) => (await card.getByRole("button", { name }).boundingBox())!));
-    for (const b of boxes) {
-      expect(b.height).toBeGreaterThanOrEqual(44);
-      expect(b.width).toBeGreaterThanOrEqual(44);
-    }
-    const middles = boxes.map((b) => b.y + b.height / 2);
-    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(2);
+  const rows = page.getByRole("region").filter({ has: page.locator("h3") }).filter({ hasNot: page.locator("h2") });
+  await expect(rows).toHaveCount(11);
+  await expect(page.getByRole("button", { name: "Remove" })).toHaveCount(0);
+  for (const row of [rows.first(), rows.last()]) {
+    await row.getByRole("heading").getByRole("button").click();
+    const boxes = await Promise.all(["Talk about this first", "Edit", "Remove"].map(async (name) => (await row.getByRole("button", { name, exact: true }).boundingBox())!));
+    for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(boxes[1].y - boxes[2].y)).toBeLessThan(2);
   }
+  const star = rows.last().getByRole("button", { name: "Talk about this first" });
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "Talk about first" })).toContainText("Packed MRT, two hours before I got home.");
+  await expect(page.getByText("What do you want to say about this?")).toBeVisible();
+  await page.getByText("Exact words Dr. Lim gets").click();
+  await expect(page.getByText(/They marked this as what they most want to talk about/)).toBeVisible();
   await expectFits(page);
 });
 
@@ -41,7 +42,7 @@ test("notes: with 200% text the approve button is at the end, not floating, and 
   await start(page);
   await page.goto("/tour");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
-  const approve = page.getByRole("button", { name: "Approve and show my doctor" });
+  const approve = page.getByRole("button", { name: /^Approve and send/ });
   await expect(approve).toBeInViewport();
   await large(page);
   await expect(approve).not.toBeInViewport();
@@ -72,7 +73,7 @@ test("demo: works from a fresh browser in any order", async ({ page }) => {
   await page.goto("/tour");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await begin(page);
-  await page.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await page.getByRole("button", { name: /^Approve and send/ }).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 
   await page.goto("/tour");

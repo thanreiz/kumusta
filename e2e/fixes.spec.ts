@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import calendar from "../data/calendar.json";
-import { begin, start, watchConsole } from "./helpers";
+import { begin, inNote, start, watchConsole } from "./helpers";
 
 /** Mobile browsers widen the window to fit, so compare with the set viewport width. */
 const overflow = (page: Page) => page.evaluate((w) => document.documentElement.scrollWidth - w, page.viewportSize()!.width);
@@ -40,7 +40,7 @@ test("focus follows the setup steps, a check-in, and the tabs", async ({ page })
   await expect(heading(page, "How was your Sunday mass?")).toBeFocused();
 
   for (const [tab, title] of [
-    ["My notes", "Your notes for the consult"],
+    ["My notes", "What Dr. Lim will see"],
     ["AI view", "What the AI sees"],
     ["Learned", "What Kumusta learned"],
     ["Check-in", "Kumusta"],
@@ -58,6 +58,7 @@ test("focus is kept when a note is removed, restored, edited or skipped", async 
   await expect(heading(page, "How was your Sunday mass?")).toBeFocused();
   await press(page.getByRole("link", { name: "My notes" }));
   const note = page.getByRole("region", { name: "Family dinner" });
+  await press(button(note, "Family dinner"));
   await press(button(note, "Remove"));
   await expect(button(note, "Undo")).toBeFocused();
   await press(button(note, "Undo"));
@@ -67,7 +68,7 @@ test("focus is kept when a note is removed, restored, edited or skipped", async 
     await press(button(note, end));
     await expect(note.getByRole("heading")).toBeFocused();
   }
-  const about = page.getByRole("region", { name: "In your own words" });
+  const about = page.getByRole("region", { name: "Anything else you want Dr. Lim to know?" });
   await press(button(about, "Add something"));
   await press(button(about, "Cancel"));
   await expect(about.getByRole("heading")).toBeFocused();
@@ -152,8 +153,8 @@ test("a long word with no spaces wraps everywhere", async ({ page }) => {
   }
   await page.getByRole("link", { name: "My notes" }).click();
   await button(page, /jump to the evening before/i).click();
-  await button(page.getByRole("region", { name: "Dinner", exact: true }), /talk about this/).click();
-  await button(page, "Approve and show my doctor").click();
+  await inNote(page.getByRole("region", { name: "Dinner", exact: true }), "Talk about this first");
+  await button(page, /^Approve and send/).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   expect(await overflow(page), "sent").toBeLessThanOrEqual(0);
   await page.goto("/doctor");
@@ -184,8 +185,8 @@ test("the longest notes print compactly, with nothing cut", async ({ page, brows
   );
   await page.goto("/notes");
   await button(page, /jump to the evening before/i).click();
-  await button(page.getByRole("region", { name: "Dinner", exact: true }), /talk about this/).click();
-  await button(page, "Approve and show my doctor").click();
+  await inNote(page.getByRole("region", { name: "Dinner", exact: true }), "Talk about this first");
+  await button(page, /^Approve and send/).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   await page.goto("/doctor");
   const tap = page.getByRole("list", { name: "All shared check-ins" });
@@ -203,8 +204,8 @@ test("a few long notes still print on one page", async ({ page, browserName }) =
   await start(page);
   await page.goto("/notes");
   await button(page, /jump to the evening before/i).click();
-  await button(page.getByRole("region", { name: "Family dinner" }), /talk about this/).click();
-  await button(page, "Approve and show my doctor").click();
+  await inNote(page.getByRole("region", { name: "Family dinner" }), "Talk about this first");
+  await button(page, /^Approve and send/).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   await page.goto("/doctor");
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
@@ -267,7 +268,7 @@ test("home holds together at 200% text", async ({ page }) => {
   await button(page, /jump to the evening before/i).click();
   const clearOfBar = async (floating: boolean) => {
     await expect(async () => {
-      const approve = (await button(page, "Approve and show my doctor").boundingBox())!;
+      const approve = (await button(page, /^Approve and send/).boundingBox())!;
       const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
       expect(approve.y + approve.height, "approve button above the bar").toBeLessThanOrEqual(bar.y + 1);
       // A control focused by keyboard must scroll in clear of the bar, and of the button while it floats.
@@ -278,7 +279,7 @@ test("home holds together at 200% text", async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   await clearOfBar(true);
   await big(page);
-  await button(page, "Approve and show my doctor").focus();
+  await button(page, /^Approve and send/).focus();
   await clearOfBar(false);
 });
 

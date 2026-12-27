@@ -20,7 +20,7 @@ export function DeleteData() {
     <Card>
       <IconHeading icon="trash">Delete my data</IconHeading>
       <p className="mt-1 text-sm text-muted">Deletes your check-ins, notes and answers from this device, and what you shared from our server.</p>
-      <Button ref={opener} variant="secondary" aria-haspopup="dialog" className="mt-3" onClick={() => dialog.current?.showModal()}>
+      <Button ref={opener} variant="secondary" aria-haspopup="dialog" className="mt-3 w-full" onClick={() => dialog.current?.showModal()}>
         Delete my data
       </Button>
       <dialog

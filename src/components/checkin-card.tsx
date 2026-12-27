@@ -7,7 +7,7 @@ import { followUp } from "@/lib/follow-ups";
 import type { Tap } from "@/lib/state";
 import { update } from "@/lib/store";
 import { muteEvent } from "@/lib/topics";
-import { GoldLines, MoodFace } from "./art";
+import { Band, MoodFace } from "./art";
 import { Heading } from "./focus";
 import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
@@ -22,27 +22,14 @@ const onGreen = "inline-flex min-h-11 min-w-11 items-center justify-center round
 /** The dark green part at the top of the check-in. The header above it has the same colour. */
 export function Green({ greeting, className = "pb-7", children }: { greeting: string; className?: string; children?: ReactNode }) {
   return (
-    <div className={`grain relative overflow-clip bg-deep px-5 pt-3 text-on-deep rounded-b-[28px] ${className}`}>
-      {/* Only in the room beside the words, and still, because this comes back with every question. */}
-      <div aria-hidden="true" className="max-wide:hidden mask-[linear-gradient(transparent,black_45%)] absolute inset-0 [&_path]:animate-none!">
-        <div className="absolute inset-y-0 left-0 w-[calc(50%-19.25rem)] overflow-clip">
-          <div className="absolute bottom-0 left-0 h-[820px] w-[390px]">
-            <GoldLines />
-          </div>
-        </div>
-        <div className="absolute inset-y-0 right-0 w-[calc(50%-19.25rem)] overflow-clip">
-          <div className="absolute top-0 right-0 h-[820px] w-[390px]">
-            <GoldLines />
-          </div>
-        </div>
-      </div>
+    <Band left="w-[calc(50%-19.25rem)]" className={className}>
       <div className="relative mx-auto flex w-full max-w-xl flex-wrap items-center gap-x-2 wrap-anywhere">
         <p data-week className={children ? "mr-auto text-[1.0625rem] font-semibold" : "text-2xl leading-8 font-bold"}>
           {greeting}
         </p>
         {children}
       </div>
-    </div>
+    </Band>
   );
 }
 

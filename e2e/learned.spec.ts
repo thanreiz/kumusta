@@ -5,7 +5,7 @@ test("patient can change and delete what was learned", async ({ page }, info) =>
   const errors = watchConsole(page);
   await start(page);
   await page.getByRole("link", { name: "Learned" }).click();
-  const cards = page.getByRole("region", { name: "Pattern" });
+  const cards = page.locator("[data-pattern]");
   await expect(cards.first()).toBeVisible();
   const count = await cards.count();
   await cards.first().getByRole("button", { name: "Edit" }).click();
@@ -14,8 +14,34 @@ test("patient can change and delete what was learned", async ({ page }, info) =>
   await expect(page.getByText("My own words.")).toBeVisible();
   await expectFits(page);
   await page.screenshot({ path: `test-results/shots/learned-${info.project.name}.png`, fullPage: true });
+  await expect(cards.first().getByRole("heading")).toBeFocused();
+  await cards.first().getByRole("button", { name: "Edit" }).click();
   await cards.first().getByRole("button", { name: "Forget" }).click();
   await page.reload();
   await expect(cards).toHaveCount(count - 1);
   expect(errors).toEqual([]);
+});
+
+test("each point shows its reasons, and a day opens its check-ins", async ({ page }) => {
+  await start(page);
+  await page.getByRole("link", { name: "Learned" }).click();
+  await expect(page.getByText("Only you see this. Not Dr. Lim, not the AI.")).toBeVisible();
+  const cards = page.locator("[data-pattern]");
+  await expect(cards.first().getByRole("heading")).toHaveText("These felt good");
+  await expect(cards.first()).toContainText("Coffee with Migs");
+  const week = page.locator('[data-pattern="days"]');
+  await expect(week.getByRole("button", { name: "Friday" })).toHaveAttribute("aria-pressed", "true");
+  await expect(week).toContainText("Lunch with Tita Liza");
+  await week.getByRole("button", { name: "Monday" }).click();
+  await expect(week).toContainText("Commute home");
+  await expect(week).not.toContainText("Lunch with Tita Liza");
+  for (const day of await week.getByRole("group").getByRole("button").all()) {
+    const box = (await day.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  const taps = page.locator('[data-pattern="mismatch"]');
+  await expect(taps.getByRole("listitem")).toHaveCount(1);
+  await taps.getByRole("button", { name: "See all 4" }).click();
+  await expect(taps.getByRole("listitem")).toHaveCount(4);
+  await expectFits(page);
 });

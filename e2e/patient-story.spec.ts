@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectFits, start, watchConsole } from "./helpers";
+import { expectFits, inNote, start, watchConsole } from "./helpers";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 const sentHeading = (page: Page) => page.getByRole("heading", { name: "Sent to Dr. Lim." });
@@ -15,8 +15,8 @@ test("main buttons lead from the check-in to the doctor page", async ({ page }) 
   await button(page, "Okay").click();
   await expectFits(page);
   await button(page, "Next: Ana’s notes").click();
-  await expect(page.getByRole("heading", { name: "Your notes for the consult" })).toBeVisible();
-  await button(page, "Approve and show my doctor").click();
+  await expect(page.getByRole("heading", { name: "What Dr. Lim will see" })).toBeVisible();
+  await button(page, /^Approve and send/).click();
   await inView(page);
   await expect(page.getByText("12 check-ins, with names and places replaced.")).toBeVisible();
   await expectFits(page);
@@ -41,9 +41,9 @@ test("the sent page is in view on a computer, also after a rewritten draft", asy
   await start(page);
   await button(page, "Okay").click();
   await button(page, "Next: Ana’s notes").click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await expect(button(page, "Send this to my doctor")).toBeInViewport();
-  const draft = page.getByRole("heading", { name: "Draft talking points" });
+  const draft = page.getByRole("heading", { name: "What Dr. Lim may ask you" });
   await expect(draft).toBeFocused();
   await expect(page.getByText("Rewritten starter.")).toBeInViewport();
   await button(page, "Send this to my doctor").click();
@@ -96,15 +96,15 @@ test("Edit changes the mood, and My notes says it was taken back", async ({ page
   await page.getByRole("link", { name: "My notes" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Not sent yet." })).toBeVisible();
   await button(page, /jump to the evening before/i).click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await button(page, "Back to my notes").click();
   const dinner = page.getByRole("region", { name: "Family dinner" });
-  await dinner.getByRole("button", { name: "Edit" }).click();
+  await inNote(dinner, "Edit");
   await dinner.getByRole("button", { name: "Hard" }).click();
   await expect(dinner.getByRole("button", { name: "Hard" })).toHaveAttribute("aria-pressed", "true");
   await expectFits(page);
   await dinner.getByRole("button", { name: "Save" }).click();
-  await expect(dinner).toContainText("hard");
+  await expect(dinner).toContainText("Hard");
   await expect(page.getByRole("status").filter({ hasText: "Taken back." })).toBeVisible();
 });
 
@@ -156,11 +156,11 @@ test("My notes says so when it cannot be taken back yet", async ({ page, context
   await expect(page.getByText("Connected to Dr. Lim")).toBeVisible();
   await page.getByRole("link", { name: "My notes" }).click();
   await button(page, /jump to the evening before/i).click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await button(page, "Back to my notes").click();
   await expect(page.getByRole("status").filter({ hasText: "Sent to Dr. Lim." })).toBeVisible();
   await context.setOffline(true);
-  await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: "Remove" }).click();
+  await inNote(page.getByRole("region", { name: "Family dinner" }), "Remove");
   await expect(page.getByRole("status").filter({ hasText: "Not taken back yet." })).toBeVisible();
   await context.setOffline(false);
   await expect(page.getByRole("status").filter({ hasText: "Taken back." })).toBeVisible({ timeout: 15_000 });
@@ -190,7 +190,7 @@ test("a check-in started by Ana reaches the connected doctor", async ({ page }) 
   await page.getByRole("textbox").fill("Quiet night at home.");
   await button(page, "Okay").click();
   await button(page, "Next: Ana’s notes").click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await inView(page);
   await button(page, "Next: Dr. Lim’s page").click();
   await expect(page.getByText("Quiet night at home.").first()).toBeVisible({ timeout: 10_000 });
@@ -227,8 +227,9 @@ test("once the doctor finishes, My notes says the session ended and keeps every 
   await expect(patient.getByText("Connected to Dr. Lim")).toBeVisible();
   await patient.getByRole("link", { name: "My notes" }).click();
   await button(patient, /jump to the evening before/i).click();
-  const all = await patient.getByRole("heading", { name: /^Check-ins/ }).innerText();
-  await button(patient, "Approve and show my doctor").click();
+  const all = await patient.locator("main h3").allInnerTexts();
+  expect(all.length).toBeGreaterThan(10);
+  await button(patient, /^Approve and send/).click();
   await button(patient, "Back to my notes").click();
 
   await button(doctor, "Finish consult").click();
@@ -240,7 +241,7 @@ test("once the doctor finishes, My notes says the session ended and keeps every 
   await expect(patient.getByRole("status").filter({ hasText: line })).toBeVisible({ timeout: 20_000 });
   await expect(patient.getByRole("banner")).toContainText("Session with Dr. Lim ended.");
   await expect(patient.getByText(/Taken back|That invite didn't work/)).toHaveCount(0);
-  await expect(patient.getByRole("heading", { name: all })).toBeVisible();
+  await expect(patient.locator("main h3")).toHaveText(all);
   await expectFits(patient);
   await patient.screenshot({ path: "test-results/session-ended-360.png" });
 });
@@ -249,7 +250,7 @@ test("on one device too, a finished consult is not called taken back", async ({ 
   await start(page);
   await button(page, "Okay").click();
   await button(page, "Next: Ana’s notes").click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await button(page, "Next: Dr. Lim’s page").click();
   await button(page, "Finish consult").click();
   await button(page, "Yes, delete").click();
@@ -269,14 +270,14 @@ test("on a slow link nothing is called sent or taken back before the server says
     if (route.request().method() === "PUT") await held;
     await route.continue();
   });
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await expect(page.getByRole("heading", { name: "Sending…" })).toBeVisible();
   await expect(sentHeading(page)).toHaveCount(0);
   release();
   await inView(page);
   held = new Promise<void>((done) => (release = done));
   await button(page, "Back to my notes").click();
-  await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: "Remove" }).click();
+  await inNote(page.getByRole("region", { name: "Family dinner" }), "Remove");
   await expect(page.getByRole("status").filter({ hasText: "Not taken back yet." })).toBeVisible();
   await expect(page.getByText("Taken back.")).toHaveCount(0);
   release();

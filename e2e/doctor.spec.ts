@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectFits, start, watchConsole } from "./helpers";
+import { expectFits, inNote, start, watchConsole } from "./helpers";
 
 test("doctor sees nothing until approval, then one page", async ({ page, browserName }, info) => {
   const errors = watchConsole(page);
@@ -9,9 +9,9 @@ test("doctor sees nothing until approval, then one page", async ({ page, browser
 
   await page.getByRole("link", { name: /Back to the patient/ }).click();
   await page.getByRole("button", { name: /jump to the evening before/i }).click();
-  await page.getByRole("region", { name: "Family dinner" }).getByRole("button", { name: /talk about this/ }).click();
-  await page.getByRole("region", { name: "Commute home" }).last().getByRole("button", { name: "Remove" }).click();
-  await page.getByRole("button", { name: "Approve and show my doctor" }).click();
+  await inNote(page.getByRole("region", { name: "Family dinner" }), "Talk about this first");
+  await inNote(page.getByRole("region", { name: "Commute home" }).last(), "Remove");
+  await page.getByRole("button", { name: /^Approve and send/ }).click();
   await page.getByRole("button", { name: "Next: Dr. Lim’s page" }).click();
 
   const starters = page.getByRole("region", { name: "Conversation starters" });
