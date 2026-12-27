@@ -64,11 +64,11 @@ describe("a day with nothing planned", () => {
 describe("follow-up questions", () => {
   const about = (title: string, tap: "good" | "okay" | "hard" = "okay") => followUp({ title }, tap);
   it("fit what happened and the face picked", () => {
-    const asked = ["Dinner", "Lunch with Bea", "Commute to work", "Team standup", "Sunday mass", "How the day went"].map((t) => about(t).question);
+    const asked = ["Dinner", "Lunch with Bea", "Commute to work", "Team standup", "Sunday mass", "How the day went"].map((t) => about(t).opening);
     expect(new Set(asked).size).toBe(6);
     expect(about("Family dinner")).toBe(about("Coffee with Migs"));
     expect(about("Quick check-in")).toBe(about("How the day went"));
-    expect(new Set((["good", "okay", "hard"] as const).map((t) => about("Dinner", t).question)).size).toBe(3);
+    expect(new Set((["good", "okay", "hard"] as const).map((t) => about("Dinner", t).opening)).size).toBe(3);
   });
   it("each have three or four different answers, each with its own deeper question", () => {
     for (const { answers } of every) {
@@ -78,15 +78,17 @@ describe("follow-up questions", () => {
     }
   });
   it("after Okay, always allow that it was just okay", () => {
-    for (const event of events) expect(followUp(event, "okay").answers.at(-1)!.line).toBe("It really was just okay.");
+    for (const event of events) expect(followUp(event, "okay").answers.at(-1)!.line).toBe("Just okay.");
   });
   it("are safe: no risk phrase, no names invited, no diagnosis, no advice", () => {
     for (const f of every) {
-      for (const text of [f.question, ...f.answers.flatMap((a) => [a.line, a.more])]) {
+      for (const text of [f.opening, ...f.answers.flatMap((a) => [a.line, a.more])]) {
         expect(classify(text), text).toBe("none");
         expect(text, text).not.toMatch(/\bwho\b|depress|anxiety|disorder|symptom|should|you need to|why didn/i);
         expect(text.length, text).toBeLessThanOrEqual(64);
       }
+      // A kind word and an invitation, not a question to pass.
+      expect(f.opening).toMatch(/^[^?]+\. Tell me [^?]+\.$/);
       for (const { line, more } of f.answers) {
         expect(line).toMatch(/\.$/);
         expect(more).toMatch(/\?$/);
