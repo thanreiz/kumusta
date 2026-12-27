@@ -4,7 +4,7 @@ import Link from "next/link";
 import { StaffHeader } from "@/components/doctor/header";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
-import { Icon, type IconName } from "@/components/icon";
+import type { IconName } from "@/components/icon";
 import { Card, IconHeading } from "@/components/ui";
 import { staffLogs, useCare, type Care } from "@/lib/care";
 import { swapped } from "@/lib/deidentify";
@@ -19,14 +19,11 @@ function List({ title, icon, items, empty }: { title: string; icon: IconName; it
       <IconHeading icon={icon}>{title}</IconHeading>
       <div aria-live="polite">
         {items.length === 0 ? (
-          <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-            <Icon name="checkin" className="size-5 text-accent" />
-            {empty}
-          </p>
+          <p className="mt-2 text-sm text-muted">{empty}</p>
         ) : (
-          <ul className="mt-2 flex flex-col gap-2 text-sm">
+          <ul className="slides mt-2 flex flex-col gap-2 text-sm">
             {items.map((l, i) => (
-              <li key={i} className="border-line py-2 not-first:border-t">
+              <li key={i} className="rounded-field bg-surface px-3 py-2">
                 Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : l.eventId === "phq" ? "depression questionnaire" : l.eventId === "about" ? "their own words at the start" : "an edit to a learned pattern"}
               </li>
             ))}
@@ -72,7 +69,7 @@ function Body({ care, state }: { care: Care; state: AppState }) {
       </>
     );
   }
-  if (!stale) return <p role="status" className="text-muted">Loading…</p>;
+  if (!stale) return <p role="status" className="rounded-card bg-card p-4 text-muted">Loading…</p>;
   return (
     <>
       <Notice last={false} />

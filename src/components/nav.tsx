@@ -67,7 +67,7 @@ export function Dock() {
       <nav
         ref={nav}
         aria-label="Main"
-        className="no-print sticky bottom-0 z-20 order-last bg-surface px-3 pb-3 wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0"
+        className="no-print sticky bottom-0 z-20 order-last bg-surface px-[12px] pb-[12px] wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0"
       >
         <div ref={pill} className="relative isolate overflow-hidden rounded-4xl bg-accent-soft max-wide:focus-within:outline-offset-0 wide:rounded-none wide:bg-transparent">
           {["fill-leaf", "fill-accent"].map((fill) => (
@@ -75,7 +75,7 @@ export function Dock() {
               <path d={wave} />
             </svg>
           ))}
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] px-2 wide:flex wide:gap-1 wide:p-0">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] px-[8px] wide:flex wide:gap-1 wide:p-0">
             {links.map((l) => {
               const on = path === l.href;
               return (
@@ -83,7 +83,7 @@ export function Dock() {
                   key={l.href}
                   href={l.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-3xl text-xs -outline-offset-6! focus-visible:outline-focus-deep! wide:min-h-12 wide:flex-row wide:gap-2 wide:rounded-field wide:px-3 wide:text-sm ${
+                  className={`flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-3xl text-xs -outline-offset-6! focus-visible:outline-focus-deep! wide:min-h-12 wide:flex-row wide:gap-2 wide:rounded-field wide:px-3 wide:text-sm ${
                     on ? "font-semibold text-on-deep wide:bg-deep-raised" : "text-on-deep-muted hover:text-on-deep wide:hover:bg-deep-raised"
                   }`}
                 >

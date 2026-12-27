@@ -13,7 +13,9 @@ import { HotlineBanner } from "./hotline";
 import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
 
-const screen = "mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6";
+const screen = "slides mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 py-6";
+/** One answer as a grey row. */
+export const answerRow = "min-h-15 border-transparent! bg-card! hover:bg-accent-soft!";
 const middle = "flex flex-1 flex-col items-center justify-center gap-4 text-center";
 
 function QuietQuestion() {
@@ -23,12 +25,12 @@ function QuietQuestion() {
     <main className={screen}>
       <div className={middle}>
         <HandsBadge />
-        <Heading className="text-2xl">If I don&apos;t hear from you, what should I do?</Heading>
-        <Button variant="choice" className="min-h-14" onClick={() => choose("nothing")}>
+        <Heading className="text-xl">If I don&apos;t hear from you, what should I do?</Heading>
+        <Button variant="choice" className={answerRow} onClick={() => choose("nothing")}>
           <Icon name="mute" className="size-6 text-accent" />
           Nothing, that&apos;s okay
         </Button>
-        <Button variant="choice" className="min-h-14" onClick={() => choose("hello")}>
+        <Button variant="choice" className={answerRow} onClick={() => choose("hello")}>
           <Icon name="wave" className="size-6 text-accent" />
           One gentle hello
         </Button>
@@ -49,7 +51,7 @@ function AboutQuestion() {
     <main className={screen}>
       <div className={middle}>
         <HandsBadge />
-        <Heading className="text-2xl">
+        <Heading className="text-xl">
           <label htmlFor="about">Anything you want {DOCTOR} to know first?</label>
         </Heading>
         <textarea

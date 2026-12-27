@@ -8,12 +8,14 @@ export default function NotFound() {
   return (
     <>
       <BrandBar />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-10 text-center">
+      <main className="rises mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-10 text-center">
         <HandsBadge />
-        <h1 className="text-2xl">This page isn&apos;t here.</h1>
-        <Link href="/" className={buttonClass("primary")}>
-          Go to Kumusta
-        </Link>
+        <div className="flex w-full flex-col items-center gap-4 rounded-card bg-card p-5">
+          <h1 className="text-xl">This page isn&apos;t here.</h1>
+          <Link href="/" className={buttonClass("primary")}>
+            Go to Kumusta
+          </Link>
+        </div>
       </main>
       <HotlineBanner />
     </>

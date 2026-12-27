@@ -57,9 +57,20 @@ export default function Join() {
 
   const reply: PreviewReply | undefined = invite === null ? { status: "ended" } : result?.key === key ? result.reply : undefined;
   const home = (
-    <Link href="/" className="inline-flex min-h-11 items-center self-start text-sm text-muted underline">
+    <Link href="/" className="inline-flex min-h-11 items-center text-sm text-muted underline">
       Go to Kumusta
     </Link>
+  );
+  /** An answer with nothing to decide. */
+  const note = (text: string, more?: React.ReactNode) => (
+    <Card>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <HandsBadge />
+        <p role="status">{text}</p>
+        {more}
+        {home}
+      </div>
+    </Card>
   );
 
   return (
@@ -67,37 +78,27 @@ export default function Join() {
       <BrandBar />
       <Screen title="Invitation">
         {mine ? (
-          <>
-            <p role="status">You&apos;re connected to {mine.doctor}.</p>
-            {home}
-          </>
+          note(`You're connected to ${mine.doctor}.`)
         ) : invite && declined === invite ? (
-          <>
-            <p role="status">Okay. Nothing was shared.</p>
-            {home}
-          </>
+          note("Okay. Nothing was shared.")
         ) : !reply ? (
           <p role="status" className="text-center text-muted">
             One moment…
           </p>
         ) : reply.status === "ended" ? (
-          <>
-            <p role="status">{BAD_INVITE}</p>
-            {home}
-          </>
+          note(BAD_INVITE)
         ) : reply.status === "unavailable" ? (
-          <>
-            <p role="status">We can&apos;t check this invitation right now. Please try again soon.</p>
-            <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
+          note(
+            "We can't check this invitation right now. Please try again soon.",
+            <Button variant="secondary" className="bg-surface!" onClick={() => setAttempt(attempt + 1)}>
               <Icon name="retry" className="size-5" />
               Try again
-            </Button>
-            {home}
-          </>
+            </Button>,
+          )
         ) : (
           <Card label="Invitation">
             <HandsBadge />
-            <p className="text-center text-lg">
+            <p className="mt-3 text-center text-lg">
               {reply.doctor} invited you to Kumusta, to share check-ins before your consult. {reply.doctor} only sees what you approve.
             </p>
             <div className="mt-4 flex flex-col gap-2">
@@ -112,6 +113,7 @@ export default function Join() {
               </Button>
               <Button
                 variant="secondary"
+                className="bg-surface!"
                 onClick={() => {
                   setStored(PENDING_KEY, null);
                   setDeclined(invite!);

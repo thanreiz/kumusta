@@ -4,57 +4,52 @@ import { consultAt } from "@/lib/notes";
 import { PATIENT } from "@/lib/session-types";
 import { formatWhen } from "@/lib/time";
 
-const box = "flex flex-wrap items-center justify-between gap-3";
-const title = "text-xl wide:text-2xl print:text-xl";
-const small = "mt-1 text-sm text-on-deep-muted print:text-muted";
+const title = "text-lg wide:text-2xl print:text-xl";
+/** Under the top row on a phone, which the status line also uses. */
+const small = "mt-1 text-sm text-muted max-wide:not-print:mt-7";
 
-/** The dark band at the top of a doctor or staff page. It reaches the edges of the shell's main element. */
+/** On a phone the title is centred in the shell's top row, between its two squares. */
+const up = "max-wide:not-print:-mt-13 max-wide:not-print:min-h-13 max-wide:not-print:pt-1 max-wide:not-print:text-center";
+
+/** The top of a doctor or staff page. */
 export function Band({ children, nested }: { children: ReactNode; nested?: boolean }) {
   // First, also when a notice comes before it in the page.
-  return <header className={`${nested ? "" : "order-first"} -mx-4 bg-deep px-4 py-3 text-on-deep wide:-mx-8 wide:px-8 wide:py-6 print:m-0 print:bg-transparent print:p-0 print:text-ink ${box}`}>{children}</header>;
+  return <header className={`${nested ? "pt-3" : `order-first ${up}`} flex flex-wrap items-start justify-between gap-3 wide:items-center wide:pt-7 print:p-0`}>{children}</header>;
 }
 
 export function StaffHeader() {
   return (
     <Band>
-      <div>
-        <Heading className={title}>Clinic staff log</Heading>
+      <div className="min-w-0 flex-1">
+        <Heading className={`${title} max-wide:not-print:px-13`}>Clinic staff log</Heading>
         <p className={small}>Demo view. Ana is made up, and nobody is contacted.</p>
       </div>
     </Band>
   );
 }
 
-/** `after` follows the consult time. `short` replaces it on a phone, where the row above already names the patient. */
-type Props = { title: string; step?: string; nested?: boolean; after?: { full: string; short: string }; action?: ReactNode };
+/** `bare` leaves out the patient line, where the page shows the patient itself. */
+type Props = { title: string; step?: string; nested?: boolean; bare?: boolean; action?: ReactNode };
 
-export function Header({ title: text, step, nested, after, action }: Props) {
-  const who = `${PATIENT} (made-up patient) · `;
-  const inside = (
-    <>
+export function Header({ title: text, step, nested, bare, action }: Props) {
+  return (
+    <Band nested={nested}>
       <div className="min-w-0 flex-1 basis-48">
         {nested ? (
           <h2 className={title}>{text}</h2>
         ) : (
           // Polite: a new step can arrive while the doctor is using something else.
-          <Heading polite step={step} className={title}>
+          <Heading polite step={step} className={`${title} max-wide:not-print:px-13`}>
             {text}
           </Heading>
         )}
-        {after ? (
+        {bare ? null : (
           <p className={small}>
-            <span className="max-wide:hidden print:inline">{who}</span>
-            {formatWhen(consultAt)} · <span className="wide:hidden print:hidden">{after.short}</span>
-            <span className="max-wide:hidden print:inline">{after.full}</span>
-          </p>
-        ) : (
-          <p className={small}>
-            {who}consult {formatWhen(consultAt)}
+            {PATIENT} (made-up patient) · consult {formatWhen(consultAt)}
           </p>
         )}
       </div>
       {action}
-    </>
+    </Band>
   );
-  return <Band nested={nested}>{inside}</Band>;
 }

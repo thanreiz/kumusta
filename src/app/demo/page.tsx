@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { HandsBadge } from "@/components/art";
+import { GoldLines, Hands } from "@/components/art";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
 import { BrandBar } from "@/components/nav";
@@ -46,39 +46,47 @@ export default function Demo() {
     <>
       <BrandBar />
       <main className="flex flex-1 flex-col">
-        <div className="bg-deep px-4 pt-2 pb-8 text-center text-on-deep wide:pb-12">
-          <HandsBadge />
-          <Heading className="mx-auto mt-4 max-w-[12ch] text-3xl wide:max-w-none wide:text-4xl">More than “I’m okay”.</Heading>
-          <p className="mx-auto mt-3 max-w-[34ch] text-lg text-on-deep-muted">One tap about your day. One page for your doctor, approved by you.</p>
+        <div className="relative overflow-hidden bg-deep text-on-deep">
+          {/* A fixed size on wider screens, or the lines are stretched and cropped away. */}
+          <div aria-hidden="true" className="absolute inset-0 sm:bottom-auto sm:left-auto sm:h-[820px] sm:w-[390px]">
+            <GoldLines />
+          </div>
+          <Hands pose="meet" className="mx-auto block w-full max-w-md" />
+          <div className="rises relative px-4 pt-2 pb-8 text-center wide:pb-12 [--at:600ms]">
+            <Heading className="mx-auto max-w-[12ch] text-3xl wide:max-w-none wide:text-4xl">More than “I’m okay”.</Heading>
+            <p className="mx-auto mt-3 max-w-[34ch] text-lg text-on-deep-muted">One tap about your day. One page for your doctor, approved by you.</p>
+          </div>
         </div>
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 wide:py-10">
-          <ol className="grid gap-4 wide:grid-cols-3">
+          <ol className="rises grid grid-cols-1 gap-4 wide:grid-cols-3 [--at:750ms]">
             {steps.map((s, i) => (
-              <li key={s.title} className="flex flex-col rounded-card bg-surface p-4 shadow-soft wide:p-5">
-                <h2 className="flex items-center gap-3 text-xl">
-                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg text-accent-strong">
+              <li key={s.title} className="flex flex-col rounded-card bg-card p-5">
+                <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl wrap-anywhere">
+                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-lg text-accent-strong">
                     {i + 1}
                   </span>
                   {s.title}
                 </h2>
                 <p className="mt-2 mb-4 text-muted">{s.about}</p>
-                <Button variant={i ? "secondary" : "primary"} className="mt-auto w-full" aria-describedby={s.note ? "starts-over" : undefined} onClick={s.go}>
-                  {s.action}
-                </Button>
-                {s.note ? (
-                  <p id="starts-over" className="mt-2 text-center text-sm text-muted">
-                    {s.note}
-                  </p>
-                ) : null}
+                <div className="mt-auto">
+                  {s.note ? (
+                    <p id="starts-over" className="mb-2 text-center text-sm text-muted">
+                      {s.note}
+                    </p>
+                  ) : null}
+                  <Button variant={i ? "secondary" : "primary"} className={`w-full px-3! ${i ? "bg-surface!" : ""}`} aria-describedby={s.note ? "starts-over" : undefined} onClick={s.go}>
+                    {s.action}
+                  </Button>
+                </div>
               </li>
             ))}
           </ol>
-          <section className="flex flex-col gap-3 rounded-card bg-gold-soft p-4 wide:flex-row wide:items-center wide:justify-between wide:p-5">
+          <section className="flex flex-col gap-3 rounded-card bg-gold-soft p-5 wide:flex-row wide:items-center wide:justify-between">
             <div>
               <h2 className="text-lg">Have a second phone?</h2>
               <p className="mt-1">Invite Ana from the doctor page and scan the code. The approved notes appear live.</p>
             </div>
-            <Link href="/doctor#invite" className={`shrink-0 ${buttonClass("secondary")}`}>
+            <Link href="/doctor#invite" className={`shrink-0 ${buttonClass("secondary")} bg-surface!`}>
               <Icon name="people" className="size-5" />
               Try it on two devices
             </Link>

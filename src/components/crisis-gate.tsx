@@ -54,10 +54,10 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
           <h2 className="text-lg">Want someone from <span className="whitespace-nowrap">E-Konsulta</span> to reach out?</h2>
           <p className="mt-1 text-sm text-muted">It&apos;s your choice. Either answer is okay.</p>
           <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
-            <Button variant="secondary" className="min-h-14" onClick={() => answer(true)}>
+            <Button variant="secondary" className="min-h-14 bg-surface!" onClick={() => answer(true)}>
               Yes, please
             </Button>
-            <Button variant="secondary" className="min-h-14" onClick={() => answer(false)}>
+            <Button variant="secondary" className="min-h-14 bg-surface!" onClick={() => answer(false)}>
               Not now
             </Button>
           </div>

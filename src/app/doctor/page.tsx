@@ -19,7 +19,7 @@ const Page = ({ approval, nested, changed }: { approval: Approval | null; nested
   approval ? (
     <Approved approval={approval} nested={nested} />
   ) : (
-    <section aria-label="Waiting" className="flex flex-col items-center gap-3 py-12 text-center">
+    <section aria-label="Waiting" className="flex flex-col items-center gap-3 rounded-card bg-card px-4 py-10 text-center">
       <HandsBadge />
       <h2 className="text-xl">{changed ? `${PATIENT} changed the notes. Waiting for a new OK.` : "Waiting for the patient"}</h2>
       <p className="max-w-[34ch] text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
@@ -56,7 +56,11 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
     return state.consentAt ? (
       <>
         <SameDevice state={state} />
-        <InviteForm />
+        <div className="no-print">
+          <Card label="Invite">
+            <InviteForm />
+          </Card>
+        </div>
       </>
     ) : (
       <Card label="No patient yet">
@@ -89,7 +93,7 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
     );
   }
   if (!reply) {
-    if (!stale) return <p role="status" className="text-muted">Loading…</p>;
+    if (!stale) return <p role="status" className="rounded-card bg-card p-4 text-muted">Loading…</p>;
     return (
       <>
         <Notice last={false} />
@@ -134,9 +138,10 @@ export default function Doctor() {
 
   if (care.finished && !session && !state.approval) return <Finished />;
 
+  const approval = mainApproval(care, state);
   return (
-    <Shell current="patient" care={care} state={state}>
-      {mainApproval(care, state) ? null : (
+    <Shell current="patient" care={care} state={state} approval={approval}>
+      {approval ? null : (
         <div className={inviting ? "no-print" : undefined}>
           <Header title={inviting ? "Invite Ana" : "Before the consult"} step={step} />
         </div>

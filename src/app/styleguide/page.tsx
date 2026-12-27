@@ -10,7 +10,7 @@ export default function Styleguide() {
         <Card label="Colors">
           <h2 className="mb-2 text-lg">Colors</h2>
           <div className="grid grid-cols-4 gap-2 text-xs">
-            {["bg-ink", "bg-muted", "bg-accent", "bg-accent-soft", "bg-danger", "bg-danger-soft", "bg-deep", "bg-gold"].map((c) => (
+            {["bg-ink", "bg-muted", "bg-card", "bg-accent", "bg-accent-soft", "bg-danger", "bg-danger-soft", "bg-deep", "bg-gold", "bg-gold-soft"].map((c) => (
               <div key={c}>
                 <div className={`h-10 rounded-btn border border-line ${c}`} />
                 {c.slice(3)}

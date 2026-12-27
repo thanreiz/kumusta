@@ -83,7 +83,7 @@ export function HotlineNumbers() {
         <a
           key={h.tel}
           href={`tel:${h.tel}`}
-          className="flex min-h-15 items-center justify-between rounded-card bg-danger px-4.5 text-on-accent"
+          className="flex min-h-15 flex-wrap items-center justify-between gap-x-3 rounded-card bg-danger px-4.5 py-2 text-on-accent"
         >
           <span className="flex items-center gap-2.5 text-xl font-semibold">
             <Icon name="phone" />
@@ -94,7 +94,7 @@ export function HotlineNumbers() {
       ))}
       <p>
         If you are in danger now, call{" "}
-        <a href="tel:911" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-danger underline">
+        <a href="tel:911" className="-mx-3 inline-flex min-h-11 items-center px-3 font-semibold text-danger underline">
           911
         </a>
         .

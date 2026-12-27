@@ -1,7 +1,6 @@
 "use client";
 
 import { Icon } from "@/components/icon";
-import { Button } from "@/components/ui";
 import { TALKED_KEY } from "@/lib/care";
 import { setStored, useStored } from "@/lib/store";
 
@@ -20,14 +19,16 @@ export function Talked({ approvalKey, index }: { approvalKey: string; index: num
   const on = read(useStored(TALKED_KEY), approvalKey);
   const pressed = on.includes(index);
   return (
-    <Button
-      variant={pressed ? "primary" : "secondary"}
+    <button
+      type="button"
       aria-pressed={pressed}
-      className="no-print px-4! text-sm"
+      className="no-print inline-flex min-h-11 items-center gap-2.5 rounded-field text-sm font-semibold text-accent-strong"
       onClick={() => setStored(TALKED_KEY, JSON.stringify({ key: approvalKey, on: pressed ? on.filter((i) => i !== index) : [...on, index] }))}
     >
-      {pressed ? <Icon name="tick" className="size-4" /> : null}
+      <span aria-hidden="true" className={`grid size-7 place-items-center rounded-lg border-2 transition-colors duration-200 ${pressed ? "border-leaf bg-leaf text-on-accent" : "border-field bg-surface"}`}>
+        <Icon name="tick" className={`size-4.5 transition duration-200 ease-out ${pressed ? "" : "scale-50 opacity-0"}`} />
+      </span>
       Talked about
-    </Button>
+    </button>
   );
 }

@@ -3,7 +3,7 @@ import { MoodFace } from "./art";
 
 export type Day = { key: string; date: string | number; name: string; tap?: Tap; label: string; today?: boolean; selected?: boolean; href?: string; onSelect?: () => void };
 
-const chip = "flex w-full flex-col items-center gap-0.5 rounded-2xl pt-1.5 pb-2 text-xs transition-colors duration-200";
+const chip = "flex w-full flex-col items-center gap-0.5 rounded-2xl pt-1.5 pb-2 text-xs leading-4.5 transition-colors duration-200";
 
 /** Days in one row. `narrow` is how many of the last ones show inside a `@container/days` with no room for ten. */
 export function DayStrip({ items, label, narrow = items.length, className = "" }: { items: Day[]; label: string; narrow?: number; className?: string }) {
@@ -15,7 +15,7 @@ export function DayStrip({ items, label, narrow = items.length, className = "" }
           <>
             <span className="sr-only">{d.label}</span>
             <span aria-hidden="true" className="contents">
-              <span className={`grid size-9.5 place-items-center text-base font-semibold transition-[border-radius,background-color,color] duration-300 ease-out ${d.selected ? "rounded-[1.25rem] bg-accent text-on-accent" : "rounded-xl bg-card text-muted"}`}>{d.date}</span>
+              <span className={`grid size-11 place-items-center text-base font-semibold transition-[border-radius,background-color,color] duration-300 ease-out ${d.selected ? "rounded-[1.375rem] bg-accent text-on-accent" : "rounded-xl bg-card text-muted"}`}>{d.date}</span>
               {d.name}
               <span data-face className="block h-5">
                 {d.tap ? <MoodFace key={d.tap} tap={d.tap} className="size-5" /> : null}
