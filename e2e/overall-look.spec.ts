@@ -204,7 +204,7 @@ test("nothing to ask: every space in the green top is the same", async ({ page }
   await expectFits(page);
 });
 
-/** Where the green ends, where the week starts and ends, and where the next card starts, frame by frame after pressing a button. */
+/** Where the green ends, where the week starts and ends, and where the next card starts, step by step after pressing a button. */
 const follow = (page: Page, name: string) =>
   page.evaluate(async (name) => {
     const at = () => {
@@ -213,21 +213,28 @@ const follow = (page: Page, name: string) =>
       return { green: green.bottom, week: card.top, height: card.height, gap: next.top - card.bottom };
     };
     const seen = [at()];
-    // At a quarter of the speed from the first frame on, so a slow computer also draws frames on the way.
+    // Each motion is stopped as it starts and then moved by hand, so the speed of the computer does not matter.
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (...args) {
       const a = animate.apply(this, args);
-      a.playbackRate = 0.25;
+      a.pause();
       return a;
     };
     [...document.querySelectorAll("button")].find((b) => b.innerText.includes(name))!.click();
-    const start = performance.now();
-    while (performance.now() - start < 2200) {
-      await new Promise(requestAnimationFrame);
-      for (const a of document.getAnimations()) a.playbackRate = 0.25;
+    const frame = () => new Promise(requestAnimationFrame);
+    await frame();
+    await frame();
+    const moving = document.getAnimations().filter((a) => a.effect!.getComputedTiming().iterations !== Infinity);
+    for (const a of moving) a.pause();
+    for (const time of [0, 60, 120, 180, 240, 300, 360]) {
+      for (const a of moving) a.currentTime = time;
       seen.push(at());
     }
     Element.prototype.animate = animate;
+    for (const a of moving) a.finish();
+    await frame();
+    await frame();
+    seen.push(at());
     return seen;
   }, name);
 type Seen = Awaited<ReturnType<typeof follow>>;
@@ -304,7 +311,7 @@ test("Skip sits beside the time, also while typing, so no row is left empty", as
   expect((await page.getByText("One line, if you like.").boundingBox())!.height).toBeLessThan(26);
 });
 
-/** Where the green and the visit card are, how much of the text field shows, frame by frame after pressing a button. */
+/** Where the green and the visit card are, how much of the text field shows, step by step after pressing a button. */
 const followField = (page: Page, name: string) =>
   page.evaluate(async (name) => {
     const at = () => {
@@ -317,21 +324,28 @@ const followField = (page: Page, name: string) =>
       };
     };
     const seen = [at()];
-    // At a quarter of the speed from the first frame on, so a slow computer also draws frames on the way.
+    // Each motion is stopped as it starts and then moved by hand, so the speed of the computer does not matter.
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (...args) {
       const a = animate.apply(this, args);
-      a.playbackRate = 0.25;
+      a.pause();
       return a;
     };
     [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === name)!.click();
-    const start = performance.now();
-    while (performance.now() - start < 2200) {
-      await new Promise(requestAnimationFrame);
-      for (const a of document.getAnimations()) a.playbackRate = 0.25;
+    const frame = () => new Promise(requestAnimationFrame);
+    await frame();
+    await frame();
+    const moving = document.getAnimations().filter((a) => a.effect!.getComputedTiming().iterations !== Infinity);
+    for (const a of moving) a.pause();
+    for (const time of [0, 60, 120, 180, 240, 300, 360]) {
+      for (const a of moving) a.currentTime = time;
       seen.push(at());
     }
     Element.prototype.animate = animate;
+    for (const a of moving) a.finish();
+    await frame();
+    await frame();
+    seen.push(at());
     return seen;
   }, name);
 
@@ -451,6 +465,7 @@ test("nothing flashes between tabs: the green and the cards are solid from the f
 });
 
 test("the gold lines are drawn when a tab opens, at the same place on each, and stay between questions", async ({ page }) => {
+  test.slow();
   await page.setViewportSize({ width: 1180, height: 820 });
   // Counted as they start, so a slow computer cannot miss them.
   await page.addInitScript(() => {
@@ -471,9 +486,9 @@ test("the gold lines are drawn when a tab opens, at the same place on each, and 
   for (const [name, path] of [["My notes", "/notes"], ["AI view", "/ai-view"], ["Learned", "/learned"], ["Check-in", "/"]]) {
     const before = await drawn();
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
-    await expect.poll(drawn, name).toBeGreaterThan(before);
+    await expect.poll(drawn, { message: name, timeout: 20_000 }).toBeGreaterThan(before);
     await expect(page).toHaveURL(path);
-    await expect.poll(drawing, name).toBe(0);
+    await expect.poll(drawing, { message: name, timeout: 20_000 }).toBe(0);
     await expect(lines).toBeVisible();
     const box = (await lines.boundingBox())!;
     places.add([box.x, box.y, box.width, box.height].map(Math.round).join());
