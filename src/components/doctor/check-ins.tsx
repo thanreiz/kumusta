@@ -2,6 +2,7 @@ import { MoodFace } from "@/components/art";
 import { Icon } from "@/components/icon";
 import { words } from "@/components/week-strip";
 import { isMismatch } from "@/lib/mismatch";
+import { isFound } from "@/lib/read-first";
 import type { Shared } from "@/lib/payload";
 import { PATIENT } from "@/lib/session-types";
 import { formatDay } from "@/lib/time";
@@ -9,7 +10,7 @@ import { card } from "./card";
 import { Fold } from "./fold";
 
 /** Paper lists only these. */
-export const isMarked = (e: Shared, topicId: string | null) => e.id === topicId || isMismatch(e);
+export const isMarked = (e: Shared, topicId: string | null) => e.id === topicId || isMismatch(e) || isFound(e);
 
 type Props = { entries: Shared[]; topicId: string | null; approvedAt: string; long: boolean };
 
@@ -18,6 +19,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 function Row({ e, topicId }: { e: Shared; topicId: string | null }) {
   const starred = e.id === topicId;
   const differs = isMismatch(e);
+  const first = isFound(e);
   return (
     <li
       id={`shared-${e.id}`}
@@ -30,6 +32,9 @@ function Row({ e, topicId }: { e: Shared; topicId: string | null }) {
           {formatDay(e.at)} · {e.title}
         </p>
         {e.line ? <Fold tap={e.tap} text={e.line} /> : <p className="text-muted">No note</p>}
+        {first ? (
+          <p className="mt-1.5 inline-flex rounded-field border border-danger-line px-2.5 py-0.5 text-sm font-medium text-danger print:mr-2 print:border-0 print:p-0 print:text-xs print:font-semibold">Read first</p>
+        ) : null}
         {starred ? (
           <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-field bg-gold-soft px-2.5 py-0.5 text-sm font-medium print:mr-2 print:bg-transparent print:p-0 print:text-xs print:font-semibold">
             <Icon name="star" filled className="size-4 text-accent print:hidden" />
@@ -55,7 +60,7 @@ export function CheckIns({ entries, topicId, approvedAt, long }: Props) {
     <section id="days" aria-label="All shared check-ins" className={`min-w-0 scroll-mt-4 ${card} ${marked ? "" : "print:hidden"}`}>
       <h2 className="text-lg print:text-sm">Every shared check-in</h2>
       {marked < entries.length ? (
-        <p className="hidden text-muted print:block">{`${marked} of ${entries.length} are listed on paper: what ${PATIENT} marked, and where tap and words differ.`}</p>
+        <p className="hidden text-muted print:block">{`${marked} of ${entries.length} are listed on paper: what ${PATIENT} marked, where tap and words differ${entries.some(isFound) ? ", and what to read first" : ""}.`}</p>
       ) : null}
       <div className={`mt-2 grid grid-cols-1 gap-x-9 min-[68.75rem]:grid-cols-2 min-[68.75rem]:items-start print:mt-0 print:block ${long ? "print:columns-2 print:gap-x-9" : ""}`}>
         {groups.map((g) => (

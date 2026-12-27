@@ -32,7 +32,7 @@ The idea: two hands that reach for each other, in the logo. The drawings show pe
 | Hotline and errors | `danger`, `danger-soft` |
 | Edges of fields and choices | `field`. `line` is for dividers only |
 
-The green behind the check-in has a fine paper grain (`.grain`) and, on a computer, gold lines beside the words, never behind them. Gold is never text and never a button. Red is for the hotline, errors and the one button that deletes everything, never for "Hard". Text needs 4.5:1; large text, icons and edges need 3:1. A new pair goes into `check.mjs` first.
+The green behind the check-in has a fine paper grain (`.grain`) and, on a computer, gold lines beside the words, never behind them. Gold is never text and never a button. Red is for the hotline, errors and the one button that deletes everything, never for "Hard". The one other use is the "Please read this first" card on Dr. Lim's page: a line that sounds serious is a warning, not a mood, so its title and the underline under the found words are red (`danger` on `danger-soft`, edge `danger-line`). Text needs 4.5:1; large text, icons and edges need 3:1. A new pair goes into `check.mjs` first.
 
 ## Type
 

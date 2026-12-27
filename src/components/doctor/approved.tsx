@@ -9,10 +9,12 @@ import { CheckIns, isMarked } from "./check-ins";
 import { Differs } from "./fold";
 import { OwnWords } from "./own-words";
 import { PhqTotals } from "./phq-totals";
+import { ReadFirst } from "./read-first";
 import { Talked, useTalked } from "./talked";
 import { TwoWeeks } from "./two-weeks";
 import { CLOSED_KEY, fingerprint, useCare } from "@/lib/care";
 import { isMismatch } from "@/lib/mismatch";
+import { readFirst } from "@/lib/read-first";
 import type { Shared } from "@/lib/payload";
 import { setStored } from "@/lib/store";
 import type { Approval } from "@/lib/state";
@@ -46,6 +48,7 @@ export function Approved({ approval }: { approval: Approval }) {
   const byTime = [...approval.entries].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   const byId = new Map(byTime.map((e) => [e.id, e]));
   const marked = byTime.filter((e) => isMarked(e, approval.topicId));
+  const found = readFirst(approval);
   const scores = approval.scores ?? [];
   const key = fingerprint(approval);
   const talked = useTalked(key);
@@ -61,6 +64,7 @@ export function Approved({ approval }: { approval: Approval }) {
 
   return (
     <>
+      <ReadFirst found={found} />
       <div
         data-long-print={long || undefined}
         className={`grid grid-cols-1 gap-4 wide:grid-cols-[minmax(0,1fr)_23rem] print:items-start print:gap-x-6 print:gap-y-2 print:pt-3 ${
