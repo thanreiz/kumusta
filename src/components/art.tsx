@@ -1,6 +1,7 @@
-// The mood faces, the two hands, the gold lines and the logo. Icons are in icon.tsx.
+// The mood faces, the green page, the gold lines and the logo. Icons are in icon.tsx.
 import type { CSSProperties, ReactNode } from "react";
 import type { Tap } from "@/lib/state";
+import { Doodle, type DoodleName } from "./doodle";
 
 const faces = { good: ["fill-good", "M9 18.5q6 5.5 12 0"], okay: ["fill-okay", "M10 20h10"], hard: ["fill-hard", "M9.5 21.5q5.5-4.5 11 0"] };
 
@@ -29,75 +30,47 @@ export function GoldLines() {
   );
 }
 
-const Hand = ({ skin, crease }: { skin: string; crease: string }) => (
-  <>
-    <path d="M-900 72H40C70 60 100 74 104 104S86 156 50 156H-900Z" fill={skin} />
-    <path
-      d="M58 86C66 62 72 44 84 20M84 92C112 86 136 80 160 80M88 108C122 110 146 116 172 126M80 126C106 136 126 148 144 164M56 138C70 152 84 170 92 188"
-      stroke={skin}
-      strokeWidth={27}
-      strokeLinecap="round"
-    />
-    <path d="M50 82C54 104 46 118 20 122" stroke={crease} strokeWidth={4} strokeLinecap="round" />
-  </>
-);
-
-/** Where the hands start and where they rest, from the middle outwards. */
-const poses = { reach: [-190, -8], meet: [-110, 27], wave: [27, -30] };
-export type Pose = keyof typeof poses;
-
-/** Two hands: apart while nothing was shared, together once notes are sent, waving at the end. */
-export function Hands({ pose, className = "" }: { pose: Pose; className?: string }) {
-  const [from, to] = poses[pose];
-  const side = (sign: 1 | -1) => ({ transform: `translateX(${to * sign}px)`, "--from": `${from * sign}px` }) as CSSProperties;
-  const wave = pose === "wave" ? "hand-wave" : undefined;
+/** The green top of a page, under a header with `grain`. The lines stay in the room beside the words: `left` and `right` are how wide that room is. */
+export function Band({ left, right = left, className = "", children }: { left: string; right?: string; className?: string; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 390 210" aria-hidden="true" className={`relative overflow-visible ${className}`} fill="none">
-      <g className="hand" style={side(1)}>
-        <g className={wave}>
-          <Hand skin="#fbdcb1" crease="#d9ad78" />
-        </g>
-      </g>
-      <g className="hand" style={side(-1)}>
-        <g transform="translate(390 0) scale(-1 1)">
-          <g className={wave}>
-            <Hand skin="#c98d5f" crease="#9c643b" />
-          </g>
-        </g>
-      </g>
-    </svg>
+    <div className={`grain relative overflow-clip bg-deep px-5 pt-3 text-on-deep rounded-b-[28px] ${className}`}>
+      {/* Still, because the check-in brings this back with every question. */}
+      <div aria-hidden="true" className="max-wide:hidden mask-[linear-gradient(transparent,black_45%)] absolute inset-0 [&_path]:animate-none!">
+        <div className={`absolute inset-y-0 left-0 overflow-clip ${left}`}>
+          <div className="absolute bottom-0 left-0 h-[820px] w-[390px]">
+            <GoldLines />
+          </div>
+        </div>
+        <div className={`absolute inset-y-0 right-0 overflow-clip ${right}`}>
+          <div className="absolute top-0 right-0 h-[820px] w-[390px]">
+            <GoldLines />
+          </div>
+        </div>
+      </div>
+      {children}
+    </div>
   );
 }
 
-/** The hands on a small green panel, for waiting, empty, error and setup screens. */
-export function HandsBadge({ pose = "reach", className = "w-52" }: { pose?: Pose; className?: string }) {
-  return (
-    <span aria-hidden="true" className={`no-print relative mx-auto block max-w-full overflow-hidden rounded-card bg-deep py-3 ${className}`}>
-      <GoldLines />
-      <Hands pose={pose} className="block w-full" />
-    </span>
-  );
-}
-
-/** A whole green page. Put the heading, a line and the buttons in it. */
-export function Stage({ pose, open, children }: { pose: Pose; open?: boolean; children: ReactNode }) {
+/** A whole green page with a drawing. Put the heading, a line and the buttons in it. */
+export function Stage({ picture, open, children }: { picture: DoodleName; open?: boolean; children: ReactNode }) {
   return (
     <main data-open={open || undefined} className="relative flex flex-1 flex-col overflow-clip bg-deep text-on-deep">
       <GoldLines />
-      <div className="relative flex min-h-44 flex-1 items-center justify-center overflow-hidden">
-        <Hands pose={pose} className="w-full max-w-xl" />
+      {/* The drawing takes the room that is left over, so it never pushes a button away. */}
+      <div className="rises relative min-h-44 flex-1 [--at:200ms]">
+        <Doodle name={picture} className="absolute inset-0 m-auto h-[calc(100%-2rem)] max-h-64 w-[calc(100%-2rem)] object-contain" />
       </div>
       <div className="rises relative mx-auto flex w-full max-w-md flex-col items-center gap-4 px-6 pb-10 text-center [--at:500ms]">{children}</div>
     </main>
   );
 }
 
-/** The curved green edge of the check-in header. The parent is `relative` and clips. */
-export function Curve() {
+/** Three thin lines in the top corner of the check-in. They leave when a doctor is connected, whose name sits there. */
+export function Arcs() {
   return (
-    <svg viewBox="0 0 390 122" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-      <path className="pours fill-leaf" d="M0 0H390V122C300 100 200 74 110 74 70 74 30 79 0 88Z" />
-      <path className="pours fill-accent [animation-delay:110ms]" d="M0 0H390V118C300 92 190 66 110 66 70 66 30 71 0 80Z" />
+    <svg viewBox="0 0 138 70" aria-hidden="true" className="pointer-events-none absolute top-0 right-0 h-17.5 w-34.5 fill-none stroke-gold opacity-75 wide:hidden [header:has(button)>&]:hidden" strokeWidth={1.4}>
+      <path d="M10 -10C48 40 100 56 148 60M34 -10C66 24 108 36 148 40M58 -10C84 10 116 18 148 20" />
     </svg>
   );
 }

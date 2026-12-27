@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { HandsBadge } from "@/components/art";
+import { Doodle } from "@/components/doodle";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
 import { answerRow } from "@/components/setup-gate";
@@ -38,7 +38,7 @@ export default function Phq() {
         {announce}
         <Screen title="Thank you">
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-            <HandsBadge pose="meet" />
+            <Doodle name="plant" />
             <p>Saved. Your doctor sees it once you approve your notes.</p>
             <Link href="/" className={buttonClass("primary")}>
               Back to check-in
@@ -74,7 +74,7 @@ export default function Phq() {
           <p className="text-sm text-muted">
             {answers.length + 1} of {form}
           </p>
-          <div aria-hidden="true" className="mt-1.5 h-1 overflow-hidden rounded-full bg-card">
+          <div aria-hidden="true" className="mt-1.5 h-1 overflow-hidden rounded-full bg-line">
             <div className="h-full rounded-full bg-gold transition-[width] duration-300 ease-move" style={{ width: `${((answers.length + 1) / form) * 100}%` }} />
           </div>
           <div

@@ -14,6 +14,9 @@ function read(raw: string | null | undefined, key: string): number[] {
   }
 }
 
+/** The starters marked so far, kept in this browser for this approval. */
+export const useTalked = (approvalKey: string) => read(useStored(TALKED_KEY), approvalKey);
+
 /** A mark the doctor keeps in this browser during the consult. It is sent nowhere and not printed. */
 export function Talked({ approvalKey, index }: { approvalKey: string; index: number }) {
   const on = read(useStored(TALKED_KEY), approvalKey);
@@ -22,7 +25,7 @@ export function Talked({ approvalKey, index }: { approvalKey: string; index: num
     <button
       type="button"
       aria-pressed={pressed}
-      className="no-print inline-flex min-h-11 items-center gap-2.5 rounded-field text-sm font-semibold text-accent-strong"
+      className="no-print inline-flex min-h-11 items-center gap-2.5 rounded-field text-sm font-medium text-accent-strong"
       onClick={() => setStored(TALKED_KEY, JSON.stringify({ key: approvalKey, on: pressed ? on.filter((i) => i !== index) : [...on, index] }))}
     >
       <span aria-hidden="true" className={`grid size-7 place-items-center rounded-lg border-2 transition-colors duration-200 ${pressed ? "border-leaf bg-leaf text-on-accent" : "border-field bg-surface"}`}>

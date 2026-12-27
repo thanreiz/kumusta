@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { HandsBadge } from "@/components/art";
+import { Doodle } from "@/components/doodle";
 import { BAD_INVITE } from "@/components/doctor-link";
 import { HotlineBanner } from "@/components/hotline";
 import { Icon } from "@/components/icon";
@@ -65,7 +65,7 @@ export default function Join() {
   const note = (text: string, more?: React.ReactNode) => (
     <Card>
       <div className="flex flex-col items-center gap-3 text-center">
-        <HandsBadge />
+        <Doodle name="laying" />
         <p role="status">{text}</p>
         {more}
         {home}
@@ -90,14 +90,14 @@ export default function Join() {
         ) : reply.status === "unavailable" ? (
           note(
             "We can't check this invitation right now. Please try again soon.",
-            <Button variant="secondary" className="bg-surface!" onClick={() => setAttempt(attempt + 1)}>
+            <Button variant="secondary" onClick={() => setAttempt(attempt + 1)}>
               <Icon name="retry" className="size-5" />
               Try again
             </Button>,
           )
         ) : (
           <Card label="Invitation">
-            <HandsBadge />
+            <Doodle name="laying" />
             <p className="mt-3 text-center text-lg">
               {reply.doctor} invited you to Kumusta, to share check-ins before your consult. {reply.doctor} only sees what you approve.
             </p>
@@ -113,7 +113,7 @@ export default function Join() {
               </Button>
               <Button
                 variant="secondary"
-                className="bg-surface!"
+               
                 onClick={() => {
                   setStored(PENDING_KEY, null);
                   setDeclined(invite!);

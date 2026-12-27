@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { encode } from "uqr";
 import { Icon } from "@/components/icon";
-import { Button, Card, buttonClass, fieldClass } from "@/components/ui";
+import { Button, Card, buttonClass } from "@/components/ui";
 import { cancelInvite, createInvite } from "@/lib/care";
 import { PATIENT_EMAIL } from "@/lib/session-types";
 
@@ -17,33 +17,43 @@ export function InviteForm() {
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
   return (
-    <div id="invite" className="no-print flex flex-col gap-2">
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="flex min-w-0 flex-col gap-1 text-left text-sm text-muted">
-          Patient email
-          <input readOnly value={PATIENT_EMAIL} className={`min-h-11 text-ink ${fieldClass}`} />
-        </label>
-        <Button
-          className="min-h-13"
-          disabled={sending}
-          onClick={async () => {
-            setSending(true);
-            setProblem("");
-            const result = await createInvite();
-            setSending(false);
-            if (result !== "ok") setProblem(inviteProblems[result]);
-            // The QR code is at the top, and this button may be far below it.
-            else window.scrollTo(0, 0);
-          }}
-        >
-          <Icon name="invite" className="size-5" />
-          Invite patient
-        </Button>
-      </div>
-      <p role="status" className="text-sm text-danger">
+    <div id="invite" className="no-print flex flex-col items-center gap-3">
+      <p className="text-sm text-muted">
+        <span className="sr-only">Patient email: </span>
+        {PATIENT_EMAIL}
+      </p>
+      <Button
+        disabled={sending}
+        onClick={async () => {
+          setSending(true);
+          setProblem("");
+          const result = await createInvite();
+          setSending(false);
+          if (result !== "ok") setProblem(inviteProblems[result]);
+          // The QR code is at the top, and this button may be far below it.
+          else window.scrollTo(0, 0);
+        }}
+      >
+        <Icon name="invite" className="size-5" />
+        Invite patient
+      </Button>
+      <p role="status" className="text-sm text-danger empty:hidden">
         {problem}
       </p>
     </div>
+  );
+}
+
+/** A rarely needed thing, closed until asked for. */
+export function ClosedRow({ label, children, ref }: { label: ReactNode; children: ReactNode; ref?: Ref<HTMLDetailsElement> }) {
+  return (
+    <details ref={ref} className="group rounded-card bg-card px-4 shadow-soft wide:px-5">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-accent-strong [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 wrap-anywhere">{label}</span>
+        <Icon name="chevron" className="size-4 shrink-0 transition-transform group-open:rotate-90" />
+      </summary>
+      <div className="pt-1 pb-4">{children}</div>
+    </details>
   );
 }
 
@@ -51,7 +61,7 @@ function Qr({ url }: { url: string }) {
   const { data, size } = encode(url, { border: 4 });
   const path = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ""))).join("");
   return (
-    <svg role="img" aria-label="QR code for the inbox link" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" className="h-auto w-[260px] max-w-full rounded-btn border border-line bg-white">
+    <svg role="img" aria-label="QR code for the inbox link" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" className="h-auto w-full max-w-[17rem] rounded-btn border border-line bg-white wide:max-w-[19rem]">
       <path d={path} className="fill-ink" />
     </svg>
   );
@@ -66,17 +76,17 @@ export function InviteOpen({ inviteToken }: { inviteToken: string }) {
 
   return (
     <Card label="Invitation">
-      <div className="flex flex-wrap items-center justify-center gap-6 p-2 wide:gap-9">
+      <div className="flex flex-col items-center gap-6 p-2 wide:flex-row wide:justify-center wide:gap-10">
         <Qr url={url} />
-        <div className="flex min-w-0 flex-1 basis-72 flex-col items-start gap-4 text-sm">
+        <div className="flex min-w-0 flex-col items-center gap-4 text-center wide:max-w-sm wide:items-start wide:text-left">
           <p className="text-lg leading-relaxed">{"The invitation is in Ana's Kumusta inbox. Nothing was emailed. It works once and ends in 24 hours."}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href={path} className={buttonClass("primary")}>
-              <Icon name="mail" className="size-5" />
-              Open Ana’s inbox
-            </Link>
+          <Link href={path} className={buttonClass("primary")}>
+            <Icon name="mail" className="size-5" />
+            Open Ana’s inbox
+          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-2 wide:justify-start">
             <Button
-              variant="secondary"
+              variant="quiet"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url);
@@ -87,7 +97,6 @@ export function InviteOpen({ inviteToken }: { inviteToken: string }) {
                 }
               }}
             >
-              <Icon name="copy" className="size-5" />
               Copy link
             </Button>
             <Button
@@ -96,12 +105,13 @@ export function InviteOpen({ inviteToken }: { inviteToken: string }) {
                 if (!(await cancelInvite())) setMessage("Couldn't cancel right now. Please try again.");
               }}
             >
-              <Icon name="close" className="size-5" />
               Cancel invite
             </Button>
           </div>
-          <p role="status">{message}</p>
-          {showUrl ? <p className="w-full select-all break-all">{url}</p> : null}
+          <p role="status" className="text-sm empty:hidden">
+            {message}
+          </p>
+          {showUrl ? <p className="w-full text-sm select-all break-all">{url}</p> : null}
         </div>
       </div>
     </Card>

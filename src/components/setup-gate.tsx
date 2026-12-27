@@ -7,7 +7,7 @@ import { DOCTOR } from "@/lib/session-types";
 import type { AppState } from "@/lib/state";
 import { update, useAppState } from "@/lib/store";
 import { useTop } from "@/lib/use-top";
-import { HandsBadge } from "./art";
+import { Doodle } from "./doodle";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
 import { Icon } from "./icon";
@@ -24,8 +24,8 @@ function QuietQuestion() {
   return (
     <main className={screen}>
       <div className={middle}>
-        <HandsBadge />
-        <Heading className="text-xl">If I don&apos;t hear from you, what should I do?</Heading>
+        <Doodle name="reading-side" />
+        <Heading className="text-2xl">If I don&apos;t hear from you, what should I do?</Heading>
         <Button variant="choice" className={answerRow} onClick={() => choose("nothing")}>
           <Icon name="mute" className="size-6 text-accent" />
           Nothing, that&apos;s okay
@@ -50,8 +50,8 @@ function AboutQuestion() {
   return (
     <main className={screen}>
       <div className={middle}>
-        <HandsBadge />
-        <Heading className="text-xl">
+        <Doodle name="loving" />
+        <Heading className="text-2xl">
           <label htmlFor="about">Anything you want {DOCTOR} to know first?</label>
         </Heading>
         <textarea

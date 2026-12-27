@@ -5,7 +5,7 @@ test("skipped events come back once at 8 PM, and a muted topic stays quiet", asy
   const errors = watchConsole(page);
   await start(page);
   await page.getByRole("button", { name: "Skip this check-in" }).click();
-  await page.getByText("Clock:").click();
+  await page.goto("/tour");
   await page.getByRole("button", { name: /8 PM/ }).click();
   const card = page.getByRole("region", { name: "End of day" });
   await expect(card).toBeVisible();

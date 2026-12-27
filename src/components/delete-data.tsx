@@ -5,7 +5,7 @@ import { LINK_KEY } from "@/lib/session-types";
 import { useStored } from "@/lib/store";
 import { clearDeletion, deleteMyData, parseLink, type Deletion } from "@/lib/sync";
 import { useTop } from "@/lib/use-top";
-import { HandsBadge } from "./art";
+import { Doodle } from "./doodle";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
 import { Button, Card, IconHeading } from "./ui";
@@ -20,7 +20,7 @@ export function DeleteData() {
     <Card>
       <IconHeading icon="trash">Delete my data</IconHeading>
       <p className="mt-1 text-sm text-muted">Deletes your check-ins, notes and answers from this device, and what you shared from our server.</p>
-      <Button ref={opener} variant="secondary" aria-haspopup="dialog" className="mt-3 bg-surface!" onClick={() => dialog.current?.showModal()}>
+      <Button ref={opener} variant="secondary" aria-haspopup="dialog" className="mt-3 w-full" onClick={() => dialog.current?.showModal()}>
         Delete my data
       </Button>
       <dialog
@@ -69,7 +69,7 @@ export function DeletionScreen({ deletion }: { deletion: Exclude<Deletion, "none
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-6 py-6">
         <div role="status" className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <HandsBadge />
+          <Doodle name="strolling" />
           {asking ? null : (
             <Heading step={deletion} polite={done && waited} className="text-xl">
               {done ? "Your data is deleted." : "Deleted from this device."}

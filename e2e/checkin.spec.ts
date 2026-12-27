@@ -6,7 +6,7 @@ test("one tap saves a check-in, X skips, nothing counts you", async ({ page }) =
   await start(page);
   await expect(page.getByRole("heading", { name: "How was your dinner?" })).toBeVisible();
   await expectFits(page);
-  await page.getByRole("button", { name: "Add a line" }).click();
+  await page.getByRole("button", { name: "Tell me more" }).click();
   await page.getByRole("textbox").fill("Okay lang naman.");
   await page.getByRole("button", { name: "Okay", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Saved." })).toBeVisible();
@@ -22,7 +22,7 @@ test("one tap saves a check-in, X skips, nothing counts you", async ({ page }) =
 
 test("demo clock jumps to the end of an event", async ({ page }) => {
   await start(page);
-  await page.getByText("Clock:").click();
+  await page.goto("/tour");
   await page.getByLabel("Jump to the end of an event").selectOption("2026-12-28T09:00:00+08:00");
   await expect(page.getByRole("heading", { name: "How was your commute to work?" })).toBeVisible();
 });

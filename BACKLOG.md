@@ -30,4 +30,16 @@
 
 ## Hackathon polish
 - nice-to-have: no script rule in the Content-Security-Policy, because Next.js uses inline scripts. It needs a nonce per request.
-- nice-to-have: "Mondays / Thursdays / Fridays look harder" are three cards on Learned. They could be one.
+
+## Design critique of the patient pages (2026-12-27)
+- should-fix: Learned says "look harder for you" with nothing that calls it a guess.
+- nice-to-have: 12 px text on Learned and My notes. The rule is 13 px.
+- nice-to-have: on a phone, the hotline, the menu and "Approve and send" cover about 150 of 740 px while scrolling My notes.
+- nice-to-have: inbox and join still have the old look.
+
+## Roadmap
+- Voice notes in "Anything else you want Dr. Lim to know?": the patient records instead of typing, and gets the text and a short summary to edit before anything is shared. To settle first:
+  - Where the voice is turned into text. A recording cannot have names replaced, so on the device is best; a service needs its own consent and no stored audio.
+  - The safety check runs on the full text, never only on the summary, and the patient can still reach the hotline if the words were misheard.
+  - Accuracy on real Taglish speech, which has not been measured.
+  - Today's limits: 280 characters, own words never go to the AI, and the site's headers turn the microphone off.

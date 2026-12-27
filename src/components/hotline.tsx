@@ -12,7 +12,7 @@ export function HotlineBanner() {
     <aside
       ref={ref}
       aria-label="Crisis hotline"
-      className="no-print sticky bottom-(--nav-h,0px) z-20 order-last mt-auto flex flex-wrap items-center gap-x-2 bg-surface px-5 pt-1 text-sm text-ink wide:justify-center"
+      className="no-print sticky bottom-(--nav-h,0px) z-20 order-last mt-auto flex flex-wrap items-center gap-x-2 bg-bg px-5 pt-1 text-sm text-ink wide:justify-center"
     >
       {/* With large text the button moves to its own row, so the number stays on one line. */}
       <span className="min-w-0 flex-1 basis-28 leading-tight wide:flex-none">Need to talk to someone?</span>

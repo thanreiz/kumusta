@@ -4,7 +4,7 @@ import { expectFits, start, watchConsole } from "./helpers";
 // specs/care-look.md
 
 const week = (page: Page) => page.getByRole("list", { name: "This week" }).getByRole("listitem");
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const hotline = (page: Page) => page.getByRole("link", { name: "Call NCMH 1553" });
 
 async function expectHotline(page: Page) {
@@ -41,7 +41,7 @@ test("the hotline is in view on every patient screen", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Anything you want/ })).toBeVisible();
   await expectHotline(page);
   await button(page, "Skip").click();
-  for (const [path, title] of [["/", "Kumusta"], ["/notes", "Your notes for the consult"], ["/ai-view", "What the AI sees"], ["/learned", "What Kumusta learned"], ["/phq", "Two questions"]]) {
+  for (const [path, title] of [["/", "Kumusta"], ["/notes", "What Dr. Lim will see"], ["/ai-view", "What the AI sees"], ["/learned", "What Kumusta learned"], ["/phq", "Two questions"]]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
     await expectHotline(page);
@@ -53,7 +53,7 @@ test("the hotline is in view on every patient screen", async ({ page }) => {
 test("an open note leaves room for the answers on a short phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await expect(page.getByRole("list", { name: "This week" })).toBeHidden();
   const box = (await button(page, "Okay").boundingBox())!;
   const bar = (await hotline(page).boundingBox())!;
@@ -78,7 +78,7 @@ test("computer: the navigation is in the header and covers nothing", async ({ pa
 
 test("after the safety screen the header stays at the top and the reply is in view", async ({ page }) => {
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Hard").click();
   await button(page, "Not now").click();
@@ -99,26 +99,26 @@ test("doctor: a failed refresh is said under the page heading", async ({ page })
   await start(page);
   await page.goto("/notes");
   await page.getByRole("button", { name: /jump to the evening before/i }).click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.route("**/api/care", (route) => route.fulfill({ status: 500, body: "" }));
   await page.goto("/doctor");
   const notice = page.getByText("Can't refresh right now.");
   await expect(notice).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
-  const title = (await page.getByRole("heading", { name: "Before the consult" }).boundingBox())!;
+  const title = (await page.getByRole("heading", { name: "Before you see Ana" }).boundingBox())!;
   expect((await notice.boundingBox())!.y).toBeGreaterThan(title.y);
 });
 
 test("the reply after the safety screen is in view on a long page too", async ({ page }) => {
   await start(page);
   await page.goto("/notes");
-  const own = page.getByRole("region", { name: "In your own words" });
+  const own = page.getByRole("region", { name: "Anything else you want Dr. Lim to know?" });
   await own.getByRole("button").click();
   await own.getByRole("textbox").fill("hindi ko na kaya");
   await own.getByRole("button", { name: "Save", exact: true }).click();
   await button(page, "Yes, please").click();
-  await expect(page.getByRole("heading", { name: "Your notes for the consult" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What Dr. Lim will see" })).toBeVisible();
   const reply = page.getByRole("status").filter({ hasText: "Your request is logged" });
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 740 });
@@ -140,7 +140,7 @@ test("the leave dialog has the focus ring for light areas", async ({ page }) => 
   await page.keyboard.press("Tab");
   const probe = page.getByRole("button", { name: "Probe" });
   await probe.focus();
-  expect(await probe.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(39, 88, 67)");
+  expect(await probe.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(20, 60, 47)");
 });
 
 test("nothing smiles after a hard answer", async ({ page }) => {
@@ -171,10 +171,10 @@ test("doctor: the latest days stay in one row at every width", async ({ page }) 
   await start(page);
   await page.goto("/notes");
   await page.getByRole("button", { name: /jump to the evening before/i }).click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.goto("/doctor");
-  const days = page.getByRole("list", { name: "Latest check-ins, jump to one" }).getByRole("listitem");
+  const days = page.getByRole("list", { name: "Two weeks" }).getByRole("listitem");
   for (const width of [360, 900, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(days.first()).toBeVisible();
@@ -190,7 +190,7 @@ const running = (page: Page) =>
 
 test("the safety screen never animates", async ({ page }) => {
   await start(page);
-  await button(page, "Add a line").click();
+  await button(page, "Tell me more").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Hard").click();
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible();

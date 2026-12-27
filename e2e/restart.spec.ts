@@ -17,7 +17,7 @@ async function run(page: Page) {
   await begin(page);
   await button(page, "Okay").click();
   await button(page, /^Next: Ana.s notes$/).click();
-  await button(page, "Approve and show my doctor").click();
+  await button(page, /^Approve and send/).click();
   await button(page, /^Next: Dr\. Lim.s page$/).click();
   await expect(starters(page)).toBeVisible();
 }

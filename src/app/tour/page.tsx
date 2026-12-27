@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { GoldLines, Hands } from "@/components/art";
+import { GoldLines } from "@/components/art";
+import { Doodle } from "@/components/doodle";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
+import { MoveClock } from "@/components/move-clock";
 import { BrandBar } from "@/components/nav";
 import { Button, buttonClass } from "@/components/ui";
 import { restartDemo } from "@/lib/care";
@@ -51,7 +53,7 @@ export default function Tour() {
           <div aria-hidden="true" className="absolute inset-0 sm:bottom-auto sm:left-auto sm:h-[820px] sm:w-[390px]">
             <GoldLines />
           </div>
-          <Hands pose="meet" className="mx-auto block w-full max-w-md" />
+          <Doodle name="green-book" className="relative mx-auto mt-6 h-48 w-64 object-contain wide:h-60" />
           <div className="rises relative px-4 pt-2 pb-8 text-center wide:pb-12 [--at:600ms]">
             <Heading className="mx-auto max-w-[12ch] text-3xl wide:max-w-none wide:text-4xl">More than “I’m okay”.</Heading>
             <p className="mx-auto mt-3 max-w-[34ch] text-lg text-on-deep-muted">One tap about your day. One page for your doctor, approved by you.</p>
@@ -62,7 +64,7 @@ export default function Tour() {
             {steps.map((s, i) => (
               <li key={s.title} className="flex flex-col rounded-card bg-card p-5">
                 <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl wrap-anywhere">
-                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-lg text-accent-strong">
+                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg text-accent-strong">
                     {i + 1}
                   </span>
                   {s.title}
@@ -74,13 +76,14 @@ export default function Tour() {
                       {s.note}
                     </p>
                   ) : null}
-                  <Button variant={i ? "secondary" : "primary"} className={`w-full px-3! ${i ? "bg-surface!" : ""}`} aria-describedby={s.note ? "starts-over" : undefined} onClick={s.go}>
+                  <Button variant={i ? "secondary" : "primary"} className={`w-full px-3! `} aria-describedby={s.note ? "starts-over" : undefined} onClick={s.go}>
                     {s.action}
                   </Button>
                 </div>
               </li>
             ))}
           </ol>
+          <MoveClock />
           <section className="flex flex-col gap-3 rounded-card bg-gold-soft p-5 wide:flex-row wide:items-center wide:justify-between">
             <div>
               <h2 className="text-lg">Have a second phone?</h2>

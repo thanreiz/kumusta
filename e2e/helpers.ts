@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Fails the test on any console error or warning. */
 export function watchConsole(page: Page) {
@@ -11,6 +11,13 @@ export function watchConsole(page: Page) {
 export async function start(page: Page, path = "/") {
   await page.goto(path);
   await begin(page);
+}
+
+/** Opens a row in My notes, unless it is open, and presses one of its buttons. */
+export async function inNote(note: Locator, name: string) {
+  const row = note.getByRole("heading").getByRole("button");
+  if ((await row.getAttribute("aria-expanded")) !== "true") await row.click();
+  await note.getByRole("button", { name, exact: true }).click();
 }
 
 /** Opener, consent and the two setup questions. */
