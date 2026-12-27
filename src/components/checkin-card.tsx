@@ -15,7 +15,7 @@ import { words } from "./week-strip";
 
 const taps: Tap[] = ["good", "okay", "hard"];
 const tile = "flex flex-col items-center gap-1.5 rounded-2xl pt-2.5 pb-2 font-semibold";
-const textButton = "inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-field font-medium hover:underline hover:underline-offset-4";
+const textButton = "inline-flex min-h-11 min-w-11 items-center gap-1 rounded-field font-medium hover:underline hover:underline-offset-4";
 
 /** A dot leaves the chosen face and lands on today's place in the week, which then shows the face. */
 function fly(card: HTMLElement) {
@@ -113,7 +113,19 @@ export function CheckinCard({ event, saved, onSaved, onSkipped, onDone, children
             <button type="button" className={`${textButton} shrink-0 justify-center px-2 text-accent`} onClick={onDone}>
               Done
             </button>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              aria-label={anytime ? "Close" : "Skip this check-in"}
+              className={`${textButton} shrink-0 justify-center px-2 text-muted`}
+              onClick={() => {
+                update((s) => (anytime ? closeAnytime : skipEvent)(s, event.id, line));
+                onSkipped(anytime ? "" : "Okay, skipped.");
+              }}
+            >
+              {anytime ? "Close" : "Skip"}
+            </button>
+          )}
         </div>
         {saved ? (
           <Heading key="saved" as="h2" className="mt-1 mb-2 text-[1.625rem] leading-8!">
@@ -176,31 +188,19 @@ export function CheckinCard({ event, saved, onSaved, onSkipped, onDone, children
               </p>
             </div>
           ) : null}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+          <div className="mt-0.5 -mb-2 flex flex-wrap items-center justify-between gap-x-2">
             {open ? (
               <span />
             ) : (
-              <button type="button" className={`${textButton} text-accent`} onClick={() => setOpen(true)}>
-                <Icon name="edit" className="size-5" />
+              <button type="button" className={`${textButton} text-sm text-accent`} onClick={() => setOpen(true)}>
+                <Icon name="edit" className="size-4.5" />
                 Add a line
               </button>
             )}
-            <button
-              type="button"
-              aria-label={anytime ? "Close" : "Skip this check-in"}
-              className={`${textButton} justify-end text-muted`}
-              onClick={() => {
-                update((s) => (anytime ? closeAnytime : skipEvent)(s, event.id, line));
-                onSkipped(anytime ? "" : "Okay, skipped.");
-              }}
-            >
-              {anytime ? "Close" : "Skip"}
-            </button>
-          </div>
           {anytime ? null : (
             <button
               type="button"
-              className={`${textButton} -mb-2 text-sm text-muted`}
+              className={`${textButton} text-[0.8125rem] text-muted`}
               onClick={() => {
                 update((s) => muteEvent(s, event.id, line));
                 onSkipped("Okay, I won't bring this up again. You can undo it in My notes.");
@@ -210,6 +210,7 @@ export function CheckinCard({ event, saved, onSaved, onSkipped, onDone, children
               Don&apos;t bring this up again
             </button>
           )}
+          </div>
         </>
       )}
     </section>

@@ -106,7 +106,7 @@ export default function Home() {
             </Heading>
             <p className="text-sm leading-5 font-medium max-wide:order-2 wide:text-xs wide:leading-4">{shortDate(state.now)}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 max-wide:order-4 max-wide:col-span-3 max-wide:-mb-2 max-wide:justify-center max-wide:empty:hidden wide:contents">
+          <div className="flex flex-wrap items-center gap-x-3 max-wide:order-4 max-wide:col-span-3 max-wide:relative max-wide:z-10 max-wide:-mb-2 max-wide:has-[p:empty]:-mt-1 max-wide:has-[p:empty]:-mb-6 max-wide:justify-center max-wide:empty:hidden wide:contents">
             <DoctorLink />
           </div>
         </div>
