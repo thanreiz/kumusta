@@ -2,20 +2,23 @@ import type { ComponentProps, ReactNode } from "react";
 import { Heading } from "./focus";
 import { Icon, type IconName } from "./icon";
 
-type Variant = "primary" | "secondary" | "choice" | "quiet" | "danger";
+type Variant = "primary" | "secondary" | "choice" | "quiet" | "danger" | "light" | "ghost";
 
 const variants: Record<Variant, string> = {
   primary: "justify-center bg-accent text-on-accent hover:bg-accent-strong",
-  secondary: "justify-center border-[1.5px] border-accent bg-surface text-accent hover:bg-accent-soft",
+  secondary: "justify-center bg-accent-soft text-accent-strong hover:bg-line",
   /** One of several answers to a question. */
   choice: "w-full border-[1.5px] border-field bg-surface text-left text-ink hover:border-accent-strong hover:bg-accent-soft",
   quiet: "justify-center font-normal! text-muted underline underline-offset-4 hover:text-ink",
+  /** On a green screen: the main button, then a text button under it. */
+  light: "justify-center bg-surface text-accent hover:bg-accent-soft",
+  ghost: "justify-center font-medium! text-on-deep underline underline-offset-4",
   danger: "justify-center bg-danger text-on-accent",
 };
 
 /** The look of a button, also for links that act like one. */
 export const buttonClass = (variant: Variant = "primary") =>
-  `inline-flex min-h-11 min-w-11 items-center gap-2 rounded-btn px-5 py-2 font-semibold transition active:scale-98 ${variants[variant]}`;
+  `inline-flex min-h-12 min-w-11 items-center gap-2 rounded-btn px-6 py-2.5 font-semibold transition duration-150 ease-out active:scale-96 ${variants[variant]}`;
 
 export function Button({ variant = "primary", className = "", ...props }: ComponentProps<"button"> & { variant?: Variant }) {
   return <button type="button" className={`${buttonClass(variant)} disabled:bg-line disabled:text-muted ${className}`} {...props} />;
@@ -23,12 +26,11 @@ export function Button({ variant = "primary", className = "", ...props }: Compon
 
 /** Text fields. 16 px text, so phones do not zoom in. */
 export const fieldClass =
-  "block w-full rounded-field border-[1.5px] border-field bg-surface p-3 text-base hover:border-accent-strong focus-visible:border-accent-strong focus-visible:outline-offset-0";
+  "block w-full rounded-field border-[1.5px] border-field bg-surface p-3 text-base hover:border-accent-strong focus-visible:border-accent-strong focus-visible:outline-offset-[-2px]";
 
-// A shadow or an edge, never both.
 const tones = {
-  plain: "bg-surface shadow-soft",
-  marked: "bg-parol-soft",
+  plain: "bg-card",
+  marked: "bg-gold-soft",
   notice: "bg-accent-soft",
   dashed: "border border-dashed border-field",
 };
@@ -51,10 +53,11 @@ export function IconHeading({ icon, className = "text-lg", children, ...props }:
   );
 }
 
-export function Screen({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
+/** `still` is for the safety screen, which never animates. */
+export function Screen({ title, intro, still, children }: { title: string; intro?: ReactNode; still?: boolean; children: ReactNode }) {
   return (
-    <main className="@container/screen mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
-      <header>
+    <main data-still={still || undefined} className="slides @container/screen mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 px-5 py-6">
+      <header className="mb-2">
         <Heading step={title} className="text-2xl">
           {title}
         </Heading>
@@ -80,7 +83,7 @@ export function HotlineNumbers() {
         <a
           key={h.tel}
           href={`tel:${h.tel}`}
-          className="flex min-h-14 items-center justify-between rounded-btn bg-danger px-4 text-on-accent"
+          className="flex min-h-15 items-center justify-between rounded-card bg-danger px-4.5 text-on-accent"
         >
           <span className="flex items-center gap-2.5 text-xl font-semibold">
             <Icon name="phone" />

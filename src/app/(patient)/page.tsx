@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useContext, useState } from "react";
-import { Logo, Parol } from "@/components/art";
+import { Logo, HandsBadge } from "@/components/art";
 import { CheckinCard } from "@/components/checkin-card";
 import { DemoNext } from "@/components/demo-next";
 import { DoctorLink } from "@/components/doctor-link";
@@ -48,7 +48,7 @@ export default function Home() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <header className="bg-night text-on-night">
+      <header className="bg-deep text-on-deep">
         <div className={topRow}>
           <Heading className={logoText}>
             <Logo />
@@ -97,7 +97,7 @@ export default function Home() {
               className="flex flex-col items-center gap-3 text-center transition duration-500 starting:translate-y-2 starting:opacity-0"
             >
               {/* It smiles only when the answer was good. */}
-              <Parol look={saved === "good" ? "content" : "blank"} className="w-36 max-w-full" />
+              <HandsBadge />
               <Heading as="h2" className="text-2xl">
                 Saved.
               </Heading>
@@ -118,7 +118,7 @@ export default function Home() {
             </section>
           ) : skippedToday.length && !due ? (
             <section aria-label="End of day" className="flex flex-col items-center gap-3">
-              <Parol className="w-24" />
+              <HandsBadge />
               <h2 className="text-center text-xl">Before the day ends, want to go back to any of these?</h2>
               <div className="mt-1 flex w-full max-w-md flex-col gap-2">
                 {skippedToday.map((e) => (
@@ -155,7 +155,7 @@ export default function Home() {
             />
           ) : (
             <section aria-label="No question for now" className="flex flex-col items-center gap-3 text-center">
-              <Parol look={heavy ? "blank" : "awake"} className="w-36 max-w-full" />
+              <HandsBadge />
               <h2 className="text-2xl">Nothing to ask right now. I&apos;m here.</h2>
               {next ? (
                 <p className="max-w-[34ch] text-muted">

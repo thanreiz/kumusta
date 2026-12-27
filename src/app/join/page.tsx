@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Parol } from "@/components/art";
+import { HandsBadge } from "@/components/art";
 import { BAD_INVITE } from "@/components/doctor-link";
 import { HotlineBanner } from "@/components/hotline";
 import { Icon } from "@/components/icon";
@@ -96,7 +96,7 @@ export default function Join() {
           </>
         ) : (
           <Card label="Invitation">
-            <Parol className="mx-auto mb-3 w-28" />
+            <HandsBadge />
             <p className="text-center text-lg">
               {reply.doctor} invited you to Kumusta, to share check-ins before your consult. {reply.doctor} only sees what you approve.
             </p>

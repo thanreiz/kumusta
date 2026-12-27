@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectFits, start, watchConsole } from "./helpers";
 
-// specs/lantern-look.md
+// specs/care-look.md
 
 const week = (page: Page) => page.getByRole("list", { name: "This week" }).getByRole("listitem");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -12,7 +12,7 @@ async function expectHotline(page: Page) {
   await expect(hotline(page)).toBeInViewport({ ratio: 1 });
 }
 
-test("the string leaves out quiet days and shows today's answer", async ({ page }) => {
+test("the day strip leaves out quiet days and shows today's answer", async ({ page }) => {
   await start(page);
   await expect(week(page).last()).toContainText("no check-in");
   await expect(week(page).filter({ hasText: "no check-in" })).toHaveCount(1);
@@ -134,16 +134,16 @@ test("the leave dialog has the focus ring for light areas", async ({ page }) => 
   await page.evaluate(() => {
     const dialog = document.createElement("dialog");
     dialog.innerHTML = "<button>Probe</button>";
-    document.querySelector("header.bg-night")!.append(dialog);
+    document.querySelector("header.bg-deep")!.append(dialog);
     dialog.showModal();
   });
   await page.keyboard.press("Tab");
   const probe = page.getByRole("button", { name: "Probe" });
   await probe.focus();
-  expect(await probe.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(21, 79, 75)");
+  expect(await probe.evaluate((el) => getComputedStyle(el).outlineColor)).toBe("rgb(39, 88, 67)");
 });
 
-test("the lantern does not smile after a hard answer", async ({ page }) => {
+test("nothing smiles after a hard answer", async ({ page }) => {
   await start(page);
   const quiet = page.getByRole("region", { name: "No question for now" });
   const answer = async (word: string) => {
@@ -167,22 +167,59 @@ test("setup: a focused button scrolls in clear of the hotline", async ({ page })
   await expect.poll(padding).toBeGreaterThanOrEqual(bar.height);
 });
 
-test("doctor: the lanterns stay on one string at every width", async ({ page }) => {
+test("doctor: the latest days stay in one row at every width", async ({ page }) => {
   await start(page);
   await page.goto("/notes");
   await page.getByRole("button", { name: /jump to the evening before/ }).click();
   await button(page, "Approve and show my doctor").click();
   await expect(page.getByText(/Sent to (your doctor|Dr\. Lim)/).first()).toBeVisible();
   await page.goto("/doctor");
-  const hung = page.getByRole("list", { name: "Latest check-ins, jump to one" }).getByRole("listitem");
-  for (const [width, count] of [[360, 6], [900, 6], [1024, 6], [1280, 10]]) {
+  const days = page.getByRole("list", { name: "Latest check-ins, jump to one" }).getByRole("listitem");
+  for (const width of [360, 900, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect(hung).toHaveCount(count);
-    const tops = await hung.evaluateAll((items) => items.map((li) => li.getBoundingClientRect().top));
+    await expect(days.first()).toBeVisible();
+    const tops = await days.evaluateAll((items) => items.map((li) => li.getBoundingClientRect().top));
+    expect(tops.length).toBeGreaterThanOrEqual(6);
     expect(new Set(tops).size, `one row at ${width}`).toBe(1);
-    // The string is lowest in the middle, so the two ends hang equally high.
-    const drops = await hung.evaluateAll((items) => items.map((li) => parseFloat(getComputedStyle(li).paddingTop)));
-    expect(Math.abs(drops[0] - drops.at(-1)!), `ends at ${width}`).toBeLessThan(0.5);
-    expect(drops[Math.floor(count / 2)]).toBeGreaterThan(drops[0]);
+    await expectFits(page);
+  }
+});
+
+const running = (page: Page) =>
+  page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && !(a.effect as KeyframeEffect).pseudoElement).length);
+
+test("the safety screen never animates", async ({ page }) => {
+  await start(page);
+  await button(page, "Add a line").click();
+  await page.getByRole("textbox").fill("hindi ko na kaya");
+  await button(page, "Hard").click();
+  await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^1553/ })).toBeInViewport({ ratio: 1 });
+  expect(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test("with reduced motion nothing runs and every screen is complete", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(button(page, "Start")).toBeVisible();
+  expect(await running(page)).toBe(0);
+  await start(page);
+  for (const path of ["/", "/notes", "/ai-view", "/learned", "/phq", "/demo", "/doctor"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading").first()).toBeVisible();
+    expect(await running(page), path).toBe(0);
+    const faded = await page.locator("main").first().evaluate((el) => [...el.querySelectorAll("*")].filter((x) => getComputedStyle(x).opacity === "0" && x.getClientRects().length).length);
+    expect(faded, path).toBe(0);
+  }
+});
+
+test("nothing scrolls sideways while cards slide in", async ({ page }) => {
+  await start(page);
+  for (const name of ["My notes", "AI view", "Learned", "Check-in"]) {
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
+    for (let i = 0; i < 4; i++) {
+      await expectFits(page);
+      await page.waitForTimeout(80);
+    }
   }
 });

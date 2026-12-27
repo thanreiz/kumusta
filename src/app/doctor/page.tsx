@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Parol } from "@/components/art";
+import { HandsBadge } from "@/components/art";
 import { Approved } from "@/components/doctor/approved";
 import { Confirm, Finished } from "@/components/doctor/finish";
 import { Header } from "@/components/doctor/header";
@@ -20,7 +20,7 @@ const Page = ({ approval, nested, changed }: { approval: Approval | null; nested
     <Approved approval={approval} nested={nested} />
   ) : (
     <section aria-label="Waiting" className="flex flex-col items-center gap-3 py-12 text-center">
-      <Parol />
+      <HandsBadge />
       <h2 className="text-xl">{changed ? `${PATIENT} changed the notes. Waiting for a new OK.` : "Waiting for the patient"}</h2>
       <p className="max-w-[34ch] text-muted">Nothing is shown until the patient reviews their notes and approves them.</p>
     </section>
@@ -61,7 +61,7 @@ function Detail({ care, state }: { care: Care; state: AppState }) {
     ) : (
       <Card label="No patient yet">
         <div className="flex flex-col items-center gap-3 py-8 text-center">
-          <Parol className="w-32" />
+          <HandsBadge />
           <p>No patient yet. Invite your patient to connect.</p>
           <InviteForm />
         </div>

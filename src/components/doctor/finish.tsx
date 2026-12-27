@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Logo, Parol } from "@/components/art";
+import { Logo, HandsBadge } from "@/components/art";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
 import { logoText, topRow } from "@/components/nav";
@@ -56,13 +56,13 @@ export function Finished() {
   const [problem, setProblem] = useState("");
   return (
     <>
-      <header className={`bg-night text-on-night ${topRow}`}>
+      <header className={`bg-deep text-on-deep ${topRow}`}>
         <Link href="/demo" aria-label="Kumusta demo" className={`min-h-11 rounded-field ${logoText}`}>
           <Logo />
         </Link>
       </header>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
-        <Parol className="w-32" />
+        <HandsBadge />
         <Heading className="text-2xl">Consult finished.</Heading>
         <p className="text-muted">
           {PATIENT}&apos;s shared notes are deleted. {PATIENT} keeps every check-in.

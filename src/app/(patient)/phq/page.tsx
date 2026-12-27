@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Parol } from "@/components/art";
+import { HandsBadge } from "@/components/art";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
 import { Button, Screen, buttonClass } from "@/components/ui";
@@ -35,7 +35,7 @@ export default function Phq() {
         {announce}
         <Screen title="Thank you">
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-            <Parol className="w-36" />
+            <HandsBadge />
             <p>Saved. Your doctor sees it once you approve your notes.</p>
             <Link href="/" className={buttonClass("primary")}>
               Back to check-in

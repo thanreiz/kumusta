@@ -6,12 +6,12 @@ import { formatWhen } from "@/lib/time";
 
 const box = "flex flex-wrap items-center justify-between gap-3";
 const title = "text-xl wide:text-2xl print:text-xl";
-const small = "mt-1 text-sm text-on-night-muted print:text-muted";
+const small = "mt-1 text-sm text-on-deep-muted print:text-muted";
 
 /** The dark band at the top of a doctor or staff page. It reaches the edges of the shell's main element. */
 export function Band({ children, nested }: { children: ReactNode; nested?: boolean }) {
   // First, also when a notice comes before it in the page.
-  return <header className={`${nested ? "" : "order-first"} -mx-4 bg-night px-4 py-3 text-on-night wide:-mx-8 wide:px-8 wide:py-6 print:m-0 print:bg-transparent print:p-0 print:text-ink ${box}`}>{children}</header>;
+  return <header className={`${nested ? "" : "order-first"} -mx-4 bg-deep px-4 py-3 text-on-deep wide:-mx-8 wide:px-8 wide:py-6 print:m-0 print:bg-transparent print:p-0 print:text-ink ${box}`}>{children}</header>;
 }
 
 export function StaffHeader() {

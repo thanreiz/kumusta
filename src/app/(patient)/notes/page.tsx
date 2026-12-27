@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { MoodFace, Parol } from "@/components/art";
+import { MoodFace, HandsBadge } from "@/components/art";
 import { DemoNext } from "@/components/demo-next";
 import { Heading, focusOn } from "@/components/focus";
 import { Icon } from "@/components/icon";
@@ -41,7 +41,7 @@ function Sent({ count, pending, waiting, onBack }: { count: number; pending: boo
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-        <Parol className="w-32" />
+        <HandsBadge />
         <Heading step={waiting ? "waiting" : pending ? "sending" : "sent"} className="text-2xl">
           {waiting ? "Not sent yet." : pending ? "Sending…" : `Sent to ${DOCTOR}.`}
         </Heading>

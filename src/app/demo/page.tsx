@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Parol } from "@/components/art";
+import { HandsBadge } from "@/components/art";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
 import { BrandBar } from "@/components/nav";
@@ -46,10 +46,10 @@ export default function Demo() {
     <>
       <BrandBar />
       <main className="flex flex-1 flex-col">
-        <div className="bg-night px-4 pt-2 pb-8 text-center text-on-night wide:pb-12">
-          <Parol look="awake" night className="mx-auto w-28 wide:w-36" />
+        <div className="bg-deep px-4 pt-2 pb-8 text-center text-on-deep wide:pb-12">
+          <HandsBadge />
           <Heading className="mx-auto mt-4 max-w-[12ch] text-3xl wide:max-w-none wide:text-4xl">More than “I’m okay”.</Heading>
-          <p className="mx-auto mt-3 max-w-[34ch] text-lg text-on-night-muted">One tap about your day. One page for your doctor, approved by you.</p>
+          <p className="mx-auto mt-3 max-w-[34ch] text-lg text-on-deep-muted">One tap about your day. One page for your doctor, approved by you.</p>
         </div>
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 wide:py-10">
           <ol className="grid gap-4 wide:grid-cols-3">
@@ -73,7 +73,7 @@ export default function Demo() {
               </li>
             ))}
           </ol>
-          <section className="flex flex-col gap-3 rounded-card bg-parol-soft p-4 wide:flex-row wide:items-center wide:justify-between wide:p-5">
+          <section className="flex flex-col gap-3 rounded-card bg-gold-soft p-4 wide:flex-row wide:items-center wide:justify-between wide:p-5">
             <div>
               <h2 className="text-lg">Have a second phone?</h2>
               <p className="mt-1">Invite Ana from the doctor page and scan the code. The approved notes appear live.</p>

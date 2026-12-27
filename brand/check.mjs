@@ -32,12 +32,11 @@ const need = (min, list) => list.split(",").forEach((pair) => {
   console.log(`${r.toFixed(2).padStart(6)}  (needs ${min})  ${a} on ${b}`);
   if (r < min) problems.push(`contrast ${r.toFixed(2)} < ${min}: ${a} on ${b}`);
 });
-need(4.5, `ink on bg, ink on surface, ink on accent-soft, ink on parol-soft, ink on danger-soft, ink on good, ink on okay, ink on hard,
-  muted on bg, muted on surface, muted on line, muted on parol-soft, accent on bg, accent on surface, accent on accent-soft, on-accent on accent, on-accent on accent-strong,
-  on-night on night, on-night on night-raised, on-night-muted on night, on-night-muted on night-raised, danger on danger-soft, danger on surface, danger on bg`);
-need(3, `field on bg, field on surface, accent on bg, focus on bg, focus on surface, focus on accent-soft, focus-night on night, focus-night on night-raised, ring-night on night, parol on night, parol-deep on night, danger on surface, good on night, okay on night, hard on night`);
+need(4.5, `ink on bg, ink on surface, ink on accent-soft, ink on gold-soft, ink on danger-soft, ink on good, ink on okay, ink on hard,
+  muted on bg, muted on surface, muted on line, muted on gold-soft, accent on bg, accent on surface, accent on accent-soft, on-accent on accent, on-accent on accent-strong,
+  on-deep on deep, on-deep on deep-raised, on-deep-muted on deep, on-deep-muted on deep-raised, danger on danger-soft, danger on surface, danger on bg, ink on card, muted on card, accent on card, danger on card, ink on gold-soft, accent on gold-soft`);
+need(3, `field on bg, field on surface, accent on bg, focus on bg, focus on surface, focus on accent-soft, focus-deep on deep, focus-deep on deep-raised, ring-deep on deep, field on card, focus on card, danger on surface`);
 
 if (problems.length) { console.error("\n" + problems.join("\n")); process.exit(1); }
-// The logo is exempt from contrast rules, but say so each time instead of hiding it.
-console.log("Exception, logo only: parol (2.0) and parol-deep (2.69) on white are below 3.");
+// Gold is only for thin decorative lines and the logo, so it has no pair here.
 console.log("\nTokens only, contrast fine.");

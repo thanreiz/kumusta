@@ -17,7 +17,7 @@ function status({ session, reply, ended, stale }: Care, local: AppState) {
 
 const item = "flex min-h-11 items-center gap-2.5 rounded-field px-2.5 text-sm";
 /** The pill behind the current page is for the sidebar. The phone row is too small for it. */
-const look = (on: boolean) => (on ? "text-on-night wide:bg-night-raised" : "text-on-night-muted hover:bg-night-raised hover:text-on-night");
+const look = (on: boolean) => (on ? "text-on-deep wide:bg-deep-raised" : "text-on-deep-muted hover:bg-deep-raised hover:text-on-deep");
 
 /** The workspace around the doctor and staff pages: a dark sidebar, or one row on a phone. */
 export function Shell({ current, care, state, children }: { current: "patient" | "staff"; care: Care; state: AppState; children: ReactNode }) {
@@ -25,9 +25,9 @@ export function Shell({ current, care, state, children }: { current: "patient" |
   const logged = alerts.length + requests.length;
   return (
     <div className="flex flex-1 flex-col wide:flex-row print:block">
-      <aside className="no-print flex shrink-0 items-center gap-1 bg-night px-4 pt-2 text-on-night wide:sticky wide:top-0 wide:h-dvh wide:w-54 wide:flex-col wide:items-stretch wide:gap-6 wide:px-3 wide:py-5">
+      <aside className="no-print flex shrink-0 items-center gap-1 bg-deep px-4 pt-2 text-on-deep wide:sticky wide:top-0 wide:h-dvh wide:w-54 wide:flex-col wide:items-stretch wide:gap-6 wide:px-3 wide:py-5">
         {/* On a phone only the mark shows. The name stays for screen readers. */}
-        <Link href="/demo" aria-label="Kumusta demo" className="flex min-h-11 min-w-11 items-center gap-2 rounded-field font-heading text-[0px] leading-none font-extrabold tracking-[-0.02em] wide:px-2 wide:text-xl">
+        <Link href="/demo" aria-label="Kumusta demo" className="flex min-h-11 min-w-11 items-center gap-2 rounded-field text-[0px] leading-none font-semibold tracking-[-0.015em] wide:px-2 wide:text-xl">
           <Logo />
         </Link>
         <nav aria-label="Patients" className="flex min-w-0 flex-1 items-center gap-1 wide:flex-none wide:flex-col wide:items-stretch">
@@ -45,8 +45,8 @@ export function Shell({ current, care, state, children }: { current: "patient" |
             Staff log{logged ? ` (${logged})` : ""}
           </Link>
         </nav>
-        <p className="hidden text-xs leading-snug text-on-night-muted wide:mt-auto wide:block wide:px-2.5">
-          <span className="block font-semibold text-on-night">{DOCTOR}</span>
+        <p className="hidden text-xs leading-snug text-on-deep-muted wide:mt-auto wide:block wide:px-2.5">
+          <span className="block font-semibold text-on-deep">{DOCTOR}</span>
           Demo data
         </p>
       </aside>

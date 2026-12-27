@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { MoodFace } from "@/components/art";
 import { Button, IconHeading } from "@/components/ui";
-import { Garland } from "@/components/garland";
+import { DayStrip } from "@/components/day-strip";
 import { Icon } from "@/components/icon";
 import { words } from "@/components/week-strip";
 import { Confirm } from "./finish";
@@ -28,8 +28,8 @@ const Source = ({ e }: { e: Shared }) => (
 );
 
 const ownWords = "In the patient's own words";
-const HUNG = 10;
-const HUNG_NARROW = 6;
+const SHOWN = 10;
+const SHOWN_NARROW = 6;
 /** A card in the side column from 900 px. On a phone and on paper it is only a section. */
 const card = "wide:rounded-card wide:bg-surface wide:p-5 wide:shadow-soft print:rounded-none print:bg-transparent print:p-0 print:shadow-none";
 
@@ -61,7 +61,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
         action={
           <button
             type="button"
-            className="no-print inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn border-[1.5px] border-ring-night font-semibold hover:bg-night-raised max-wide:hidden wide:px-5"
+            className="no-print inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn border-[1.5px] border-ring-deep font-semibold hover:bg-deep-raised max-wide:hidden wide:px-5"
             onClick={() => window.print()}
           >
             <Icon name="print" className="size-5" />
@@ -83,10 +83,10 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
               <li
                 key={s.text}
                 className={`flex gap-3 pt-4 pb-2 print:border-line print:bg-transparent print:p-0 print:py-2 ${
-                  i ? "border-line not-first:not-nth-2:border-t" : "rounded-card bg-parol-soft px-4"
+                  i ? "border-line not-first:not-nth-2:border-t" : "rounded-card bg-gold-soft px-4"
                 }`}
               >
-                <span aria-hidden="true" className="w-5 shrink-0 font-heading text-xl leading-tight font-extrabold text-accent print:text-base">
+                <span aria-hidden="true" className="w-5 shrink-0 text-xl leading-tight font-semibold text-accent print:text-base">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -128,7 +128,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
                     <dt className="text-sm text-muted">
                       {i ? "Before" : "Latest"}, {formatDay(x.at).replace(/^\w+, /, "")}
                     </dt>
-                    <dd className="font-heading text-3xl font-extrabold wide:text-4xl print:text-base">
+                    <dd className="text-3xl font-semibold wide:text-4xl print:text-base">
                       {x.total} <span className="font-sans text-sm font-normal text-muted">of {x.form * 3}</span>
                     </dd>
                   </div>
@@ -151,28 +151,28 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
         {byTime.length ? (
           <section
             aria-label="Shared check-ins"
-            className={`@container/hung min-w-0 overflow-hidden print:[container-type:normal] rounded-card bg-surface shadow-soft wide:col-start-1 print:rounded-none print:shadow-none ${long ? "" : "print:col-start-2"} ${marked.length ? "" : "print:hidden"}`}
+            className={`@container/days min-w-0 overflow-hidden print:[container-type:normal] rounded-card bg-surface shadow-soft wide:col-start-1 print:rounded-none print:shadow-none ${long ? "" : "print:col-start-2"} ${marked.length ? "" : "print:hidden"}`}
           >
-            <div className="bg-night text-on-night print:bg-transparent print:text-ink">
+            <div className="bg-deep text-on-deep print:bg-transparent print:text-ink">
               <h2 className="px-4 pt-4 pb-3 text-xl wide:px-6 print:p-0 print:text-sm">Shared check-ins</h2>
               {marked.length < byTime.length ? (
                 <p className="hidden text-muted print:block">{`${marked.length} of ${byTime.length} are listed on paper: what the patient marked, and where tap and words differ.`}</p>
               ) : null}
-              {byTime.length > HUNG_NARROW ? (
-                <p className={`no-print -mt-2 px-4 pb-3 text-sm text-on-night-muted wide:px-6 ${byTime.length > HUNG ? "" : "@min-[28.5rem]/hung:hidden"}`}>
-                  The latest <span className="@min-[28.5rem]/hung:hidden">{HUNG_NARROW}</span>
-                  <span className="@max-[28.5rem]/hung:hidden">{HUNG}</span> hang here. All {byTime.length} are below.
+              {byTime.length > SHOWN_NARROW ? (
+                <p className={`no-print -mt-2 px-4 pb-3 text-sm text-on-deep-muted wide:px-6 ${byTime.length > SHOWN ? "" : "@min-[28.5rem]/days:hidden"}`}>
+                  The latest <span className="@min-[28.5rem]/days:hidden">{SHOWN_NARROW}</span>
+                  <span className="@max-[28.5rem]/days:hidden">{SHOWN}</span> are here. All {byTime.length} are below.
                 </p>
               ) : null}
-              <Garland
+              <DayStrip
                 label="Latest check-ins, jump to one"
-                narrow={HUNG_NARROW}
-                items={byTime.slice(-HUNG).map((e) => ({
+                narrow={SHOWN_NARROW}
+                items={byTime.slice(-SHOWN).map((e) => ({
                   key: e.id,
                   href: `#shared-${e.id}`,
-                  art: <MoodFace tap={e.tap} className="mb-1 size-7 wide:size-9" />,
-                  top: formatDay(e.at).replace(/, \w+/, ""),
-                  word: words[e.tap],
+                  tap: e.tap,
+                  date: formatDay(e.at).match(/\d+/)![0],
+                  name: formatDay(e.at).slice(0, 3),
                   label: `${formatDay(e.at)}, ${e.title}, ${words[e.tap]}`,
                 }))}
               />
@@ -184,7 +184,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
                   <li
                     key={e.id}
                     id={`shared-${e.id}`}
-                    className={`flex scroll-mt-4 gap-3 border-line py-3 not-first:border-t target:bg-parol-soft print:border-0 print:bg-transparent print:py-1 ${tags.length ? "" : "print:hidden"}`}
+                    className={`flex scroll-mt-4 gap-3 border-line py-3 not-first:border-t target:bg-gold-soft print:border-0 print:bg-transparent print:py-1 ${tags.length ? "" : "print:hidden"}`}
                   >
                     <span className="flex w-13 shrink-0 flex-col items-center text-xs font-semibold print:w-10">
                       <MoodFace tap={e.tap} className="size-9 print:size-6" />
@@ -196,7 +196,7 @@ export function Approved({ approval, nested }: { approval: Approval; nested?: bo
                         {formatDay(e.at)}, {e.title}
                       </p>
                       {tags.map((tag) => (
-                        <p key={tag} className="mt-1 mr-2 inline-block rounded-field bg-parol-soft px-2 text-sm print:mt-0 print:inline print:bg-transparent print:p-0 print:text-xs print:font-semibold">
+                        <p key={tag} className="mt-1 mr-2 inline-block rounded-field bg-gold-soft px-2 text-sm print:mt-0 print:inline print:bg-transparent print:p-0 print:text-xs print:font-semibold">
                           {tag}
                         </p>
                       ))}

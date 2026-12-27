@@ -43,10 +43,10 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
 
   return (
     <div ref={top}>
-      <Screen title="I'm here. You are not alone." intro="It sounds like you are carrying something heavy. You can talk to someone now.">
+      <Screen still title="I'm here. You are not alone." intro="It sounds like you are carrying something heavy. You can talk to someone now.">
         <HotlineNumbers />
         {crisis.tier === "serious" ? (
-          <p className="rounded-btn border border-danger-line bg-danger-soft p-3">
+          <p className="rounded-card border border-danger-line bg-danger-soft p-3">
             As I said at the start, this also goes to the clinic staff log. (This is only a demo: nobody is really contacted, so please call the hotline.)
           </p>
         ) : null}

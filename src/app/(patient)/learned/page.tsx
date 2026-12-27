@@ -63,7 +63,7 @@ export default function Learned() {
     <Screen title="What Kumusta learned" intro="Only you see this. Not your doctor, not the AI.">
       <Card label="If I don't hear from you">
         <fieldset>
-          <legend className="mb-1 font-heading text-lg font-extrabold tracking-[-0.02em]">If I don&apos;t hear from you</legend>
+          <legend className="mb-1 text-lg font-semibold tracking-[-0.015em]">If I don&apos;t hear from you</legend>
           {(
             [
               ["nothing", "Nothing, that's okay"],

@@ -7,7 +7,7 @@ import { PENDING_KEY } from "@/lib/session-types";
 import { update, useAppState, useStored } from "@/lib/store";
 import { clearDeletion, useDeletion } from "@/lib/sync";
 import { useTop } from "@/lib/use-top";
-import { Parol } from "./art";
+import { HandsBadge } from "./art";
 import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
 import { HotlineBanner } from "./hotline";
@@ -32,7 +32,7 @@ function Opener({ onStart }: { onStart: () => void }) {
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <Parol look="awake" className="w-44 max-w-full" />
+          <HandsBadge />
           <Heading className="text-[length:min(3rem,17vw)]">Kumusta?</Heading>
           <p className="text-lg text-muted">One tap about your day. You decide what your doctor sees.</p>
         </div>

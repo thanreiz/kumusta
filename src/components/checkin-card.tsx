@@ -7,7 +7,7 @@ import type { Tap } from "@/lib/state";
 import { update } from "@/lib/store";
 import { muteEvent } from "@/lib/topics";
 import { formatWhen } from "@/lib/time";
-import { StarFace } from "./art";
+import { MoodFace } from "./art";
 import { Heading } from "./focus";
 import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
@@ -18,7 +18,7 @@ const taps: Tap[] = ["good", "okay", "hard"];
 type Props = { event: CalEvent; onSaved: (tap: Tap) => void; onSkipped: (message: string) => void };
 
 /**
- * One question and three lanterns. The lanterns are the action, so there is no main button.
+ * One question and three faces. The faces are the action, so there is no main button.
  * A check-in the patient started has no event: it can only be answered or closed.
  */
 export function CheckinCard({ event, onSaved, onSkipped }: Props) {
@@ -68,13 +68,13 @@ export function CheckinCard({ event, onSaved, onSkipped }: Props) {
           <button
             key={tap}
             type="button"
-            className="flex flex-col items-center gap-1 rounded-card pb-2 font-heading text-lg leading-tight font-extrabold transition-transform duration-250 ease-out hover:-translate-y-1 active:scale-96 wide:text-xl"
+            className="flex flex-col items-center gap-1 rounded-card pb-2 text-lg leading-tight font-semibold transition-transform duration-250 ease-out hover:-translate-y-1 active:scale-96 wide:text-xl"
             onClick={() => {
               update((s) => saveCheckin(s, event.id, tap, line));
               onSaved(tap);
             }}
           >
-            <StarFace tap={tap} className={`w-full ${open ? "max-w-20 wide:max-w-28" : "max-w-31 wide:max-w-40"}`} />
+            <MoodFace tap={tap} className={`w-full ${open ? "max-w-20 wide:max-w-28" : "max-w-31 wide:max-w-40"}`} />
             {words[tap]}
           </button>
         ))}
