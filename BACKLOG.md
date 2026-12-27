@@ -36,6 +36,15 @@
 - nice-to-have: on a phone, the hotline, the menu and "Approve and send" cover about 150 of 740 px while scrolling My notes.
 - nice-to-have: inbox and join still have the old look.
 
+## Review before the release of 2026-12-28
+- should-fix: the short check shows no hotline until something risky was heard. Ethan asked for the hotline bar only on the check-in, so this needs a decision.
+- nice-to-have: after the short check, the browser's own Back button returns to it.
+- nice-to-have: a check-in Ana starts herself asks "How are you right now?" and then says "Your day was good."
+- nice-to-have: on paper, a check-in tapped "hard" with ordinary words is only counted, not listed.
+- nice-to-have: the PHQ line in the doctor's summary shows its dates only when opened.
+- nice-to-have: the summary also counts "I wasn't alone" as being alone.
+- nice-to-have: notes opened after a session ended do not print.
+
 ## Roadmap
 - Voice notes in "Anything else you want Dr. Lim to know?": the patient records instead of typing, and gets the text and a short summary to edit before anything is shared. To settle first:
   - Where the voice is turned into text. A recording cannot have names replaced, so on the device is best; a service needs its own consent and no stored audio.
