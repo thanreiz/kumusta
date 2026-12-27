@@ -47,6 +47,12 @@ export async function settled(page: Page) {
 export async function yesDelete(page: Page) {
   const yes = page.getByRole("button", { name: "Yes, delete", exact: true });
   await expect(yes).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.id === "glide").length)).toBe(0);
+  // The slide starts a frame or two after the question is there, so nothing may move for ten frames in a row.
+  await page.evaluate(async () => {
+    for (let still = 0; still < 10; still++) {
+      await new Promise(requestAnimationFrame);
+      if (document.getAnimations().some((a) => a.id === "glide")) still = 0;
+    }
+  });
   await yes.click();
 }
