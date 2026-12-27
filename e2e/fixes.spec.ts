@@ -249,7 +249,7 @@ test("home holds together at 200% text", async ({ page }) => {
     await expect(async () => {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       const bar = (await hotline.boundingBox())!;
-      const last = (await page.locator("details summary").boundingBox())!;
+      const last = (await page.getByRole("main").boundingBox())!;
       expect(last.y + last.height, state).toBeLessThanOrEqual(bar.y + 1);
     }).toPass({ timeout: 3000 });
   };

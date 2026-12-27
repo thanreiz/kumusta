@@ -32,7 +32,7 @@ The idea: two hands that reach for each other, in the logo. The drawings show pe
 | Hotline and errors | `danger`, `danger-soft` |
 | Edges of fields and choices | `field`. `line` is for dividers only |
 
-Gold is never text and never a button. Red is for the hotline, errors and the one button that deletes everything, never for "Hard". Text needs 4.5:1; large text, icons and edges need 3:1. A new pair goes into `check.mjs` first.
+The green behind the check-in has a fine paper grain (`.grain`) and, on a computer, gold lines beside the words, never behind them. Gold is never text and never a button. Red is for the hotline, errors and the one button that deletes everything, never for "Hard". Text needs 4.5:1; large text, icons and edges need 3:1. A new pair goes into `check.mjs` first.
 
 ## Type
 

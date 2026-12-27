@@ -1,5 +1,5 @@
 import { classify, raise } from "./safety";
-import { anytimeId, eventById, events, type CalEvent } from "./events";
+import { anytimeId, dayId, eventById, events, isDay, type CalEvent } from "./events";
 import type { AppState, Tap } from "./state";
 import { atHour, dayKey } from "./time";
 import { isMuted } from "./topics";
@@ -9,13 +9,32 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const ended = (e: CalEvent, now: string) => Date.parse(e.end) <= Date.parse(now);
 
-/** The one event to ask about: the latest that ended in the past day and is still open. */
+/** Nothing planned that day. An event Ana asked not to hear about does not count. */
+const isQuiet = (s: AppState, day: string) => !events.some((e) => !isMuted(s, e.id) && [e.start, e.end].some((t) => dayKey(t) === day));
+
+/** From 8 PM on a day with nothing planned: the day itself, unless Ana already checked in or skipped it. */
+function quietDay(s: AppState): CalEvent | null {
+  const today = dayKey(s.now);
+  const event = eventById(dayId(today));
+  if (!event || !ended(event, s.now) || !isQuiet(s, today) || isMuted(s, event.id) || s.skipped.includes(event.id)) return null;
+  return s.entries.some((e) => dayKey(e.at) === today) ? null : event;
+}
+
+/** 8 PM on the next day with nothing planned. */
+export function nextQuietDay(s: AppState): string {
+  let at = Date.parse(atHour(dayKey(s.now), 20));
+  do at += DAY;
+  while (!isQuiet(s, dayKey(new Date(at).toISOString())));
+  return atHour(dayKey(new Date(at).toISOString()), 20);
+}
+
+/** The one thing to ask about: the latest event that ended in the past day and is still open, or a day that had none. */
 export function duePrompt(s: AppState): CalEvent | null {
   const now = Date.parse(s.now);
   const open = events.filter(
     (e) => ended(e, s.now) && now - Date.parse(e.end) < DAY && !isMuted(s, e.id) && !s.skipped.includes(e.id) && !s.entries.some((x) => x.eventId === e.id),
   );
-  return open.sort((a, b) => Date.parse(b.end) - Date.parse(a.end))[0] ?? null;
+  return open.sort((a, b) => Date.parse(b.end) - Date.parse(a.end))[0] ?? quietDay(s);
 }
 
 export function nextEvent(s: AppState): CalEvent | null {
@@ -57,6 +76,7 @@ export const closeAnytime = (s: AppState, id: string, typed = ""): AppState => r
 const properStart = /^(Sunday|Christmas)\b/;
 
 export function promptText(e: CalEvent) {
+  if (isDay(e.id)) return "How was your day?";
   const title = properStart.test(e.title) ? e.title : e.title[0].toLowerCase() + e.title.slice(1);
   return `How was your ${title}?`;
 }

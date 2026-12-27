@@ -117,7 +117,7 @@ test("the short check opens from My notes at any time", async ({ page }) => {
 
 test("the demo clock lists only events that would ask something", async ({ page }) => {
   await start(page);
-  await page.getByText("Clock:").click();
+  await page.goto("/tour");
   const select = page.getByLabel("Jump to the end of an event");
   await expect(select.locator("option", { hasText: "Client presentation" })).toHaveCount(0);
   await select.selectOption("2026-12-28T09:00:00+08:00");
@@ -127,7 +127,7 @@ test("the demo clock lists only events that would ask something", async ({ page 
 test("an end-of-day pick is still asked after a reload", async ({ page }) => {
   await start(page);
   await button(page, "Skip this check-in").click();
-  await page.getByText("Clock:").click();
+  await page.goto("/tour");
   await button(page, /8 PM/).click();
   await page.getByRole("region", { name: "End of day" }).getByRole("button", { name: "Dinner" }).click();
   await page.reload();

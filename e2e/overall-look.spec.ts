@@ -11,8 +11,8 @@ test("the question after a tap follows the answer, and its line is saved", async
   await expect(button(page, "Tell me more")).toBeVisible();
   await button(page, "Okay").click();
   await expect(page.getByRole("heading", { name: "Saved. Dinner was okay." })).toBeVisible();
-  await button(page, "What kind of okay?").click();
-  await page.getByRole("textbox", { name: "What kind of okay?" }).fill("Just tired.");
+  await button(page, "Write my own").click();
+  await page.getByRole("textbox", { name: "How was your appetite?" }).fill("Just tired.");
   await button(page, "Save").click();
   await expect(page.getByRole("region", { name: "Saved" })).toContainText("Just tired.");
   expect(await entry(page)).toMatchObject({ tap: "okay", line: "Just tired." });
@@ -36,7 +36,7 @@ test("Change brings the answers back and keeps the line", async ({ page }) => {
 test("a serious line after the tap opens the safety screen", async ({ page }) => {
   await start(page);
   await button(page, "Okay").click();
-  await button(page, "What kind of okay?").click();
+  await button(page, "Write my own").click();
   await page.getByRole("textbox").fill("I want to kill myself");
   await button(page, "Save").click();
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible();
@@ -45,7 +45,7 @@ test("a serious line after the tap opens the safety screen", async ({ page }) =>
 test("words typed and left with Done are kept and checked", async ({ page }) => {
   await start(page);
   await button(page, "Okay").click();
-  await button(page, "What kind of okay?").click();
+  await button(page, "Write my own").click();
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Done").click();
   await expect(page.getByRole("heading", { name: /You are not alone/ })).toBeVisible();
@@ -107,4 +107,58 @@ test("small screens show their hand-drawn picture, hidden from screen readers", 
     await expectFits(page);
   }
   expect(errors).toEqual([]);
+});
+
+test("the clock is only on How it works, and the visit card leads to the notes", async ({ page }) => {
+  await start(page);
+  for (const path of ["/", "/notes", "/ai-view", "/learned"]) {
+    await page.goto(path);
+    await expect(page.getByRole("complementary", { name: "Crisis hotline" })).toBeVisible();
+    await expect(page.getByText(/Clock:|Set to 8 PM/)).toHaveCount(0);
+  }
+  await page.goto("/");
+  await page.getByRole("link", { name: /Your next visit with Dr\. Lim/ }).click();
+  await expect(page).toHaveURL("/notes");
+  await page.goto("/tour");
+  await page.getByRole("button", { name: /8 PM/ }).click();
+  await expect(page).toHaveURL("/");
+});
+
+// specs/deeper-questions.md
+test("one tap says more than okay, and one deeper question follows", async ({ page }) => {
+  const errors = watchConsole(page);
+  await start(page);
+  await button(page, "Okay").click();
+  const answers = page.getByRole("group", { name: "How was your appetite?" }).getByRole("button");
+  await expect(answers).toHaveCount(4);
+  for (const box of await answers.all()) expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expectFits(page);
+  await button(page, "I was too tired to enjoy it.").click();
+  expect(await entry(page)).toMatchObject({ tap: "okay", line: "I was too tired to enjoy it." });
+  const deeper = button(page, "What took most of your energy today?");
+  await expect(deeper).toBeFocused();
+  await expect(button(page, "Don't bring this up again")).toHaveCount(0);
+  await deeper.click();
+  const box = page.getByRole("textbox", { name: "What took most of your energy today?" });
+  await expect(box).toHaveValue("I was too tired to enjoy it. ");
+  await box.pressSequentially("Two deadlines.");
+  await button(page, "Save").click();
+  await expect(page.getByRole("region", { name: "Saved" })).toContainText("“I was too tired to enjoy it. Two deadlines.”");
+  await expect(button(page, "Edit your line")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("an evening with nothing planned asks about the day, once", async ({ page }) => {
+  await start(page);
+  await page.goto("/tour");
+  await button(page, "Go to an evening with nothing planned").click();
+  await expect(page.getByRole("heading", { name: "How was your day?" })).toBeVisible();
+  await expectFits(page);
+  await button(page, "Hard").click();
+  await expect(page.getByRole("heading", { name: "Saved. Your day was hard." })).toBeVisible();
+  await button(page, "I barely slept.").click();
+  await button(page, "Done").click();
+  await expect(page.getByText("Nothing to ask right now")).toBeVisible();
+  await page.goto("/notes");
+  await expect(page.getByRole("region", { name: "How the day went" })).toContainText("I barely slept.");
 });

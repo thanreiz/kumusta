@@ -1,7 +1,6 @@
 import { OfflineDoodles } from "@/components/doodle";
 import { ConsentGate } from "@/components/consent-gate";
 import { CrisisGate } from "@/components/crisis-gate";
-import { DemoBar } from "@/components/demo-bar";
 import { Dock, TopBar } from "@/components/nav";
 import { SetupGate } from "@/components/setup-gate";
 import { SyncStarter } from "@/components/doctor-link";
@@ -21,7 +20,6 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
             <Dock />
           </SetupGate>
         </CrisisGate>
-        <DemoBar />
       </ConsentGate>
     </>
   );

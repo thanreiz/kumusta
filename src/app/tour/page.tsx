@@ -6,6 +6,7 @@ import { GoldLines } from "@/components/art";
 import { Doodle } from "@/components/doodle";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
+import { MoveClock } from "@/components/move-clock";
 import { BrandBar } from "@/components/nav";
 import { Button, buttonClass } from "@/components/ui";
 import { restartDemo } from "@/lib/care";
@@ -82,6 +83,7 @@ export default function Tour() {
               </li>
             ))}
           </ol>
+          <MoveClock />
           <section className="flex flex-col gap-3 rounded-card bg-gold-soft p-5 wide:flex-row wide:items-center wide:justify-between">
             <div>
               <h2 className="text-lg">Have a second phone?</h2>

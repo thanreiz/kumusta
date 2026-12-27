@@ -42,7 +42,7 @@ describe("starters", () => {
 
   it.each([
     ["marked", "okay", "Fine.", anytime, "talk about: a quick check-in (“Fine”)"],
-    ["mismatch", "okay", "So tired.", null, "in a quick check-in but wrote"],
+    ["mismatch", "okay", "So tired.", null, "in a quick check-in but said"],
     ["hard", "hard", "Bad day.", null, "They tapped “hard” in a quick check-in (“Bad day”)"],
     ["good", "good", "Nice.", null, "They tapped “good” in a quick check-in (“Nice”)"],
     ["latest", "okay", "Fine.", null, "Latest quick check-in: “Fine”"],

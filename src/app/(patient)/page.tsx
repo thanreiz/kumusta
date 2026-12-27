@@ -14,7 +14,7 @@ import { Heard, SafetyReply } from "@/components/safety-reply";
 import { Button, Card } from "@/components/ui";
 import { WeekStrip, words } from "@/components/week-strip";
 import { duePrompt, endOfDay, markAsked, newAnytimeId, nextEvent, pickSkipped, revisited } from "@/lib/checkin";
-import { eventById, type CalEvent } from "@/lib/events";
+import { eventById, isDay, type CalEvent } from "@/lib/events";
 import { acknowledgeHello, showHello } from "@/lib/hello";
 import { allNotes, consultAt, reviewFrom, reviewOpen } from "@/lib/notes";
 import { phqDue } from "@/lib/phq";
@@ -91,7 +91,7 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
       {/* The green goes on under it, in the check-in or the greeting. */}
-      <header className={`relative bg-deep text-on-deep ${topRow}`}>
+      <header className={`grain relative bg-deep text-on-deep ${topRow}`}>
         <Arcs />
         <Heading className={`relative min-h-11 ${logoText}`}>
           <Logo />
@@ -109,7 +109,7 @@ export default function Home() {
           key={event.id}
           event={event}
           greeting={hello}
-          time={dayKey(event.end) === today ? `Today, ${clockTime(event.end)}` : formatWhen(event.end)}
+          time={isDay(event.id) ? "Today" : dayKey(event.end) === today ? `Today, ${clockTime(event.end)}` : formatWhen(event.end)}
           saved={answered && saved ? { tap: saved, when: answered.when, heavy } : null}
           changing={answered?.changing}
           kept={state.entries.find((e) => e.eventId === event.id)?.line}
@@ -129,9 +129,9 @@ export default function Home() {
       ) : selected === today && !skippedToday.length ? (
         <section aria-label="No question for now">
           <Green greeting={hello}>
-            <h2 className="mt-1 text-[1.875rem]">Nothing to ask right now. I&apos;m here.</h2>
+            <h2 className="mt-3 w-full text-[1.875rem]">Nothing to ask right now. I&apos;m here.</h2>
             {next ? (
-              <p className="mt-3 max-w-[34ch] text-on-deep-muted">
+              <p className="mt-3 w-full text-on-deep-muted">
                 Next on your calendar: {next.title}, {formatWhen(next.start)}.
               </p>
             ) : null}
@@ -196,14 +196,18 @@ export default function Home() {
           <h2 className="mx-1 mb-1">Your week</h2>
           <WeekStrip state={state} selected={selected} open={new Set(earlier.map((e) => dayKey(e.at)))} onSelect={(key) => setDay(key === today ? null : { at: state.now, key })} />
         </section>
-        {Date.parse(state.now) < Date.parse(consultAt) ? (
-          <p className="flex items-center gap-3 rounded-card bg-accent-soft px-4 py-3.5 text-[0.9375rem] text-accent-strong">
-            <Icon name="calendar" className="size-5.5" />
-            <span>
-              <span className="sr-only">Your consult: </span>
-              <strong className="font-semibold">{DOCTOR}</strong>, {weekday(consultAt)}, {clockTime(consultAt)}
+        {/* The evening before, the card below says this and more. */}
+        {Date.parse(state.now) < Date.parse(consultAt) && !(reviewOpen(state) && !state.approval) ? (
+          <Link href="/notes" className="flex items-center gap-3.5 rounded-card bg-accent-soft px-4 py-3.5 text-accent-strong transition duration-200 ease-out hover:bg-line">
+            <Icon name="calendar" className="size-6" />
+            <span className="min-w-0 flex-1 wrap-anywhere">
+              <strong className="block font-semibold">Your next visit with {DOCTOR}</strong>
+              <span className="block text-sm">
+                {weekday(consultAt)}, {clockTime(consultAt)}. You choose which notes go.
+              </span>
             </span>
-          </p>
+            <Icon name="next" className="size-5" />
+          </Link>
         ) : null}
         {saved && !state.approval ? (
           <DemoNext

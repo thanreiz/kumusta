@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MAX_LINE, addLine, closeAnytime, promptText, saveCheckin, skipEvent } from "@/lib/checkin";
-import { isAnytime, type CalEvent } from "@/lib/events";
+import { isAnytime, isDay, type CalEvent } from "@/lib/events";
+import { followUp } from "@/lib/follow-ups";
 import type { Tap } from "@/lib/state";
 import { update } from "@/lib/store";
 import { muteEvent } from "@/lib/topics";
-import { MoodFace } from "./art";
+import { GoldLines, MoodFace } from "./art";
 import { Heading } from "./focus";
 import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
@@ -16,16 +17,27 @@ const taps: Tap[] = ["good", "okay", "hard"];
 const tile = "flex min-h-35.5 flex-col items-center justify-center gap-2.5 rounded-card px-1.5 pt-3.5 pb-3 text-[1.0625rem] font-semibold shadow-soft";
 const face = "h-auto w-full max-w-19.5";
 const textButton = "inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-field text-sm hover:underline hover:underline-offset-4";
-const onGreen = "inline-flex min-h-11 min-w-11 items-center justify-end rounded-field text-[0.9375rem] font-semibold text-on-deep hover:underline hover:underline-offset-4";
-/** What the small button asks once an answer is in. */
-const asks: Record<Tap, string> = { good: "What made it good?", okay: "What kind of okay?", hard: "What made it hard?" };
+const onGreen = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn border border-on-deep-muted px-3.5 text-sm font-semibold text-on-deep transition duration-200 ease-out hover:bg-deep-raised";
 
 /** The dark green part at the top of the check-in. The header above it has the same colour. */
 export function Green({ greeting, className = "pb-7", children }: { greeting: string; className?: string; children?: ReactNode }) {
   return (
-    <div className={`flow-root bg-deep px-5 text-on-deep rounded-b-[28px] ${className}`}>
-      <div className="mx-auto w-full max-w-xl wrap-anywhere">
-        <p data-week className={children ? "pt-3 text-on-deep-muted" : "pt-3 text-2xl leading-8 font-bold"}>
+    <div className={`grain relative overflow-clip bg-deep px-5 pt-3 text-on-deep rounded-b-[28px] ${className}`}>
+      {/* Only in the room beside the words, and still, because this comes back with every question. */}
+      <div aria-hidden="true" className="max-wide:hidden mask-[linear-gradient(transparent,black_45%)] absolute inset-0 [&_path]:animate-none!">
+        <div className="absolute inset-y-0 left-0 w-[calc(50%-19.25rem)] overflow-clip">
+          <div className="absolute bottom-0 left-0 h-[820px] w-[390px]">
+            <GoldLines />
+          </div>
+        </div>
+        <div className="absolute inset-y-0 right-0 w-[calc(50%-19.25rem)] overflow-clip">
+          <div className="absolute top-0 right-0 h-[820px] w-[390px]">
+            <GoldLines />
+          </div>
+        </div>
+      </div>
+      <div className="relative mx-auto flex w-full max-w-xl flex-wrap items-center gap-x-2 wrap-anywhere">
+        <p data-week className={children ? "mr-auto text-[1.0625rem] font-semibold" : "text-2xl leading-8 font-bold"}>
           {greeting}
         </p>
         {children}
@@ -95,9 +107,13 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
   const [line, setLine] = useState(kept);
   const card = useRef<HTMLElement>(null);
   const anytime = isAnytime(event.id);
-  const question = saved ? (anytime ? "Saved." : `Saved. ${event.title} was ${saved.tap}.`) : anytime ? "How are you right now?" : promptText(event);
-  const heading = `mt-1 ${question.length > 34 ? "text-[1.625rem]" : "min-h-[2.28em] wide:min-h-0 text-[2.375rem] tracking-[-0.02em]"}`;
-  const ask = saved ? asks[saved.tap] : "Tell me more";
+  const question = saved ? (anytime ? "Saved." : `Saved. ${isDay(event.id) ? "Your day" : event.title} was ${saved.tap}.`) : anytime ? "How are you right now?" : promptText(event);
+  const heading = `order-1 mt-3 w-full ${question.length > 34 ? "text-[1.625rem] wide:text-3xl" : "text-[2.375rem] tracking-[-0.02em] wide:text-4xl"}`;
+  const next = saved ? followUp(event, saved.tap) : null;
+  // One of the ready answers was picked: ask one thing more about it.
+  const more = next?.answers.find((a) => a.line === kept)?.more;
+  const ask = more ?? next?.question;
+  const writing = useRef<HTMLButtonElement>(null);
   const keep = () => update((s) => addLine(s, event.id, line));
 
   const when = saved?.when;
@@ -108,7 +124,7 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
 
   return (
     <section ref={card} aria-label={saved ? "Saved" : "Check-in"} data-writing={open || undefined}>
-      <Green greeting={greeting} className="pb-20">
+      <Green greeting={greeting} className="pb-24">
         {saved || changing || anytime ? (
           <Heading key={saved ? "saved" : "ask"} as="h2" className={heading}>
             {question}
@@ -116,10 +132,11 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
         ) : (
           <h2 className={heading}>{question}</h2>
         )}
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
-          <p className="text-[0.9375rem] text-on-deep-muted">{time}</p>
+        <p className="order-1 mt-2 w-full text-on-deep-muted">{time}</p>
+        {/* Shown next to the greeting, but read after the question it is about. */}
+        <div className="ml-auto flex flex-wrap gap-1.5">
           {saved ? (
-            <div className="flex gap-3">
+            <>
               {open ? null : (
                 <button type="button" className={onGreen} onClick={() => onChange(true)}>
                   Change
@@ -136,7 +153,7 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
               >
                 Done
               </button>
-            </div>
+            </>
           ) : changing ? (
             <button type="button" className={onGreen} onClick={() => onChange(false)}>
               Cancel
@@ -201,7 +218,7 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
             <label htmlFor="line" className="text-sm font-semibold">
               {saved ? ask : "One line, if you like. Then tap an answer to save it."}
             </label>
-            <textarea id="line" autoFocus rows={2} maxLength={MAX_LINE} value={line} onChange={(e) => setLine(e.target.value)} className={`mt-1.5 resize-none ${fieldClass}`} />
+            <textarea id="line" autoFocus onFocus={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)} rows={2} maxLength={MAX_LINE} value={line} onChange={(e) => setLine(e.target.value)} className={`mt-1.5 resize-none ${fieldClass}`} />
             <div className="mt-3 flex items-center justify-between gap-3">
               <p className="text-sm text-muted">
                 {line.length}/{MAX_LINE}
@@ -219,18 +236,43 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
             </div>
           </div>
         ) : saved && kept ? (
-          <p className="mt-3 wrap-anywhere">“{kept}”</p>
+          <p className="mt-4 wrap-anywhere">“{kept}”</p>
+        ) : next ? (
+          <div role="group" aria-labelledby="follow-up" className="mt-4">
+            <p id="follow-up" className="text-lg font-semibold">
+              {next.question}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {next.answers.map((a) => (
+                <button
+                  key={a.line}
+                  type="button"
+                  className="min-h-11 rounded-btn bg-surface px-4 py-2 text-left text-[0.9375rem] shadow-soft transition duration-200 ease-out hover:bg-accent-soft active:scale-96"
+                  onClick={() => {
+                    // A space after it, so more words can follow.
+                    setLine(`${a.line} `);
+                    update((s) => addLine(s, event.id, a.line));
+                    // The answers go away. The next question takes the focus.
+                    writing.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  {a.line}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : null}
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
           {open ? (
             <span />
           ) : (
-            <button type="button" className={`${textButton} font-semibold text-accent`} onClick={() => setOpen(true)}>
-              <Icon name="edit" className="size-4.5" />
-              {saved && kept ? "Edit your line" : ask}
+            <button ref={writing} type="button" className={`${textButton} text-left font-semibold ${more ? "text-base!" : ""} text-accent`} onClick={() => setOpen(true)}>
+              <Icon name="edit" className="size-4.5 shrink-0" />
+              {more ?? (saved ? (kept ? "Edit your line" : "Write my own") : "Tell me more")}
             </button>
           )}
-          {anytime || changing ? null : (
+          {/* Not right after a ready answer: it would land under the finger that picked it. */}
+          {anytime || changing || more ? null : (
             <button
               type="button"
               className={`${textButton} text-[0.8125rem] text-muted`}

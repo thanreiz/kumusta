@@ -33,7 +33,7 @@ const ownWords = "In the patient's own words";
 /** A white card. Paper shows only its words. */
 const card = "rounded-card bg-card p-5 print:rounded-none print:bg-transparent print:p-0";
 /** The words a fixed-rule starter quotes, which are then shown large above the rest. */
-const quoting = /(?: \(| but wrote |: )“([^”]+)”\)?/;
+const quoting = /(?: \(| but (?:said|wrote) |: )“([^”]+)”\)?/;
 /** "Why this?" unfolds, where the browser can ease it. */
 const unfold =
   "[interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden motion-safe:[&::details-content]:[transition:height_300ms_var(--ease-out),content-visibility_300ms_allow-discrete] [&[open]::details-content]:h-auto [&::details-content]:basis-full";
