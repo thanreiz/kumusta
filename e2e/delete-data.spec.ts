@@ -231,23 +231,15 @@ test("delete: the card is last, and Keep and Escape change nothing", async ({ pa
   await openLearned(page);
 
   await expect(button(page, "Delete my data")).toBeVisible();
-  await expect(heading(page, "Delete my data")).toBeVisible();
-  const card = page.locator("main section").filter({ has: heading(page, "Delete my data") });
-  await expect(card).toContainText("Deletes your check-ins, notes and answers from this device, and what you shared from our server.");
-  expect(
-    await page.evaluate(() => {
-      const cards = [...document.querySelectorAll("main section")].filter((s) => !s.closest("dialog"));
-      const last = cards[cards.length - 1];
-      return last.querySelector("h2, h3")?.textContent;
-    }),
-  ).toBe("Delete my data");
+  // The last thing on the page.
+  await expect(page.locator("main").getByRole("button").last()).toHaveText("Delete my data");
 
   const before = await stored(page);
   const dialog = dialogOf(page);
   for (const close of ["Keep my data", "Escape"] as const) {
     await openDialog(page);
     await expect(button(dialog, "Keep my data")).toBeFocused();
-    await expect(dialog).toContainText("Your check-ins, notes and answers will be deleted.");
+    await expect(dialog).toContainText("This deletes your check-ins, notes and answers from this device, and what you shared from our server.");
     await expect(dialog).toContainText("You can't undo this.");
     await expect(dialog).not.toContainText("will no longer see");
     if (close === "Escape") await page.keyboard.press("Escape");
@@ -388,6 +380,8 @@ test("delete: a failing server shows the waiting screen, then Done without a rel
 test("delete: offline shows the waiting screen, then Done once back online", async ({ browser }) => {
   test.setTimeout(60_000);
   const { doctor, patient, errors } = await connected(browser);
+  // The short check is fetched ahead after an answer. Cut off, the browser logs a line of its own, and the app fetches it again later.
+  await patient.waitForTimeout(500);
   await patient.context().setOffline(true);
   await watchForDone(patient);
   await deleteEverything(patient);

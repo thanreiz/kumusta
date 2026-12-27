@@ -1,61 +1,57 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectFits, start, watchConsole } from "./helpers";
 
-test("patient can change and delete what was learned", async ({ page }, info) => {
+const item = (page: Page, id: string) => page.locator(`[data-pattern="${id}"]`);
+
+test("patient can change and forget what was learned", async ({ page }, info) => {
   const errors = watchConsole(page);
   await start(page);
   await page.getByRole("link", { name: "Learned" }).click();
-  const cards = page.locator("[data-pattern]");
-  await expect(cards.first()).toBeVisible();
-  const count = await cards.count();
-  await cards.first().getByRole("button", { name: "Edit" }).click();
-  await cards.first().getByRole("textbox").fill("My own words.");
-  await cards.first().getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("My own words.")).toBeVisible();
+  const items = page.locator("[data-pattern]");
+  await expect(items.first()).toBeVisible();
+  const count = await items.count();
+  const good = item(page, "friends");
+  await good.locator("summary").click();
+  await good.getByRole("button", { name: "Say it your way" }).click();
+  await good.getByRole("textbox").fill("My own words.");
+  await good.getByRole("button", { name: "Save" }).click();
+  await expect(good.locator("summary")).toHaveText("My own words.");
+  await expect(good.getByRole("button", { name: "Say it your way" })).toBeFocused();
   await expectFits(page);
   await page.screenshot({ path: `test-results/shots/learned-${info.project.name}.png`, fullPage: true });
-  await expect(cards.first().getByRole("heading")).toBeFocused();
-  await cards.first().getByRole("button", { name: "Edit" }).click();
-  await cards.first().getByRole("button", { name: "Forget" }).click();
+  await good.getByRole("button", { name: "Forget this" }).click();
+  await expect(items).toHaveCount(count - 1);
   await page.reload();
-  await expect(cards).toHaveCount(count - 1);
+  await expect(items).toHaveCount(count - 1);
   expect(errors).toEqual([]);
 });
 
-test("each point shows its reasons, and a day opens its check-ins", async ({ page }) => {
+test("each sentence opens the check-ins it comes from", async ({ page }) => {
   await start(page);
   await page.getByRole("link", { name: "Learned" }).click();
   await expect(page.getByText("Only you see this. Not Dr. Lim, not the AI.")).toBeVisible();
-  const cards = page.locator("[data-pattern]");
-  await expect(cards.first().getByRole("heading")).toHaveText("These felt good");
-  await expect(cards.first()).toContainText("Coffee with Migs");
-  const week = page.locator('[data-pattern="days"]');
-  await expect(week.getByRole("button", { name: "Friday" })).toHaveAttribute("aria-pressed", "true");
-  await expect(week).toContainText("Lunch with Tita Liza");
-  await week.getByRole("button", { name: "Monday" }).click();
-  await expect(week).toContainText("Commute home");
-  await expect(week).not.toContainText("Lunch with Tita Liza");
-  for (const day of await week.getByRole("group").getByRole("button").all()) {
-    const box = (await day.boundingBox())!;
-    expect(box.height).toBeGreaterThanOrEqual(44);
+  await expect(page.getByRole("heading", { name: "About you, Ana" })).toBeVisible();
+  await expect(page.locator("[data-pattern]").first()).toContainText("Time with friends");
+  await expect(page.getByText("“I felt lighter”")).toBeVisible();
+  await expect(page.locator("[data-pattern] li").filter({ visible: true })).toHaveCount(0);
+  for (const [id, title, rows] of [["friends", "Coffee with Migs", 3], ["family", "Lunch with Tita Liza", 2], ["home", "Commute home", 2], ["days", "Lunch with Tita Liza", 6], ["mismatch", "Christmas Eve dinner", 4]] as const) {
+    await item(page, id).locator("summary").click();
+    await expect(item(page, id).getByRole("listitem")).toHaveCount(rows);
+    await expect(item(page, id).getByRole("listitem").filter({ hasText: title }).first()).toBeVisible();
+    expect((await item(page, id).locator("summary").boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
-  const taps = page.locator('[data-pattern="mismatch"]');
-  await expect(taps.getByRole("listitem")).toHaveCount(1);
-  await taps.getByRole("button", { name: "See all 4" }).click();
-  await expect(taps.getByRole("listitem")).toHaveCount(4);
+  await expectFits(page);
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   await expectFits(page);
 });
 
-test("what Kumusta worked out is called a guess, once, and still is after one is forgotten", async ({ page }) => {
+test("what Kumusta worked out reads as a guess, and forgetting everything leaves a kind note", async ({ page }) => {
   await start(page, "/learned");
-  const guess = page.getByText("This is a guess from your check-ins, and it can be wrong.");
-  await expect(page.locator('[data-pattern="good"]')).not.toContainText("guess");
-  await expect(page.locator('[data-pattern="days"]')).toContainText("may be harder for you");
-  await expect(page.locator('[data-pattern="days"]').filter({ has: guess })).toHaveCount(1);
-  await expect(guess).toHaveCount(1);
-  await page.locator('[data-pattern="days"]').getByRole("button", { name: "Edit" }).click();
-  await page.getByRole("button", { name: "Forget" }).click();
-  await expect(page.locator('[data-pattern="days"]')).toHaveCount(0);
-  await expect(guess).toHaveCount(1);
-  await expectFits(page);
+  await expect(item(page, "days")).toContainText("may be harder for you");
+  for (const id of ["friends", "family", "home", "days", "mismatch"]) {
+    await item(page, id).locator("summary").click();
+    await item(page, id).getByRole("button", { name: "Forget this" }).click();
+    await expect(item(page, id)).toHaveCount(0);
+  }
+  await expect(page.getByRole("heading", { name: "Nothing yet" })).toBeVisible();
 });
