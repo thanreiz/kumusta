@@ -269,7 +269,7 @@ test("home holds together at 200% text", async ({ page }) => {
   const clearOfBar = async (floating: boolean) => {
     await expect(async () => {
       const approve = (await button(page, /^Approve and send/).boundingBox())!;
-      const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
+      const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
       expect(approve.y + approve.height, "approve button above the bar").toBeLessThanOrEqual(bar.y + 1);
       // A control focused by keyboard must scroll in clear of the bar, and of the button while it floats.
       const padding = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));

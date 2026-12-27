@@ -12,7 +12,7 @@ The idea: two hands that reach for each other, in the logo. The drawings show pe
 1. One question or one main thing per patient screen.
 2. A day without a check-in is left out. Never draw a gap, an empty ring, a count or a streak.
 3. A mood is always a face and a word. Colour only helps.
-4. The hotline is on every patient screen, right above the tab bar, and never the loudest thing.
+4. The hotline is on the check-in, right above the tab bar, and never the loudest thing. On other patient screens it shows once something risky was heard, and it stays on the pages with no way back to the check-in (deleted, invitation, not found, error).
 5. The safety screen has no drawings, no gold lines and no motion. Numbers first.
 6. No diagnosis, no severity label, no praise for answering.
 

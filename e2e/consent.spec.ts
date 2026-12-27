@@ -30,7 +30,6 @@ test("nothing before consent, and acceptance is saved", async ({ page }) => {
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Kumusta?" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /NCMH 1553/ })).toBeVisible();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Before we start" })).toBeVisible();
   await expect(page.getByText("on-duty clinic staff are alerted")).toBeVisible();

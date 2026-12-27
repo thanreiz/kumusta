@@ -9,7 +9,7 @@ import { update, useAppState } from "@/lib/store";
 import { useTop } from "@/lib/use-top";
 import { Doodle } from "./doodle";
 import { Heading } from "./focus";
-import { HotlineBanner } from "./hotline";
+import { HotlineIfHeard } from "./hotline";
 import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
 
@@ -85,7 +85,7 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
     return (
       <>
         {state.quiet === null ? <QuietQuestion /> : <AboutQuestion />}
-        <HotlineBanner />
+        <HotlineIfHeard />
       </>
     );
   }

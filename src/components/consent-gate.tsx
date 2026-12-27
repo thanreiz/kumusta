@@ -10,7 +10,6 @@ import { useTop } from "@/lib/use-top";
 import { Stage } from "./art";
 import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
-import { HotlineBanner } from "./hotline";
 import { Icon, type IconName } from "./icon";
 import { Button, buttonClass } from "./ui";
 
@@ -29,22 +28,19 @@ function Opener({ onStart }: { onStart: () => void }) {
   useTop();
   const invited = useStored(PENDING_KEY);
   return (
-    <>
-      <Stage picture="green-dog">
-        <Heading className="text-[length:min(3rem,17vw)]">Kumusta?</Heading>
-        <p className="max-w-[30ch] text-lg text-on-deep-muted">One tap about your day. You decide what your doctor sees.</p>
-        <Button variant="light" className="min-h-14 min-w-44" onClick={onStart}>
-          Start
-        </Button>
-        {/* "Start as Ana" on the tour drops an accepted invite. */}
-        {invited ? null : (
-          <Link href="/tour" className={`-mb-6 text-sm ${buttonClass("ghost")}`}>
-            See how it works
-          </Link>
-        )}
-      </Stage>
-      <HotlineBanner />
-    </>
+    <Stage picture="green-dog">
+      <Heading className="text-[length:min(3rem,17vw)]">Kumusta?</Heading>
+      <p className="max-w-[30ch] text-lg text-on-deep-muted">One tap about your day. You decide what your doctor sees.</p>
+      <Button variant="light" className="min-h-14 min-w-44" onClick={onStart}>
+        Start
+      </Button>
+      {/* "Start as Ana" on the tour drops an accepted invite. */}
+      {invited ? null : (
+        <Link href="/tour" className={`-mb-6 text-sm ${buttonClass("ghost")}`}>
+          See how it works
+        </Link>
+      )}
+    </Stage>
   );
 }
 
@@ -95,7 +91,6 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
           </div>
         </main>
       </div>
-      <HotlineBanner />
     </>
   );
 }

@@ -3,16 +3,14 @@ import { begin, expectFits, start, watchConsole } from "./helpers";
 
 const large = (page: Page) => page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
 
-test("consent: the button is in view above the hotline without scrolling", async ({ page }) => {
+test("consent: the button is in view without scrolling", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Before we start" })).toBeVisible();
   for (const fact of [/titles and times/, /Only what you approve/, /names and places are replaced/, /on-duty clinic staff are alerted/, /24 hours/, /made-up details, not private/, /remove anything first/]) {
     await expect(page.getByText(fact)).toBeVisible();
   }
-  const button = (await page.getByRole("button", { name: "Okay, I understand" }).boundingBox())!;
-  const hotline = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
-  expect(button.y + button.height).toBeLessThanOrEqual(hotline.y);
+  await expect(page.getByRole("button", { name: "Okay, I understand" })).toBeInViewport({ ratio: 1 });
   await expectFits(page);
 });
 

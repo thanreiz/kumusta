@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { useHeight } from "@/lib/use-height";
 import { Logo } from "./art";
 import { DoctorLink } from "./doctor-link";
-import { HotlineBanner } from "./hotline";
+import { HotlineBanner, HotlineIfHeard } from "./hotline";
 import { Icon, type IconName } from "./icon";
 import { SafetyReply } from "./safety-reply";
 
@@ -52,7 +52,7 @@ function useSlide(path: string) {
   return pill;
 }
 
-/** The hotline and the navigation, at the bottom of every patient page. On a computer the navigation sits in the header. */
+/** The navigation at the bottom of every patient page, with the hotline above it on the check-in. On a computer the navigation sits in the header. */
 export function Dock() {
   const path = usePathname();
   const nav = useRef<HTMLElement>(null);
@@ -61,11 +61,11 @@ export function Dock() {
 
   return (
     <>
-      <HotlineBanner />
+      {path === "/" ? <HotlineBanner /> : <HotlineIfHeard />}
       <nav
         ref={nav}
         aria-label="Main"
-        className="no-print sticky bottom-0 z-20 order-last bg-bg px-[12px] pb-[12px] wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0"
+        className={`no-print sticky bottom-0 z-20 order-last bg-bg px-[12px] pb-[12px] wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0 ${path === "/" ? "" : "pt-[12px]"}`}
       >
         <div ref={pill} className="relative isolate overflow-hidden rounded-card bg-accent-soft max-wide:focus-within:outline-offset-0 wide:rounded-none wide:bg-transparent">
           {["fill-leaf", "fill-deep"].map((fill) => (
