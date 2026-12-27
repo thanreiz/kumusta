@@ -61,7 +61,9 @@ export function Shell({ current, care, state, title, step, approval = null, chil
               </Link>
               <Link href="/staff" aria-current={current === "staff" ? "page" : undefined} className={`${link} ${look(current === "staff")}`}>
                 <Icon name="clipboard" filled={current === "staff"} className="size-5.5" />
-                <span className="max-wide:sr-only">Staff log{logged ? ` (${logged})` : ""}</span>
+                <span className="max-wide:sr-only">
+                  Staff log{logged ? <span className="sr-only"> ({logged})</span> : null}
+                </span>
                 {logged ? (
                   <span aria-hidden="true" className="absolute top-0.5 right-0.5 grid min-w-5 place-items-center rounded-full bg-surface px-1 text-[0.8125rem] font-bold text-accent wide:static">
                     {logged}
