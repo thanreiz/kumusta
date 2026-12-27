@@ -204,8 +204,10 @@ const follow = (page: Page, name: string) =>
     const seen = [at()];
     [...document.querySelectorAll("button")].find((b) => b.innerText.includes(name))!.click();
     const start = performance.now();
-    while (performance.now() - start < 700) {
+    while (performance.now() - start < 2200) {
       await new Promise(requestAnimationFrame);
+      // At a quarter of the speed, so a slow computer also draws frames on the way.
+      for (const a of document.getAnimations()) a.playbackRate = 0.25;
       seen.push(at());
     }
     return seen;
@@ -299,8 +301,10 @@ const followField = (page: Page, name: string) =>
     const seen = [at()];
     [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === name)!.click();
     const start = performance.now();
-    while (performance.now() - start < 700) {
+    while (performance.now() - start < 2200) {
       await new Promise(requestAnimationFrame);
+      // At a quarter of the speed, so a slow computer also draws frames on the way.
+      for (const a of document.getAnimations()) a.playbackRate = 0.25;
       seen.push(at());
     }
     return seen;
@@ -426,11 +430,15 @@ test("the gold lines are drawn when a tab opens, at the same place on each, and 
   await start(page);
   const drawing = () => page.evaluate(() => document.getAnimations().filter((a) => a.id === "lines").length);
   const places = new Set<string>();
-  for (const name of ["My notes", "AI view", "Learned", "Check-in"]) {
+  const lines = page.locator("[data-band] .gold-lines").last();
+  await expect.poll(drawing).toBe(0);
+  for (const [name, path] of [["My notes", "/notes"], ["AI view", "/ai-view"], ["Learned", "/learned"], ["Check-in", "/"]]) {
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
     await expect.poll(drawing, name).toBeGreaterThan(0);
+    await expect(page).toHaveURL(path);
     await expect.poll(drawing, name).toBe(0);
-    const box = (await page.locator("[data-band] .gold-lines").last().boundingBox())!;
+    await expect(lines).toBeVisible();
+    const box = (await lines.boundingBox())!;
     places.add([box.x, box.y, box.width, box.height].map(Math.round).join());
   }
   expect([...places]).toHaveLength(1);
