@@ -126,7 +126,7 @@ export function TopBar() {
         <DoctorLink />
       </header>
       {/* These go on in green under the header, so it is part of that. */}
-      {path === "/notes" || path === "/learned" ? null : <SafetyReply />}
+      {path === "/notes" || path === "/learned" || path === "/ai-view" ? null : <SafetyReply />}
     </>
   );
 }
