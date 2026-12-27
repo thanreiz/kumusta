@@ -113,7 +113,7 @@ test("the clock is only on How it works, and the visit card leads to the notes",
   await start(page);
   for (const path of ["/", "/notes", "/ai-view", "/learned"]) {
     await page.goto(path);
-    await expect(page.getByRole("complementary", { name: "Crisis hotline" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     await expect(page.getByText(/Clock:|Set to 8 PM/)).toHaveCount(0);
   }
   await page.goto("/");

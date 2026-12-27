@@ -26,28 +26,55 @@ test("the day strip leaves out quiet days and shows today's answer", async ({ pa
   await expectFits(page);
 });
 
-test("the hotline is in view on every patient screen", async ({ page }) => {
+test("the hotline is in view on the check-in, and not on the other patient screens", async ({ page }) => {
   const errors = watchConsole(page);
   await page.goto("/");
   await expect(button(page, "Start")).toBeVisible();
-  await expectHotline(page);
+  await expect(hotline(page)).toHaveCount(0);
   await button(page, "Start").click();
   await expect(button(page, "Okay, I understand")).toBeVisible();
-  await expectHotline(page);
+  await expect(hotline(page)).toHaveCount(0);
   await button(page, "Okay, I understand").click();
   await expect(page.getByRole("heading", { name: /If I don't hear from you/ })).toBeVisible();
-  await expectHotline(page);
+  await expect(hotline(page)).toHaveCount(0);
   await button(page, "Skip").click();
   await expect(page.getByRole("heading", { name: /Anything you want/ })).toBeVisible();
-  await expectHotline(page);
+  await expect(hotline(page)).toHaveCount(0);
   await button(page, "Skip").click();
   for (const [path, title] of [["/", "Kumusta"], ["/notes", "What Dr. Lim will see"], ["/ai-view", "What the AI sees"], ["/learned", "What Kumusta learned"], ["/phq", "Two questions"]]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-    await expectHotline(page);
+    if (path === "/") await expectHotline(page);
+    else await expect(hotline(page)).toHaveCount(0);
     await expectFits(page);
   }
   expect(errors).toEqual([]);
+});
+
+test("a risky line on another page still brings the hotline, and it stays while moving on", async ({ page }) => {
+  await start(page, "/learned");
+  await page.locator("[data-pattern]").first().getByRole("button", { name: "Edit" }).click();
+  await page.getByRole("textbox").fill("hindi ko na kaya");
+  await button(page, "Save").click();
+  await expect(page.getByRole("heading", { name: "I'm here. You are not alone." })).toBeVisible();
+  await button(page, "Not now").click();
+  await expect(page.getByText("The hotline is here if you need it.")).toBeVisible();
+  await expectHotline(page);
+  await page.getByRole("link", { name: "My notes" }).click();
+  await expect(page).toHaveURL("/notes");
+  await expectHotline(page);
+});
+
+test("a risky line in the setup question still brings the hotline", async ({ page }) => {
+  await page.goto("/");
+  await button(page, "Start").click();
+  await button(page, "Okay, I understand").click();
+  await button(page, "Skip").click();
+  await page.getByRole("textbox").fill("hindi ko na kaya");
+  await button(page, "Save").click();
+  await expect(page.getByRole("heading", { name: "I'm here. You are not alone." })).toBeVisible();
+  await button(page, "Not now").click();
+  await expectHotline(page);
 });
 
 test("an open note leaves room for the answers on a short phone", async ({ page }) => {
@@ -158,10 +185,8 @@ test("nothing smiles after a hard answer", async ({ page }) => {
   await expect(quiet.locator("svg .stroke-ink")).toHaveCount(0);
 });
 
-test("setup: a focused button scrolls in clear of the hotline", async ({ page }) => {
-  await page.goto("/");
-  await button(page, "Start").click();
-  await expect(button(page, "Okay, I understand")).toBeVisible();
+test("a focused button scrolls in clear of the hotline", async ({ page }) => {
+  await start(page);
   const bar = (await page.getByRole("complementary", { name: "Crisis hotline" }).boundingBox())!;
   const padding = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom));
   await expect.poll(padding).toBeGreaterThanOrEqual(bar.height);

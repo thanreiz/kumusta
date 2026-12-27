@@ -222,7 +222,7 @@ async function expectLayout(page: Page, state: string, targets: Locator[], dialo
   await page.evaluate(() => (document.documentElement.style.fontSize = ""));
 }
 
-test("delete: the card is last before the hotline, and Keep and Escape change nothing", async ({ page }) => {
+test("delete: the card is last, and Keep and Escape change nothing", async ({ page }) => {
   const errors = watch(page);
   const writes: string[] = [];
   page.on("request", (r) => r.url().includes("/api/") && r.method() !== "GET" && writes.push(`${r.method()} ${r.url()}`));
@@ -234,15 +234,13 @@ test("delete: the card is last before the hotline, and Keep and Escape change no
   await expect(heading(page, "Delete my data")).toBeVisible();
   const card = page.locator("main section").filter({ has: heading(page, "Delete my data") });
   await expect(card).toContainText("Deletes your check-ins, notes and answers from this device, and what you shared from our server.");
-  await expect(hotline(page)).toBeVisible();
   expect(
     await page.evaluate(() => {
       const cards = [...document.querySelectorAll("main section")].filter((s) => !s.closest("dialog"));
       const last = cards[cards.length - 1];
-      const phone = document.querySelector('a[href="tel:1553"]')!;
-      return { title: last.querySelector("h2, h3")?.textContent, beforeHotline: Boolean(last.compareDocumentPosition(phone) & Node.DOCUMENT_POSITION_FOLLOWING) };
+      return last.querySelector("h2, h3")?.textContent;
     }),
-  ).toEqual({ title: "Delete my data", beforeHotline: true });
+  ).toBe("Delete my data");
 
   const before = await stored(page);
   const dialog = dialogOf(page);
@@ -305,7 +303,7 @@ test("delete: targets are 44 px and nothing scrolls sideways, also at 200% text"
   await start(page);
   await openLearned(page);
   await expect(button(page, "Delete my data")).toBeVisible();
-  await expectLayout(page, "Learned", [button(page, "Delete my data"), hotline(page)]);
+  await expectLayout(page, "Learned", [button(page, "Delete my data")]);
   await openDialog(page);
   const dialog = dialogOf(page);
   await expectLayout(page, "dialog", [button(dialog, "Keep my data"), button(dialog, "Delete everything")], dialog);
