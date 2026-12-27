@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MAX_LINE } from "@/lib/checkin";
+import { MAX_LINE, leaveLine } from "@/lib/checkin";
 import { setAbout } from "@/lib/notes";
 import { DOCTOR } from "@/lib/session-types";
 import type { AppState } from "@/lib/state";
@@ -25,7 +25,7 @@ function QuietQuestion() {
     <main className={screen}>
       <div className={middle}>
         <Doodle name="reading-side" />
-        <Heading className="text-2xl">If I don&apos;t hear from you, what should I do?</Heading>
+        <Heading className="text-2xl">If I don&apos;t hear from you, tell me what you&apos;d like</Heading>
         <Button variant="choice" className={answerRow} onClick={() => choose("nothing")}>
           <Icon name="mute" className="size-6 text-accent" />
           Nothing, that&apos;s okay
@@ -34,11 +34,11 @@ function QuietQuestion() {
           <Icon name="wave" className="size-6 text-accent" />
           One gentle hello
         </Button>
+        <p className="text-sm text-muted">You can change this anytime.</p>
       </div>
       <Button variant="quiet" className="self-center" onClick={() => choose("nothing")}>
         Skip
       </Button>
-      <p className="text-center text-sm text-muted">You can change this anytime.</p>
     </main>
   );
 }
@@ -70,7 +70,7 @@ function AboutQuestion() {
       <Button className="min-h-14" onClick={() => save(words)}>
         Save
       </Button>
-      <Button variant="quiet" className="self-center" onClick={() => save("")}>
+      <Button variant="quiet" className="self-center" onClick={() => update((s) => leaveLine(setAbout(s, ""), "about", words))}>
         Skip
       </Button>
     </main>
