@@ -32,7 +32,6 @@
 - nice-to-have: no script rule in the Content-Security-Policy, because Next.js uses inline scripts. It needs a nonce per request.
 
 ## Design critique of the patient pages (2026-12-27)
-- should-fix: Learned says "look harder for you" with nothing that calls it a guess.
 - nice-to-have: 12 px text on Learned and My notes. The rule is 13 px.
 - nice-to-have: on a phone, the hotline, the menu and "Approve and send" cover about 150 of 740 px while scrolling My notes.
 - nice-to-have: inbox and join still have the old look.

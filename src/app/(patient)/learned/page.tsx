@@ -94,7 +94,7 @@ function Some({ entries, shown, big }: { entries: Entry[]; shown: number; big?: 
   );
 }
 
-function Item({ pattern, onForget }: { pattern: Pattern; onForget: () => void }) {
+function Item({ pattern, guess, onForget }: { pattern: Pattern; guess: boolean; onForget: () => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const good = pattern.id === "good";
   return (
@@ -144,6 +144,7 @@ function Item({ pattern, onForget }: { pattern: Pattern; onForget: () => void })
           </div>
         </>
       )}
+      {guess ? <p className="mt-1.5 text-sm text-muted">This is a guess from your check-ins, and it can be wrong. Tap the pencil to change or forget it.</p> : null}
       {pattern.days ? <Week days={pattern.days} /> : <Some entries={pattern.entries} shown={good ? 3 : 1} big={good} />}
     </section>
   );
@@ -161,6 +162,9 @@ export default function Learned() {
     .filter((p) => !leaving.some((l) => l.pattern.id === p.id))
     .map((pattern) => ({ pattern, gone: false }));
   for (const l of leaving) list.splice(l.at, 0, { pattern: l.pattern, gone: true });
+
+  // What felt good is what the patient tapped. The rest are guesses, and the first one says so.
+  const firstGuess = list.findIndex((l) => l.pattern.id !== "good" && !l.gone);
 
   const forget = (pattern: Pattern, at: number) => {
     update((s) => forgetPattern(s, pattern.id));
@@ -183,7 +187,7 @@ export default function Learned() {
             <div key={pattern.id} className="fold" data-open={gone ? undefined : true} inert={gone} aria-hidden={gone || undefined}>
               <div>
                 <div className="pb-3.5">
-                  <Item pattern={pattern} onForget={() => forget(pattern, i)} />
+                  <Item pattern={pattern} guess={i === firstGuess} onForget={() => forget(pattern, i)} />
                 </div>
               </div>
             </div>

@@ -45,3 +45,17 @@ test("each point shows its reasons, and a day opens its check-ins", async ({ pag
   await expect(taps.getByRole("listitem")).toHaveCount(4);
   await expectFits(page);
 });
+
+test("what Kumusta worked out is called a guess, once, and still is after one is forgotten", async ({ page }) => {
+  await start(page, "/learned");
+  const guess = page.getByText("This is a guess from your check-ins, and it can be wrong.");
+  await expect(page.locator('[data-pattern="good"]')).not.toContainText("guess");
+  await expect(page.locator('[data-pattern="days"]')).toContainText("may be harder for you");
+  await expect(page.locator('[data-pattern="days"]').filter({ has: guess })).toHaveCount(1);
+  await expect(guess).toHaveCount(1);
+  await page.locator('[data-pattern="days"]').getByRole("button", { name: "Edit" }).click();
+  await page.getByRole("button", { name: "Forget" }).click();
+  await expect(page.locator('[data-pattern="days"]')).toHaveCount(0);
+  await expect(guess).toHaveCount(1);
+  await expectFits(page);
+});

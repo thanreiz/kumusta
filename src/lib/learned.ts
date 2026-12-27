@@ -29,7 +29,7 @@ function found(s: AppState): Pattern[] {
     .filter((d) => d.entries.length >= 2);
   if (days.length) {
     const from = heavy.filter((e) => days.some((d) => d.day === weekday(e.at)));
-    out.push({ id: "days", text: `${list.format(days.map((d) => `${d.day}s`))} look harder for you`, count: from.length, entries: from, days });
+    out.push({ id: "days", text: `${list.format(days.map((d) => `${d.day}s`))} may be harder for you`, count: from.length, entries: from, days });
   }
   add("sleep", "Sleep and late nights came up a few times", entries.filter((e) => /tulog|puyat|sleep|slept|insomnia/i.test(line(e))));
   add("alone", "You mentioned being alone a few times", entries.filter((e) => /mag-?isa|alone|lonely/i.test(line(e))));
