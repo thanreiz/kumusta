@@ -12,7 +12,7 @@ async function invite(page: Page) {
 }
 
 async function run(page: Page) {
-  await page.goto("/demo");
+  await page.goto("/tour");
   await button(page, "Start as Ana").click();
   await begin(page);
   await button(page, "Okay").click();
@@ -35,7 +35,7 @@ test("after a leftover invite, with the server out of reach", async ({ page }) =
 
 test("after a patient connected from another device", async ({ page, browser }) => {
   await invite(page);
-  const inbox = (await page.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!;
+  const inbox = (await page.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!;
   const patient = await (await browser.newContext()).newPage();
   await patient.goto(inbox);
   await patient.getByRole("button", { name: /wants to connect with you/ }).click();

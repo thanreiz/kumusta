@@ -14,7 +14,7 @@ export function SafetyReply() {
   if (!answer) return null;
   return (
     <p role="status" className="mx-auto w-full max-w-xl px-4 pt-4 text-center font-semibold text-accent">
-      {answer === "yes" ? "Okay. Your request to be contacted is logged. (This is only a demo.)" : "Okay. The hotline is here if you need it."}
+      {answer === "yes" ? "Okay. Your request is logged, but no clinic is connected yet. Please call the hotline." : "Okay. The hotline is here if you need it."}
     </p>
   );
 }

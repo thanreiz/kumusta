@@ -22,7 +22,7 @@ export function StaffHeader() {
     <Band>
       <div className="min-w-0 flex-1">
         <Heading className={`${title} max-wide:not-print:px-13`}>Clinic staff log</Heading>
-        <p className={small}>Demo view. Ana is made up, and nobody is contacted.</p>
+        <p className={small}>No clinic is connected yet, so nobody is contacted.</p>
       </div>
     </Band>
   );
@@ -45,7 +45,7 @@ export function Header({ title: text, step, nested, bare, action }: Props) {
         )}
         {bare ? null : (
           <p className={small}>
-            {PATIENT} (made-up patient) · consult {formatWhen(consultAt)}
+            {PATIENT} · consult {formatWhen(consultAt)}
           </p>
         )}
       </div>

@@ -18,7 +18,7 @@ export function DemoBar() {
     <details className="no-print mx-auto mb-2 w-full max-w-xl px-4">
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
         <Icon name="clock" className="size-5" />
-        Demo clock: {formatWhen(state.now)}
+        Clock: {formatWhen(state.now)}
       </summary>
       <div className="flex flex-col gap-2 rounded-card bg-card p-3">
         <label className="text-sm" htmlFor="jump">
@@ -42,10 +42,10 @@ export function DemoBar() {
         </Button>
         <Button variant="secondary" className="bg-surface!" onClick={restartDemo}>
           <Icon name="undo" className="size-5" />
-          Reset the demo
+          Start over
         </Button>
-        <Link href="/demo" className="inline-flex min-h-11 items-center text-sm text-muted underline">
-          Demo walkthrough
+        <Link href="/tour" className="inline-flex min-h-11 items-center text-sm text-muted underline">
+          See how it works
         </Link>
       </div>
     </details>

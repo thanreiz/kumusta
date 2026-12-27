@@ -25,9 +25,11 @@ export function Who({ approval, quiet, time }: { approval: Approval | null; quie
   return (
     <div className="min-w-0">
       <p className="text-lg font-medium print:text-sm">{PATIENT}</p>
-      <p className={`text-sm ${quiet}`}>
-        {approval ? `${approval.entries.length} check-ins shared · ${approval.removedCount} withheld · ` : ""}Made-up patient
-      </p>
+      {approval ? (
+        <p className={`text-sm ${quiet}`}>
+          {approval.entries.length} check-ins shared · {approval.removedCount} withheld
+        </p>
+      ) : null}
       <p className={`mt-1.5 text-sm font-medium ${time}`}>{formatWhen(consultAt)}</p>
     </div>
   );

@@ -6,7 +6,7 @@ import "./globals.css";
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 
 const title = "Kumusta";
-const description = "One tap about your day. One page for your doctor, approved by you. Demo with made-up data.";
+const description = "One tap about your day. One page for your doctor, approved by you.";
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
 export const metadata: Metadata = {

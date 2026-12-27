@@ -85,7 +85,7 @@ test("the reach-out reply goes away with the next action", async ({ page }) => {
   await page.getByRole("textbox").fill("hindi ko na kaya");
   await button(page, "Hard").click();
   await button(page, "Yes, please").click();
-  const reply = page.getByText("Your request to be contacted is logged");
+  const reply = page.getByText("Your request is logged");
   await expect(reply).toBeVisible();
   await button(page, "Skip this check-in").click();
   await expect(reply).toHaveCount(0);
@@ -95,7 +95,7 @@ test("Edit changes the mood, and My notes says it was taken back", async ({ page
   await start(page);
   await page.getByRole("link", { name: "My notes" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Not sent yet." })).toBeVisible();
-  await button(page, /jump to the evening before/).click();
+  await button(page, /jump to the evening before/i).click();
   await button(page, "Approve and show my doctor").click();
   await button(page, "Back to my notes").click();
   const dinner = page.getByRole("region", { name: "Family dinner" });
@@ -117,7 +117,7 @@ test("the short check opens from My notes at any time", async ({ page }) => {
 
 test("the demo clock lists only events that would ask something", async ({ page }) => {
   await start(page);
-  await page.getByText("Demo clock:").click();
+  await page.getByText("Clock:").click();
   const select = page.getByLabel("Jump to the end of an event");
   await expect(select.locator("option", { hasText: "Client presentation" })).toHaveCount(0);
   await select.selectOption("2026-12-28T09:00:00+08:00");
@@ -127,7 +127,7 @@ test("the demo clock lists only events that would ask something", async ({ page 
 test("an end-of-day pick is still asked after a reload", async ({ page }) => {
   await start(page);
   await button(page, "Skip this check-in").click();
-  await page.getByText("Demo clock:").click();
+  await page.getByText("Clock:").click();
   await button(page, /8 PM/).click();
   await page.getByRole("region", { name: "End of day" }).getByRole("button", { name: "Dinner" }).click();
   await page.reload();
@@ -144,7 +144,7 @@ test("the consent text says which answers reach the staff log", async ({ page })
 test("My notes says so when it cannot be taken back yet", async ({ page, context }) => {
   await page.goto("/doctor");
   await page.getByRole("button", { name: "Invite patient" }).click();
-  await page.goto((await page.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!);
+  await page.goto((await page.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!);
   await page.getByRole("button", { name: /wants to connect with you/ }).click();
   await page.getByRole("link", { name: "Open Kumusta" }).click();
   await button(page, "Accept").click();
@@ -155,7 +155,7 @@ test("My notes says so when it cannot be taken back yet", async ({ page, context
   await button(page, "Skip").click();
   await expect(page.getByText("Connected to Dr. Lim")).toBeVisible();
   await page.getByRole("link", { name: "My notes" }).click();
-  await button(page, /jump to the evening before/).click();
+  await button(page, /jump to the evening before/i).click();
   await button(page, "Approve and show my doctor").click();
   await button(page, "Back to my notes").click();
   await expect(page.getByRole("status").filter({ hasText: "Sent to Dr. Lim." })).toBeVisible();
@@ -169,7 +169,7 @@ test("My notes says so when it cannot be taken back yet", async ({ page, context
 async function connect(page: Page) {
   await page.goto("/doctor");
   await page.getByRole("button", { name: "Invite patient" }).click();
-  await page.goto((await page.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!);
+  await page.goto((await page.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!);
   await page.getByRole("button", { name: /wants to connect with you/ }).click();
   await page.getByRole("link", { name: "Open Kumusta" }).click();
   await button(page, "Accept").click();
@@ -215,7 +215,7 @@ test("once the doctor finishes, My notes says the session ended and keeps every 
   const patient = await (await browser.newContext({ viewport: { width: 360, height: 740 } })).newPage();
   await doctor.goto("/doctor");
   await doctor.getByRole("button", { name: "Invite patient" }).click();
-  await patient.goto((await doctor.getByRole("link", { name: "Open demo inbox" }).getAttribute("href"))!);
+  await patient.goto((await doctor.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!);
   await patient.getByRole("button", { name: /wants to connect with you/ }).click();
   await patient.getByRole("link", { name: "Open Kumusta" }).click();
   await button(patient, "Accept").click();
@@ -226,7 +226,7 @@ test("once the doctor finishes, My notes says the session ended and keeps every 
   await button(patient, "Skip").click();
   await expect(patient.getByText("Connected to Dr. Lim")).toBeVisible();
   await patient.getByRole("link", { name: "My notes" }).click();
-  await button(patient, /jump to the evening before/).click();
+  await button(patient, /jump to the evening before/i).click();
   const all = await patient.getByRole("heading", { name: /^Check-ins/ }).innerText();
   await button(patient, "Approve and show my doctor").click();
   await button(patient, "Back to my notes").click();
@@ -262,7 +262,7 @@ test("on one device too, a finished consult is not called taken back", async ({ 
 test("on a slow link nothing is called sent or taken back before the server says so", async ({ page }) => {
   await connect(page);
   await page.getByRole("link", { name: "My notes" }).click();
-  await button(page, /jump to the evening before/).click();
+  await button(page, /jump to the evening before/i).click();
   let release = () => {};
   let held = new Promise<void>((done) => (release = done));
   await page.route("**/api/session", async (route) => {

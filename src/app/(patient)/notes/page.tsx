@@ -356,7 +356,7 @@ function NotesList({ state }: { state: AppState }) {
               <div className={withheld ? "mt-2" : undefined}>{approveButton}</div>
               <p className="mt-2 text-xs text-muted">You can send this from {formatWhen(reviewFrom())}.</p>
               <Button variant="secondary" className="mt-2 w-full" onClick={() => update((s) => ({ ...s, now: reviewFrom() }))}>
-                Demo: jump to the evening before the consult
+                Jump to the evening before the consult
               </Button>
             </>
           )}
@@ -382,7 +382,7 @@ function NotesList({ state }: { state: AppState }) {
       ) : null}
       <p className="text-center text-sm">
         <Link href="/doctor" className="inline-flex min-h-11 items-center text-muted underline">
-          Demo: open the doctor page
+          Open the doctor page
         </Link>
       </p>
     </Screen>

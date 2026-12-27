@@ -39,7 +39,7 @@ test("notes: the three actions share one row and are easy to tap", async ({ page
 
 test("notes: with 200% text the approve button is at the end, not floating, and works", async ({ page }) => {
   await start(page);
-  await page.goto("/demo");
+  await page.goto("/tour");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   const approve = page.getByRole("button", { name: "Approve and show my doctor" });
   await expect(approve).toBeInViewport();
@@ -60,26 +60,26 @@ test("AI view: a check-in with nothing replaced is shown once", async ({ page })
 
 test("demo: works from a fresh browser in any order", async ({ page }) => {
   const errors = watchConsole(page);
-  await page.goto("/demo");
+  await page.goto("/tour");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("More than “I’m okay”.");
   await expect(page.getByRole("link", { name: "Kumusta" })).toBeVisible();
-  await expect(page.getByText("made up", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("sample people", { exact: false }).first()).toBeVisible();
   await expectFits(page);
 
   await page.getByRole("button", { name: "Open the doctor page" }).click();
   await expect(page.getByText("No patient yet.", { exact: false })).toBeVisible();
 
-  await page.goto("/demo");
+  await page.goto("/tour");
   await page.getByRole("button", { name: "Jump to the evening before" }).click();
   await begin(page);
   await page.getByRole("button", { name: "Approve and show my doctor" }).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
 
-  await page.goto("/demo");
+  await page.goto("/tour");
   await page.getByRole("link", { name: "Try it on two devices" }).click();
   await expect(page.getByRole("button", { name: "Invite patient" })).toBeInViewport();
 
-  await page.goto("/demo");
+  await page.goto("/tour");
   await page.getByRole("button", { name: "Start as Ana" }).click();
   await expect(page.getByRole("heading", { name: "Kumusta?" })).toBeVisible();
   expect(errors).toEqual([]);
@@ -87,7 +87,7 @@ test("demo: works from a fresh browser in any order", async ({ page }) => {
 
 test("the demo tour is offered on the opener, but not over an accepted invite", async ({ page }) => {
   await page.goto("/");
-  const tour = page.getByRole("link", { name: "See the demo tour" });
+  const tour = page.getByRole("link", { name: "See how it works" });
   await expect(tour).toBeVisible();
   await page.evaluate(() => localStorage.setItem("kumusta:pending:v1", "a".repeat(32)));
   await page.reload();
