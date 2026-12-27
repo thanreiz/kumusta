@@ -7,24 +7,25 @@ import { followUp } from "@/lib/follow-ups";
 import type { Tap } from "@/lib/state";
 import { update } from "@/lib/store";
 import { muteEvent } from "@/lib/topics";
-import { Band, MoodFace } from "./art";
+import { Band } from "./art";
+import { FaceChoice, faceGrid } from "./face-choice";
 import { Heading } from "./focus";
 import { Icon } from "./icon";
-import { Button, fieldClass } from "./ui";
 import { words } from "./week-strip";
+import { WriteField } from "./write-field";
 
 const taps: Tap[] = ["good", "okay", "hard"];
-const tile = "flex min-h-35.5 flex-col items-center justify-center gap-2.5 rounded-card px-1.5 pt-3.5 pb-3 text-[1.0625rem] font-semibold shadow-soft";
-const face = "h-auto w-full max-w-19.5";
+const ready = "inline-flex min-h-11 items-center rounded-btn bg-surface px-4 py-2 text-[0.9375rem] shadow-soft";
+const ownWords = "inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-accent px-4 py-2 text-[0.9375rem] font-semibold text-accent";
 const textButton = "inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-field text-sm hover:underline hover:underline-offset-4";
 const onGreen = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn border border-on-deep-muted px-3.5 text-sm font-semibold text-on-deep transition duration-200 ease-out hover:bg-deep-raised";
 
 /** The dark green part at the top of the check-in. The header above it has the same colour. */
-export function Green({ greeting, className = "pb-7", children }: { greeting: string; className?: string; children?: ReactNode }) {
+export function Green({ greeting, className = "pb-7", row = "flex-wrap items-center gap-x-2", children }: { greeting: string; className?: string; row?: string; children?: ReactNode }) {
   return (
     <Band left="w-[calc(50%-19.25rem)]" className={className}>
-      <div className="relative mx-auto flex w-full max-w-xl flex-wrap items-center gap-x-2 wrap-anywhere">
-        <p data-week className={children ? "mr-auto text-[1.0625rem] font-semibold" : "text-2xl leading-8 font-bold"}>
+      <div className={`relative mx-auto flex w-full max-w-xl wrap-anywhere ${row}`}>
+        <p className={children ? "mr-auto text-[1.0625rem] font-semibold" : "text-2xl leading-8 font-bold"}>
           {greeting}
         </p>
         {children}
@@ -33,36 +34,17 @@ export function Green({ greeting, className = "pb-7", children }: { greeting: st
   );
 }
 
-/** A copy of the chosen face leaves its tile and lands on Today, which then shows it. */
-function fly(card: HTMLElement) {
+/** The chosen face pops up on Today in the week. */
+function pop(card: HTMLElement) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const chosen = card.querySelector("[data-chosen]");
-  const from = chosen?.querySelector("svg");
-  if (!chosen || !from) return;
-  const move = "cubic-bezier(0.65, 0, 0.35, 1)";
-  chosen.animate([{ backgroundColor: "var(--color-surface)", color: "var(--color-ink)", offset: 0 }], { duration: 200, easing: move });
-  const main = card.closest("main");
-  // The week slides in again after a note was open. End that first, so the face knows where to land.
-  main?.querySelectorAll("[data-week]").forEach((part) => part.getAnimations({ subtree: true }).forEach((a) => a.finish()));
-  const spot = main?.querySelector('[aria-current="date"] [data-face] svg');
-  if (!main || !spot) return;
-  const [a, b] = [from.getBoundingClientRect(), spot.getBoundingClientRect()];
-  if (!a.width || !b.width) return;
-  const copy = from.cloneNode(true) as SVGElement;
-  copy.setAttribute("class", "pointer-events-none fixed top-0 left-0 z-10 origin-top-left");
-  copy.style.width = `${b.width}px`;
-  main.append(copy);
-  const flight = copy.animate(
-    [{ transform: `translate(${a.x}px,${a.y}px) scale(${a.width / b.width})` }, { transform: `translate(${b.x}px,${b.y}px) scale(1)` }],
-    { duration: 750, easing: move, fill: "forwards" },
-  );
-  flight.finished.catch(() => {}).then(() => copy.remove());
-  const landing = spot.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 750 });
-  return () => {
-    flight.cancel();
-    landing.cancel();
-    copy.remove();
-  };
+  const today = card.closest("main")?.querySelector('[aria-current="date"] [data-face] svg');
+  const rise = today?.animate([{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }], {
+    delay: 120,
+    duration: 420,
+    easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+    fill: "backwards",
+  });
+  return () => rise?.cancel();
 }
 
 export type Saved = { tap: Tap; when: number; heavy: boolean };
@@ -74,13 +56,14 @@ type Props = {
   time: string;
   /** Set once this question is answered. The card stays and says so. */
   saved?: Saved | null;
-  /** The answer is in, and its three faces are back to pick another. */
-  changing?: boolean;
+  /** The patient chose this one from a list, so the focus follows to it. */
+  picked?: boolean;
   /** The line already saved with this check-in. */
   kept?: string;
   onSaved: (tap: Tap) => void;
   onSkipped: (message: string) => void;
-  onChange: (changing: boolean) => void;
+  /** The text field opened or closed, so the page can ease around it. */
+  onWriting: () => void;
   /** Puts a saved answer away. */
   onDone: () => void;
 };
@@ -89,61 +72,70 @@ type Props = {
  * One question and three faces. The faces are the action, so there is no main button.
  * A check-in the patient started has no event: it can only be answered or closed.
  */
-export function CheckinCard({ event, greeting, time, saved, changing, kept = "", onSaved, onSkipped, onChange, onDone }: Props) {
+export function CheckinCard({ event, greeting, time, saved, picked, kept = "", onSaved, onSkipped, onWriting, onDone }: Props) {
   const [open, setOpen] = useState(false);
+  const write = (now: boolean) => {
+    setOpen(now);
+    onWriting();
+  };
   const [line, setLine] = useState(kept);
   const card = useRef<HTMLElement>(null);
   const anytime = isAnytime(event.id);
-  const question = saved ? (anytime ? "Saved." : `Saved. ${isDay(event.id) ? "Your day" : event.title} was ${saved.tap}.`) : anytime ? "How are you right now?" : promptText(event);
-  const heading = `order-1 mt-3 w-full ${question.length > 34 ? "text-[1.625rem] wide:text-3xl" : "text-[2.375rem] tracking-[-0.02em] wide:text-4xl"}`;
+  const question = saved ? (anytime || isDay(event.id) ? `Your day was ${saved.tap}.` : `Saved. ${event.title} was ${saved.tap}.`) : anytime ? "How are you right now?" : promptText(event);
+  const heading = `mt-3 w-full ${question.length > 34 ? "text-[1.625rem] wide:text-3xl" : "text-[2.375rem] tracking-[-0.02em] wide:text-4xl"}`;
   const next = saved ? followUp(event, saved.tap) : null;
   // One of the ready answers was picked: ask one thing more about it.
   const more = next?.answers.find((a) => a.line === kept)?.more;
-  const ask = more ?? next?.question;
+  const ask = more ?? next?.opening;
+  // The ready answers are up, with a place for her own words among them.
+  const choosing = next && !kept;
+  // Typed before an answer was picked. It is saved with the answer.
+  const draft = saved ? "" : (line ?? "").trim();
   const writing = useRef<HTMLButtonElement>(null);
   const keep = () => update((s) => addLine(s, event.id, line));
+
+  // After risky words the chosen face is alone, so nothing smiles next to it. A tap on it brings the others back.
+  const [all, setAll] = useState(false);
+  const alone = saved?.heavy && !all;
+  const answer = (tap: Tap) => {
+    // A ready answer belongs to the face it was picked under. Her own words stay.
+    const words = more && line.trim() === kept ? "" : line;
+    setLine(words);
+    update((s) => saveCheckin(s, event.id, tap, words));
+    if (open) write(false);
+    onSaved(tap);
+  };
 
   const when = saved?.when;
   useEffect(() => {
     // Only straight after the tap, not when the card comes back into view.
-    if (when && Date.now() - when < 300) return fly(card.current!);
+    if (when && Date.now() - when < 300) return pop(card.current!);
   }, [when]);
 
   return (
     <section ref={card} aria-label={saved ? "Saved" : "Check-in"} data-writing={open || undefined}>
       <Green greeting={greeting} className="pb-24">
-        {saved || changing || anytime ? (
+        {saved || anytime || picked ? (
           <Heading key={saved ? "saved" : "ask"} as="h2" className={heading}>
             {question}
           </Heading>
         ) : (
           <h2 className={heading}>{question}</h2>
         )}
-        <p className="order-1 mt-2 w-full text-on-deep-muted">{time}</p>
-        {/* Shown next to the greeting, but read after the question it is about. */}
-        <div className="ml-auto flex flex-wrap gap-1.5">
+        <p className="mt-2 mr-auto text-on-deep-muted">{time}</p>
+        {/* On the row of the time, so no row is left empty. */}
+        <div className="mt-2 ml-auto flex flex-wrap gap-1.5">
           {saved ? (
-            <>
-              {open ? null : (
-                <button type="button" className={onGreen} onClick={() => onChange(true)}>
-                  Change
-                </button>
-              )}
-              <button
-                type="button"
-                className={onGreen}
-                onClick={() => {
-                  // Words already typed are kept, and checked for risk like any other.
-                  if (open) keep();
-                  onDone();
-                }}
-              >
-                Done
-              </button>
-            </>
-          ) : changing ? (
-            <button type="button" className={onGreen} onClick={() => onChange(false)}>
-              Cancel
+            <button
+              type="button"
+              className={onGreen}
+              onClick={() => {
+                // Words already typed are kept, and checked for risk like any other.
+                if (open) keep();
+                onDone();
+              }}
+            >
+              Done
             </button>
           ) : (
             <button
@@ -162,104 +154,122 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
       </Green>
 
       <div className="relative mx-auto -mt-18 w-full max-w-[38.5rem] px-5">
-        {saved ? (
-          <>
-            <p className="sr-only">Today: {words[saved.tap]}</p>
-            {/* After a hard answer only that face stays, so nothing smiles next to it. */}
-            <div aria-hidden="true" className="grid grid-cols-3 gap-2.5">
-              {taps
-                .filter((tap) => !saved.heavy || tap === saved.tap)
-                .map((tap) => {
-                  const chosen = tap === saved.tap;
-                  return (
-                    <span key={tap} data-chosen={chosen || undefined} className={`${tile} ${chosen ? "bg-leaf text-on-deep" : "bg-surface"} ${saved.heavy ? "col-start-2" : ""}`}>
-                      <MoodFace tap={tap} className={face} />
-                      {words[tap]}
-                    </span>
-                  );
-                })}
-            </div>
-          </>
-        ) : (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2.5">
-            {taps.map((tap) => (
-              <button
-                key={tap}
-                type="button"
-                className={`${tile} bg-surface transition duration-200 ease-out hover:bg-accent-soft active:scale-96`}
-                onClick={() => {
-                  update((s) => saveCheckin(s, event.id, tap, line));
-                  setOpen(false);
-                  onSaved(tap);
-                }}
-              >
-                <MoodFace tap={tap} className={face} />
-                {words[tap]}
-              </button>
-            ))}
-          </div>
-        )}
+        {saved ? <p className="sr-only">Today: {words[saved.tap]}</p> : null}
+        {/* The faces stay buttons after an answer, so another one is only a tap away. */}
+        <div className={alone ? "grid grid-cols-3 gap-2.5" : faceGrid}>
+          {taps
+            .filter((tap) => !alone || tap === saved?.tap)
+            .map((tap) => {
+              const again = tap === saved?.tap;
+              return <FaceChoice key={tap} tap={tap} chosen={saved?.tap ?? null} className={alone ? "col-start-2" : ""} onClick={() => (again ? setAll(true) : answer(tap))} />;
+            })}
+        </div>
 
+        {/* Another key, so what comes back fades in. */}
+        <div data-area>
+        <div key={open ? "write" : "read"} className={`flow-root ${open ? "" : "animate-[fade-in_300ms_var(--ease-out)]"}`}>
         {open ? (
           <div className="mt-3">
-            <label htmlFor="line" className="text-sm font-semibold">
-              {saved ? ask : "One line, if you like. Then tap an answer to save it."}
-            </label>
-            <textarea id="line" autoFocus onFocus={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)} rows={2} maxLength={MAX_LINE} value={line} onChange={(e) => setLine(e.target.value)} className={`mt-1.5 resize-none ${fieldClass}`} />
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="text-sm text-muted">
-                {line.length}/{MAX_LINE}
-              </p>
-              {saved ? (
-                <Button
-                  onClick={() => {
-                    keep();
-                    setOpen(false);
-                  }}
-                >
-                  Save
-                </Button>
-              ) : null}
-            </div>
+            <WriteField
+              id="line"
+              topic={event.id}
+              label={saved ? ask : "One line, if you like. Tap an answer to save it."}
+              value={line}
+              max={MAX_LINE}
+              onChange={setLine}
+              onBack={() => {
+                // After an answer Back means leave it as it was. Before one, the words wait for the answer.
+                if (saved) setLine(more ? `${kept} ` : kept);
+                write(false);
+                requestAnimationFrame(() => writing.current?.focus({ preventScroll: true }));
+              }}
+              onSave={
+                saved
+                  ? () => {
+                      keep();
+                      write(false);
+                    }
+                  : undefined
+              }
+            />
           </div>
         ) : saved && kept ? (
           <p className="mt-4 wrap-anywhere">“{kept}”</p>
+        ) : draft ? (
+          <div className="mt-4 wrap-anywhere">
+            <p>“{draft}”</p>
+            <p className="mt-1 text-sm text-muted">Tap an answer to save it.</p>
+          </div>
         ) : next ? (
-          <div role="group" aria-labelledby="follow-up" className="mt-4">
-            <p id="follow-up" className="text-lg font-semibold">
-              {next.question}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {next.answers.map((a) => (
+          <div className="mt-4 grid *:[grid-area:1/1]">
+            {/* All three sets share one place, as tall as the tallest, so nothing below moves when the answer changes. */}
+            {taps
+              .filter((tap) => tap !== saved!.tap)
+              .map((tap) => {
+                const other = followUp(event, tap);
+                return (
+                  <div key={tap} aria-hidden="true" data-room className="invisible">
+                    <div className="text-lg font-semibold">{other.opening}</div>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {other.answers.map((a) => (
+                        <span key={a.line} className={ready}>
+                          {a.line}
+                        </span>
+                      ))}
+                      <span className={ownWords}>
+                        <Icon name="edit" className="size-4.5 shrink-0" />
+                        Something else
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            <div role="group" aria-labelledby="follow-up">
+              <p id="follow-up" className="text-lg font-semibold">
+                {next.opening}
+              </p>
+              <div key={saved?.tap} className="rises mt-2 flex flex-wrap gap-2">
+                {next.answers.map((a) => (
+                  <button
+                    key={a.line}
+                    type="button"
+                    className={`${ready} text-left transition duration-200 ease-out hover:bg-accent-soft active:scale-96`}
+                    onClick={() => {
+                      // A space after it, so more words can follow.
+                      setLine(`${a.line} `);
+                      update((s) => addLine(s, event.id, a.line));
+                      // The answers go away. The next question takes the focus.
+                      requestAnimationFrame(() => writing.current?.focus({ preventScroll: true }));
+                    }}
+                  >
+                    {a.line}
+                  </button>
+                ))}
+                {/* Her own words are one more answer, so they sit with the others. */}
                 <button
-                  key={a.line}
+                  ref={writing}
                   type="button"
-                  className="min-h-11 rounded-btn bg-surface px-4 py-2 text-left text-[0.9375rem] shadow-soft transition duration-200 ease-out hover:bg-accent-soft active:scale-96"
-                  onClick={() => {
-                    // A space after it, so more words can follow.
-                    setLine(`${a.line} `);
-                    update((s) => addLine(s, event.id, a.line));
-                    // The answers go away. The next question takes the focus.
-                    writing.current?.focus({ preventScroll: true });
-                  }}
+                  className={`${ownWords} text-left transition duration-200 ease-out hover:bg-accent-soft active:scale-96`}
+                  onClick={() => write(true)}
                 >
-                  {a.line}
+                  <Icon name="edit" className="size-4.5 shrink-0" />
+                  Something else
                 </button>
-              ))}
+              </div>
             </div>
           </div>
         ) : null}
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
-          {open ? (
+          {open || choosing ? (
             <span />
           ) : (
-            <button ref={writing} type="button" className={`${textButton} text-left font-semibold ${more ? "text-base!" : ""} text-accent`} onClick={() => setOpen(true)}>
+            <button ref={writing} type="button" className={`${textButton} text-left font-semibold ${more ? "text-base!" : ""} text-accent`} onClick={() => write(true)}>
               <Icon name="edit" className="size-4.5 shrink-0" />
-              {more ?? (saved ? (kept ? "Edit your line" : "Write my own") : "Tell me more")}
+              {more ?? (kept || draft ? "Edit your line" : "Tell me more")}
             </button>
           )}
           {/* Not right after a ready answer: it would land under the finger that picked it. */}
-          {anytime || changing || more ? null : (
+          {anytime || more ? null : (
             <button
               type="button"
               className={`${textButton} text-[0.8125rem] text-muted`}
@@ -272,6 +282,8 @@ export function CheckinCard({ event, greeting, time, saved, changing, kept = "",
               Don&apos;t bring this up again
             </button>
           )}
+        </div>
+        </div>
         </div>
       </div>
     </section>

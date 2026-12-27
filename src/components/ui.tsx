@@ -28,6 +28,10 @@ export function Button({ variant = "primary", className = "", ...props }: Compon
 export const fieldClass =
   "block w-full rounded-field border-[1.5px] border-field bg-surface p-3 text-base hover:border-accent-strong focus-visible:border-accent-strong focus-visible:outline-offset-[-2px]";
 
+/** On every `<details>`: it unfolds softly, where the browser can. */
+export const unfold =
+  "[interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden motion-safe:[&::details-content]:[transition:height_360ms_cubic-bezier(0.32,0.72,0,1),content-visibility_360ms_allow-discrete] [&[open]::details-content]:h-auto";
+
 const tones = {
   plain: "bg-card",
   marked: "bg-gold-soft",
