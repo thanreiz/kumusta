@@ -138,7 +138,7 @@ test("the consent text says which answers reach the staff log", async ({ page })
   await page.goto("/");
   await button(page, "Start").click();
   await expect(page.getByText("Any answer that sounds risky shows the hotline.")).toBeVisible();
-  await expect(page.getByText("For the most serious ones, on-duty clinic staff are alerted even if you don’t ask.")).toBeVisible();
+  await expect(page.getByText("Once a clinic is connected, on-duty clinic staff are alerted to the most serious ones, even if you don’t ask.")).toBeVisible();
 });
 
 test("My notes says so when it cannot be taken back yet", async ({ page, context }) => {
