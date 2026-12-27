@@ -96,8 +96,8 @@ export function Stage({ pose, open, children }: { pose: Pose; open?: boolean; ch
 export function Curve() {
   return (
     <svg viewBox="0 0 390 122" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-      <path className="pours fill-ring-deep" d="M0 0H390V122C300 100 200 74 110 74 70 74 30 79 0 88Z" />
-      <path className="pours fill-deep [animation-delay:110ms]" d="M0 0H390V118C300 92 190 66 110 66 70 66 30 71 0 80Z" />
+      <path className="pours fill-leaf" d="M0 0H390V122C300 100 200 74 110 74 70 74 30 79 0 88Z" />
+      <path className="pours fill-accent [animation-delay:110ms]" d="M0 0H390V118C300 92 190 66 110 66 70 66 30 71 0 80Z" />
     </svg>
   );
 }

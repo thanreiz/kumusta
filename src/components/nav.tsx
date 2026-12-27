@@ -70,7 +70,7 @@ export function Dock() {
         className="no-print sticky bottom-0 z-20 order-last bg-surface px-3 pb-3 wide:absolute wide:top-3.5 wide:right-12 wide:bottom-auto wide:bg-transparent wide:p-0"
       >
         <div ref={pill} className="relative isolate overflow-hidden rounded-4xl bg-accent-soft max-wide:focus-within:outline-offset-0 wide:rounded-none wide:bg-transparent">
-          {["fill-ring-deep", "fill-deep"].map((fill) => (
+          {["fill-leaf", "fill-accent"].map((fill) => (
             <svg key={fill} viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" className={`fills absolute bottom-0 left-0 -z-10 h-[150%] w-[200%] wide:hidden ${fill}`}>
               <path d={wave} />
             </svg>

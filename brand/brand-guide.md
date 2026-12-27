@@ -25,6 +25,7 @@ The idea: two hands that reach for each other. They are apart while nothing was 
 | Text, quieter text | `ink`, `muted` |
 | The main action, links, what is picked | `accent`; hover `accent-strong`; second button `accent-soft` |
 | Green screens, the header, the tab bar, the doctor's panel | `deep`, with `on-deep` text |
+| Bright green for shapes: tick boxes, the edge of the header curve, water. White on it only at 24 px or as an icon | `leaf` |
 | Thin lines, one marked word or block | `gold`, `gold-soft` |
 | The patient's initial | `peach`, `on-peach` |
 | Moods | `good`, `okay`, `hard` |
@@ -35,7 +36,7 @@ Gold is never text and never a button. Red is for the hotline, errors and the on
 
 ## Type
 
-DM Sans for everything: 600 for headings, labels and buttons, 400 for text. Nothing is smaller than 13 px, and fields are 16 px or more, so phones do not zoom in.
+DM Sans for everything: 500 for headings, 600 for labels and buttons, 400 for text. Nothing is smaller than 13 px, and fields are 16 px or more, so phones do not zoom in.
 
 ## Shape
 

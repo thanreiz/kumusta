@@ -2,27 +2,28 @@
 
 /* Values come from brand/tokens.css; tests/look.test.ts keeps the two the same. */
 @theme {
-  --color-bg: #ffffff;
+  --color-bg: #fdfffe;
   --color-surface: #ffffff;
-  --color-card: #f4f6f5;
+  --color-card: #f8f8f8;
   --color-ink: #22333a;
   --color-muted: #546168;
   --color-line: #dfe5e2;
   --color-field: #6f7f78;
-  --color-accent: #327055;
+  --color-accent: #38775f;
   --color-accent-strong: #275843;
-  --color-accent-soft: #e4efe9;
+  --color-accent-soft: #eaf3ef;
   --color-on-accent: #ffffff;
-  --color-deep: #327055;
+  --color-leaf: #469073;
+  --color-deep: #37715a;
   --color-deep-raised: #275843;
   --color-on-deep: #ffffff;
   --color-on-deep-muted: #e6f1eb;
   --color-ring-deep: #b4d3c4;
   --color-gold: #c9ab78;
-  --color-gold-soft: #fbe7c4;
+  --color-gold-soft: #fdeed3;
   --color-peach: #f3d3ac;
   --color-on-peach: #5a3a22;
-  --color-mark: #fdeccb;
+  --color-mark: #fdeed3;
   --color-good: #8ccba9;
   --color-okay: #f0cf8f;
   --color-hard: #a9b9de;
@@ -72,7 +73,7 @@ body {
 h1,
 h2,
 h3 {
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.14;
   /* So that a text size utility does not bring its body line height. */

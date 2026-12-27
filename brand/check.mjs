@@ -23,8 +23,8 @@ const need = (min, list) => list.split(",").forEach((pair) => {
 });
 need(4.5, `ink on bg, ink on surface, ink on accent-soft, ink on gold-soft, ink on danger-soft, ink on good, ink on okay, ink on hard,
   muted on bg, muted on surface, muted on line, muted on gold-soft, accent on bg, accent on surface, accent on accent-soft, on-accent on accent, on-accent on accent-strong,
-  on-deep on deep, on-deep on deep-raised, on-deep-muted on deep, on-deep-muted on deep-raised, danger on danger-soft, danger on surface, danger on bg, ink on card, muted on card, accent on card, danger on card, on-peach on peach, ink on gold-soft, accent on gold-soft`);
-need(3, `field on bg, field on surface, accent on bg, focus on bg, focus on surface, focus on accent-soft, focus-deep on deep, focus-deep on deep-raised, ring-deep on deep, field on card, focus on card, danger on surface`);
+  on-deep on deep, on-deep on deep-raised, on-deep-muted on deep, on-deep-muted on deep-raised, danger on danger-soft, danger on surface, danger on bg, ink on card, muted on card, accent on card, danger on card, on-peach on peach, on-deep on accent, ink on gold-soft, accent on gold-soft`);
+need(3, `on-deep on leaf, field on bg, field on surface, accent on bg, focus on bg, focus on surface, focus on accent-soft, focus-deep on deep, focus-deep on deep-raised, ring-deep on deep, field on card, focus on card, danger on surface`);
 
 if (problems.length) { console.error("\n" + problems.join("\n")); process.exit(1); }
 // Gold is only for thin decorative lines and the logo, so it has no pair here.

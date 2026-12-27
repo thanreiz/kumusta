@@ -3,22 +3,23 @@
    Contrast for every pair in use is checked by `node brand/check.mjs`. */
 :root {
   /* Ground and text */
-  --color-bg: #ffffff;
+  --color-bg: #fdfffe;
   --color-surface: #ffffff;
-  --color-card: #f4f6f5;
+  --color-card: #f8f8f8;
   --color-ink: #22333a;
   --color-muted: #546168;
   --color-line: #dfe5e2; /* dividers only, never the edge of a control */
   --color-field: #6f7f78; /* edges of fields and choices, 3:1 or more */
 
   /* Green: actions */
-  --color-accent: #327055;
+  --color-accent: #38775f;
   --color-accent-strong: #275843;
-  --color-accent-soft: #e4efe9;
+  --color-accent-soft: #eaf3ef;
   --color-on-accent: #ffffff;
 
   /* Deep: the green screens, the header and the tab bar */
-  --color-deep: #327055;
+  --color-leaf: #469073;
+  --color-deep: #37715a;
   --color-deep-raised: #275843;
   --color-on-deep: #ffffff;
   --color-on-deep-muted: #e6f1eb;
@@ -26,7 +27,7 @@
 
   /* Gold: thin lines and one marked block. Never text. */
   --color-gold: #c9ab78;
-  --color-gold-soft: #fbe7c4;
+  --color-gold-soft: #fdeed3;
   --color-peach: #f3d3ac;
   --color-on-peach: #5a3a22;
 
@@ -60,7 +61,7 @@
   --tracking-heading: -0.015em;
   --weight-body: 400;
   --weight-strong: 600;
-  --weight-heading: 600;
+  --weight-heading: 500;
   --measure: 65ch;
 
   /* Spacing: steps of 4 */
