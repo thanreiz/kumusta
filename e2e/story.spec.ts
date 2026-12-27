@@ -72,7 +72,7 @@ test("a check-in Ana starts herself reaches the week, My notes and the doctor", 
   await next(page, toNotes).click();
   await expect(page.getByRole("region", { name: "Quick check-in" })).toContainText(line);
   await approveAndOpenDoctor(page);
-  await expect(page.getByRole("list", { name: "All shared check-ins" }).getByRole("listitem").filter({ hasText: line })).toHaveCount(1);
+  await expect(page.getByRole("region", { name: "All shared check-ins" }).getByRole("listitem").filter({ hasText: line })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

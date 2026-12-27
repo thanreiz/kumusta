@@ -5,11 +5,11 @@ import { Button } from "@/components/ui";
 import { differing } from "@/lib/mismatch";
 import type { Tap } from "@/lib/state";
 
-/** The line, with the sentences that differ from the tap marked. `on` is for a card that already has the mark's colour. */
+/** The line, with the sentences that differ from the tap marked. `on` is for a card that is gold or already green, where the mark must be white. */
 export const Differs = ({ tap, line, on }: { tap: Tap; line: string; on?: boolean }) =>
   differing({ tap, line }).map((p, i) =>
     p.differs ? (
-      <mark key={i} className={`rounded-md box-decoration-clone px-1 text-ink print:bg-transparent print:p-0 ${on ? "bg-surface" : "bg-mark"}`}>
+      <mark key={i} className={`rounded-md box-decoration-clone px-1 text-ink print:bg-transparent print:p-0 ${on ? "bg-surface" : "bg-accent-soft"}`}>
         {p.text}
       </mark>
     ) : (

@@ -5,7 +5,7 @@ import { begin, start } from "./helpers";
 // specs/delete-my-data.md
 
 const MARKER = "Purple umbrella on the windowsill";
-const ENDED = "This session has ended. Invite your patient again.";
+const ENDED = "Invite your patient again.";
 const DONE = "Your data is deleted.";
 const WAITING = "Deleted from this device.";
 const DONE_TEXT = "It is gone from this device and from our server.";

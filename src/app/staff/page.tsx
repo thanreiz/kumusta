@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { StaffHeader } from "@/components/doctor/header";
 import { Notice } from "@/components/doctor/notice";
 import { Shell } from "@/components/doctor/shell";
 import type { IconName } from "@/components/icon";
@@ -13,18 +12,33 @@ import type { AppState, Log } from "@/lib/state";
 import { useAppState } from "@/lib/store";
 import { formatWhen } from "@/lib/time";
 
-function List({ title, icon, items, empty }: { title: string; icon: IconName; items: Log[]; empty: string }) {
+const sourceOf = (l: Log) => {
+  const event = eventById(l.eventId);
+  if (event) return `Check-in after “${swapped(event.title)}”`;
+  if (l.eventId === "phq") return "Depression questionnaire";
+  if (l.eventId === "about") return "Their own words at the start";
+  return "An edit to a learned pattern";
+};
+
+function List({ title, hint, icon, items, empty }: { title: string; hint: string; icon: IconName; items: Log[]; empty: string }) {
   return (
     <Card label={title}>
       <IconHeading icon={icon}>{title}</IconHeading>
+      <p className="text-sm text-muted">{hint}</p>
       <div aria-live="polite">
         {items.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">{empty}</p>
+          <p className="mt-3 text-base">{empty}</p>
         ) : (
-          <ul className="slides mt-2 flex flex-col gap-2 text-sm">
+          <ul className="slides mt-3 flex flex-col divide-y divide-line">
             {items.map((l, i) => (
-              <li key={i} className="rounded-field bg-bg px-3 py-2">
-                Ana · {formatWhen(l.at)} · {eventById(l.eventId) ? `check-in after “${swapped(eventById(l.eventId)!.title)}”` : l.eventId === "phq" ? "depression questionnaire" : l.eventId === "about" ? "their own words at the start" : "an edit to a learned pattern"}
+              <li
+                key={i}
+                className="flex min-h-11 flex-col justify-center py-1.5"
+              >
+                <span className="font-semibold">{sourceOf(l)}</span>
+                <span className="text-sm text-muted">
+                  Ana · {formatWhen(l.at)}
+                </span>
               </li>
             ))}
           </ul>
@@ -35,10 +49,30 @@ function List({ title, icon, items, empty }: { title: string; icon: IconName; it
 }
 
 const Logs = ({ alerts, requests }: { alerts: Log[]; requests: Log[] }) => (
-  <>
-    <List title="Clinic alerts (most serious)" icon="warning" items={alerts} empty="No alerts." />
-    <List title="Reach-out requests (patient said yes)" icon="callback" items={requests} empty="No requests." />
-  </>
+  <div className="grid gap-4 wide:grid-cols-2 wide:items-start">
+    <List
+      title="Clinic alerts"
+      hint="The most serious lines"
+      icon="warning"
+      items={alerts}
+      empty="No alerts logged. Kumusta can miss things."
+    />
+    <List
+      title="Reach-out requests"
+      hint="Ana said yes to a call"
+      icon="callback"
+      items={requests}
+      empty="No requests logged."
+    />
+  </div>
+);
+
+const Fact = () => (
+  <Card label="Where this log stands">
+    <p className="text-lg font-semibold">
+      No clinic is connected yet, so nobody is contacted.
+    </p>
+  </Card>
 );
 
 function Body({ care, state }: { care: Care; state: AppState }) {
@@ -53,7 +87,10 @@ function Body({ care, state }: { care: Care; state: AppState }) {
           <p role="status" className="text-sm">
             This session has ended. Invite your patient again.
           </p>
-          <Link href="/doctor" className="inline-flex min-h-11 items-center text-sm text-accent underline">
+          <Link
+            href="/doctor"
+            className="inline-flex min-h-11 items-center text-sm text-accent underline"
+          >
             Go to the doctor page
           </Link>
         </Card>
@@ -69,7 +106,15 @@ function Body({ care, state }: { care: Care; state: AppState }) {
       </>
     );
   }
-  if (!stale) return <p role="status" className="rounded-card bg-card p-4 text-muted">Loading…</p>;
+  if (!stale) {
+    return (
+      <Card>
+        <p role="status" className="text-muted">
+          Loading…
+        </p>
+      </Card>
+    );
+  }
   return (
     <>
       <Notice last={false} />
@@ -81,10 +126,15 @@ function Body({ care, state }: { care: Care; state: AppState }) {
 export default function Staff() {
   const state = useAppState();
   const care = useCare();
-  if (!state || !care) return <p role="status" className="p-6 text-center text-muted">Loading…</p>;
+  if (!state || !care)
+    return (
+      <p role="status" className="p-6 text-center text-muted">
+        Loading…
+      </p>
+    );
   return (
-    <Shell current="staff" care={care} state={state}>
-      <StaffHeader />
+    <Shell current="staff" care={care} state={state} title="Clinic staff log">
+      <Fact />
       <Body care={care} state={state} />
     </Shell>
   );

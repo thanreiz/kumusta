@@ -50,7 +50,7 @@ test("doctor invites, patient accepts and approves, doctor sees it, an edit clos
   await expect(doctor.locator("main")).not.toContainText(names);
 
   await inNote(patient.getByRole("region", { name: "Family dinner" }), "Remove");
-  await expect(doctor.getByText("Ana changed the notes. Waiting for a new OK.")).toBeVisible({ timeout: 5000 });
+  await expect(doctor.getByText("Ana changed the notes")).toBeVisible({ timeout: 5000 });
   await expect(doctor.getByText("Waiting for a new OK", { exact: true })).toBeVisible();
   await expect(doctor.getByRole("region", { name: "Conversation starters" })).toHaveCount(0);
 
@@ -93,7 +93,7 @@ test("leaving closes the doctor's view", async ({ browser }) => {
   await patient.getByRole("button", { name: /Connected to Dr\. Lim/ }).click();
   await patient.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
   await expect(patient.getByText("Connected to Dr. Lim")).toHaveCount(0);
-  await expect(doctor.getByText("This session has ended.")).toBeVisible({ timeout: 5000 });
+  await expect(doctor.getByRole("heading", { name: "This session has ended" })).toBeVisible({ timeout: 5000 });
 });
 
 test("one browser: starting over after an ended session still reaches the doctor page", async ({ page }) => {
@@ -113,7 +113,7 @@ test("one browser: starting over after an ended session still reaches the doctor
   await page.goto("/tour");
   await page.getByRole("button", { name: "Open the doctor page" }).click();
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
-  await expect(page.getByText("This session has ended.")).toHaveCount(0); // starting over clears it
+  await expect(page.getByRole("heading", { name: "This session has ended" })).toHaveCount(0); // starting over clears it
 });
 
 test("own words reach the doctor only after approval, with names replaced", async ({ browser }) => {

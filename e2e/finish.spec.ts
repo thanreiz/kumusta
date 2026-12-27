@@ -155,6 +155,7 @@ test("a finish the server never got deletes nothing", async ({ browser }) => {
 
 test("invite patient brings the QR code into view, and approved notes are not under it", async ({ page }) => {
   await oneDevice(page);
+  await page.getByText("Is Ana on another phone?").click();
   const invite = button(page, "Invite patient");
   await invite.scrollIntoViewIfNeeded();
   await invite.click();
@@ -171,7 +172,7 @@ test("changed notes, ending with none, and the used invite on the connected devi
   await approve(patient);
   await expect(starters(doctor)).toBeVisible({ timeout: 5000 });
   await inNote(patient.getByRole("region", { name: "Family dinner" }), "Remove");
-  const changed = doctor.getByRole("heading", { name: "Ana changed the notes. Waiting for a new OK." });
+  const changed = doctor.getByRole("heading", { name: "Ana changed the notes" });
   await expect(changed).toBeVisible({ timeout: 5000 });
   await doctor.reload();
   await expect(changed).toBeVisible({ timeout: 5000 });
@@ -195,21 +196,12 @@ test("the staff log link says how many entries there are", async ({ browser }) =
   await expect(doctor.getByRole("link", { name: "Staff log (1)" })).toBeVisible({ timeout: 5000 });
 });
 
-test("moving around the page adds no Back step", async ({ page }) => {
-  await oneDevice(page);
-  const before = await page.evaluate(() => history.length);
-  const tabs = page.getByRole("navigation", { name: "On this page" });
-  await tabs.getByRole("link", { name: "Check-ins" }).click();
-  await tabs.getByRole("link", { name: "Questions" }).click();
-  expect(await page.evaluate(() => history.length)).toBe(before);
-});
-
 test("one device: a change reads as changed, and finishing does not", async ({ page }) => {
   await oneDevice(page);
   await page.goto("/notes");
   await inNote(page.getByRole("region", { name: "Family dinner" }), "Remove");
   await page.goto("/doctor");
-  const changed = page.getByRole("heading", { name: "Ana changed the notes. Waiting for a new OK." });
+  const changed = page.getByRole("heading", { name: "Ana changed the notes" });
   await expect(changed).toBeVisible();
   await page.goto("/notes");
   await approve(page);
@@ -237,7 +229,7 @@ test("one device without a reload: after a new approval the finished screen is g
   await page.getByRole("link", { name: /Back to the patient view/ }).click();
   await inNote(page.getByRole("region", { name: "Family dinner" }), "Remove");
   await page.getByRole("link", { name: "Open Dr. Lim’s page" }).click();
-  await expect(page.getByRole("heading", { name: "Ana changed the notes. Waiting for a new OK." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ana changed the notes" })).toBeVisible();
 });
 
 test("the delete question starts on Not yet, and says what else goes", async ({ browser }) => {

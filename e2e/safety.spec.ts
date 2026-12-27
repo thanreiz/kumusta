@@ -14,7 +14,7 @@ test("risky answer shows the hotline within a second and logs only on yes", asyn
   await expectFits(page);
   await page.getByRole("button", { name: "Yes, please" }).click();
   await page.goto("/staff");
-  await expect(page.getByText("No alerts.")).toBeVisible();
+  await expect(page.getByText("No alerts logged. Kumusta can miss things.")).toBeVisible();
   await expect(page.getByText("check-in after “Dinner”")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -28,7 +28,7 @@ test("most serious answer alerts the clinic even on no, and survives reload", as
   await page.reload();
   await page.getByRole("button", { name: "Not now" }).click();
   await page.goto("/staff");
-  await expect(page.getByText("No requests.")).toBeVisible();
+  await expect(page.getByText("No requests logged.")).toBeVisible();
   await expect(page.getByText("check-in after “Dinner”")).toBeVisible();
 });
 

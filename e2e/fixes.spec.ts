@@ -106,7 +106,7 @@ test("focus follows accepting an invite, leaving, and the doctor's steps", async
   await expect(heading(doctor, "Invite Ana")).toBeVisible();
   await expect(doctor.locator("body")).toBeFocused();
   await press(button(doctor, "Invite patient"));
-  await expect(heading(doctor, "Invite Ana")).toBeFocused();
+  await expect(heading(doctor, "Ana is invited")).toBeFocused();
   await patient.goto((await doctor.getByRole("link", { name: "Open Ana’s inbox" }).getAttribute("href"))!);
   await button(patient, /wants to connect with you/).click();
   await patient.getByRole("link", { name: "Open Kumusta" }).click();
@@ -114,7 +114,7 @@ test("focus follows accepting an invite, leaving, and the doctor's steps", async
   await expect(heading(patient, "Kumusta?")).toBeFocused();
   await begin(patient);
   await expect(doctor.getByText("Connected, no notes yet")).toBeVisible({ timeout: 8000 });
-  await expect(heading(doctor, "Before the consult")).toBeFocused();
+  await expect(heading(doctor, "Ana is connected")).toBeFocused();
 
   await press(button(patient, /Connected to Dr\. Lim/));
   await press(button(patient, "Leave"));
@@ -189,7 +189,7 @@ test("the longest notes print compactly, with nothing cut", async ({ page, brows
   await button(page, /^Approve and send/).click();
   await expect(page.getByText("Sent to Dr. Lim.")).toBeVisible();
   await page.goto("/doctor");
-  const tap = page.getByRole("list", { name: "All shared check-ins" });
+  const tap = page.getByRole("region", { name: "All shared check-ins" });
   await expect(tap.getByRole("listitem")).toHaveCount(calendar.length);
   const pdf = await page.pdf({ format: "A4", margin, path: info.outputPath("long.pdf") });
   console.log(`longest notes: ${calendar.length} check-ins print on ${pages(pdf)} page(s)`);

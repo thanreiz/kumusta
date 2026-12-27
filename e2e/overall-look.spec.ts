@@ -64,7 +64,7 @@ test("the doctor sees the first starter with its face, and two weeks of days", a
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/doctor");
     const first = page.getByRole("region", { name: "Conversation starters" }).getByRole("listitem").first();
-    await expect(first.locator("mark")).toHaveText("I'm really tired");
+    await expect(first.locator("mark").first()).toHaveText("I'm really tired");
     await expect(first.getByText("Okay", { exact: true })).toBeVisible();
     const days = page.getByRole("list", { name: "Two weeks" }).getByRole("listitem");
     await expect(days).toHaveCount(12);

@@ -106,7 +106,7 @@ test("doctor: a failed refresh is said under the page heading", async ({ page })
   const notice = page.getByText("Can't refresh right now.");
   await expect(notice).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
-  const title = (await page.getByRole("heading", { name: "Before the consult" }).boundingBox())!;
+  const title = (await page.getByRole("heading", { name: "Before you see Ana" }).boundingBox())!;
   expect((await notice.boundingBox())!.y).toBeGreaterThan(title.y);
 });
 

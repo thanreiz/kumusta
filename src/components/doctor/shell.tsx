@@ -1,90 +1,114 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GoldLines, Logo } from "@/components/art";
+import { Band, Logo } from "@/components/art";
+import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
+import { topTag } from "@/components/page-top";
 import { staffLogs, type Care } from "@/lib/care";
+import { consultAt } from "@/lib/notes";
 import { DOCTOR, PATIENT } from "@/lib/session-types";
 import type { Approval, AppState } from "@/lib/state";
-import { CameUp, Who } from "./patient";
+import { formatWhen } from "@/lib/time";
+import { cameUp } from "./patient";
 
 const labels = { invited: "Invited", connected: "Connected, no notes yet", ready: "Notes ready" };
 
 function status({ session, reply, ended, stale }: Care, local: AppState) {
-  if (!session) return local.approval ? labels.ready : "Not invited yet";
+  if (!session) return local.approval ? labels.ready : local.consentAt ? "No notes yet" : "Not invited yet";
   if (ended) return "Session ended";
   if (reply) return reply.status === "connected" && session.ready ? "Waiting for a new OK" : labels[reply.status];
   return stale ? "Status unknown" : "Checking…";
 }
 
-const item = "flex min-h-11 items-center gap-2.5 rounded-field px-2.5 text-sm transition-colors";
-/** The current page: green text on a phone, a darker pill in the panel. */
-const look = (on: boolean) =>
-  on
-    ? "text-accent-strong wide:bg-leaf wide:text-on-deep"
-    : "text-muted hover:text-ink wide:text-on-deep-muted wide:hover:bg-deep-raised wide:hover:text-on-deep";
-/** On a phone the two ends of the top row are grey squares. */
-const square = "max-wide:size-11 max-wide:shrink-0 max-wide:justify-center max-wide:rounded-xl max-wide:bg-card max-wide:px-0";
+/** The title already says these, so the line stays for screen readers only. */
+const said = new Set(["Not invited yet", "No notes yet", "Invited", "Connected, no notes yet", "Notes ready", "Session ended"]);
+
+const link = "relative flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-2xl text-sm font-semibold transition-colors wide:px-4";
+const look = (on: boolean) => (on ? "bg-deep-raised text-on-deep" : "text-on-deep-muted hover:bg-deep-raised hover:text-on-deep");
 
 type Props = {
   current: "patient" | "staff";
   care: Care;
   state: AppState;
-  /** The approval that is this page's content. Only then does the panel count it. */
+  title: string;
+  step?: string;
+  /** Set: the top shows the check-in counts, what came up and Print. */
   approval?: Approval | null;
   children: ReactNode;
 };
 
-/**
- * The workspace around the doctor and staff pages: a green panel on a computer, one slim row on a phone.
- * The row keeps its upper middle free, where the page's title sits (see Band in header.tsx).
- */
-export function Shell({ current, care, state, approval = null, children }: Props) {
+/** The top of every doctor and staff page: a green band like the patient pages, then the cards that overlap its lower edge. */
+export function Shell({ current, care, state, title, step, approval = null, children }: Props) {
   const { alerts, requests } = staffLogs(care, state);
   const logged = alerts.length + requests.length;
+  const now = status(care, state);
+  const found = approval ? cameUp(approval) : [];
+  const print = "print:rounded-none print:bg-transparent print:p-0 print:text-ink";
   return (
-    <div className="flex flex-1 flex-col wide:flex-row print:block">
-      <aside className="no-print relative shrink-0 wide:sticky wide:top-0 wide:h-dvh wide:w-72 wide:overflow-y-auto wide:bg-deep wide:text-on-deep wide:[--color-focus:var(--color-focus-deep)]">
-        {/* Only the lines at the bottom: the ones at the top would cross the words. */}
-        <div aria-hidden="true" className="absolute inset-0 overflow-hidden max-wide:hidden [&_path:nth-child(-n+8)]:hidden">
-          <GoldLines />
-        </div>
-        <div className="relative flex items-start gap-2 px-4 pt-2 wide:min-h-full wide:flex-col wide:items-stretch wide:gap-6 wide:px-5 wide:py-6">
-          {/* On a phone only the mark shows. The name stays for screen readers. */}
-          <Link href="/tour" aria-label="Kumusta, how it works" className={`flex min-h-11 min-w-11 items-center gap-2 text-[0px] leading-none font-semibold tracking-[-0.015em] wide:rounded-field wide:px-2 wide:text-xl ${square}`}>
-            <Logo />
-          </Link>
-          <div className="rises flex flex-col gap-6 px-2 [--at:120ms] max-wide:hidden">
-            <div className="flex flex-col items-start gap-3">
-              <Who approval={approval} quiet="text-on-deep-muted" time="mt-0.5" />
-            </div>
-            {approval ? <CameUp approval={approval} pill="bg-accent-soft text-accent-strong" /> : null}
+    <div className="flex flex-1 flex-col print:block">
+      <Band left="w-[calc(50%-35rem)] mask-[linear-gradient(to_right,black_30%,transparent)]" right="w-[calc(50%-18rem)]" className={`pb-22 wide:pt-4 wide:pb-25 ${print}`}>
+        <div className="relative mx-auto max-w-[68rem] wrap-anywhere">
+          <div className="no-print flex items-center justify-between gap-2">
+            <Link href="/tour" aria-label="Kumusta, how it works" className="flex min-h-11 min-w-11 items-center gap-2 text-[0px] leading-none font-semibold tracking-[-0.015em] wide:text-[1.625rem]">
+              <Logo />
+            </Link>
+            <nav aria-label="Pages" className="flex items-center gap-1">
+              <Link href="/doctor" aria-current={current === "patient" ? "page" : undefined} className={`${link} ${look(current === "patient")}`}>
+                <Icon name="people" filled={current === "patient"} className="size-5.5" />
+                <span className="max-wide:sr-only">Patient</span>
+              </Link>
+              <Link href="/staff" aria-current={current === "staff" ? "page" : undefined} className={`${link} ${look(current === "staff")}`}>
+                <Icon name="clipboard" filled={current === "staff"} className="size-5.5" />
+                <span className="max-wide:sr-only">Staff log{logged ? ` (${logged})` : ""}</span>
+                {logged ? (
+                  <span aria-hidden="true" className="absolute top-0.5 right-0.5 grid min-w-5 place-items-center rounded-full bg-surface px-1 text-[0.8125rem] font-bold text-accent wide:static">
+                    {logged}
+                  </span>
+                ) : null}
+              </Link>
+              <p className="ml-2 hidden rounded-2xl bg-deep-raised px-3 py-1.5 text-sm font-semibold wide:block">{DOCTOR}</p>
+            </nav>
           </div>
-          <nav aria-label="Patients" className="flex min-w-0 flex-1 items-start gap-2 wide:flex-none wide:flex-col wide:items-stretch wide:gap-1">
-            {/* On a phone the patient and the status are the line under the title. */}
-            <Link href="/doctor" aria-current={current === "patient" ? "page" : undefined} className={`${item} min-w-0 flex-1 max-wide:min-h-13 max-wide:items-end max-wide:justify-center wide:flex-none wide:py-1.5 ${look(current === "patient")}`}>
-              <Icon name="people" filled={current === "patient"} className="size-5.5 max-wide:hidden" />
-              <span className="flex min-w-0 flex-wrap items-baseline justify-center gap-x-1.5 text-center leading-snug max-wide:text-xs wide:block wide:text-left">
-                <span className="block font-semibold">
-                  <span className="wide:hidden">{PATIENT} ·</span>
-                  <span className="max-wide:hidden">Patient</span>
-                </span>
-                <span role="status" className="block text-xs">
-                  {status(care, state)}
-                </span>
-              </span>
-            </Link>
-            <Link href="/staff" aria-current={current === "staff" ? "page" : undefined} className={`${item} relative shrink-0 font-semibold ${square} ${look(current === "staff")}`}>
-              <Icon name="clipboard" filled={current === "staff"} className="size-5.5" />
-              <span className="max-wide:sr-only">Staff log{logged ? ` (${logged})` : ""}</span>
-              {logged ? <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-danger wide:hidden" /> : null}
-            </Link>
-          </nav>
-          <p className="hidden rounded-field px-2.5 py-1 text-xs leading-snug text-on-deep-muted wide:mt-auto wide:block wide:w-fit wide:bg-deep">
-            <span className="block font-semibold text-on-deep">{DOCTOR}</span>
-          </p>
+          <div className="mt-2 flex flex-col gap-3 wide:mt-5 wide:flex-row wide:items-center wide:justify-between print:mt-0">
+            <Heading polite step={step} className="text-[2rem] tracking-[-0.02em] wide:text-4xl print:text-xl">
+              {title}
+            </Heading>
+            <div className="flex flex-wrap items-center gap-2 text-sm wide:max-w-[38rem] wide:justify-end print:text-ink">
+              <p className="hidden font-semibold print:block">{PATIENT} ·</p>
+              {current === "patient" ? (
+                <p className={`${topTag} print:p-0`}>
+                  <Icon name="consult" className="size-4.5 print:hidden" />
+                  {formatWhen(consultAt)}
+                </p>
+              ) : null}
+              <p role="status" className={said.has(now) ? "sr-only" : `${topTag} print:hidden`}>
+                {now}
+              </p>
+              {approval ? (
+                <p className={`${topTag} print:p-0`}>
+                  {approval.entries.length} check-ins shared · {approval.removedCount} withheld
+                </p>
+              ) : null}
+              {approval ? (
+                <button type="button" onClick={() => window.print()} className="no-print inline-flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-4 font-semibold text-accent hover:bg-accent-soft max-wide:hidden">
+                  <Icon name="print" className="size-5" />
+                  Print
+                </button>
+              ) : null}
+            </div>
+          </div>
+          {found.length ? (
+            <section aria-label="What came up" className="no-print mt-3 text-sm text-on-deep-muted">
+              <p>
+                Came up: <span className="font-semibold text-on-deep">{found.join(", ")}</span>
+              </p>
+            </section>
+          ) : null}
         </div>
-      </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-4 px-4 pb-8 wide:px-8 print:block print:p-0">{children}</main>
+      </Band>
+      <main className="relative mx-auto -mt-17 flex w-full min-w-0 max-w-[70rem] flex-1 flex-col gap-4 px-4 pb-8 wide:-mt-19 print:mt-0 print:block print:p-0">{children}</main>
     </div>
   );
 }

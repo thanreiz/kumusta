@@ -14,6 +14,9 @@ function read(raw: string | null | undefined, key: string): number[] {
   }
 }
 
+/** The starters marked so far, kept in this browser for this approval. */
+export const useTalked = (approvalKey: string) => read(useStored(TALKED_KEY), approvalKey);
+
 /** A mark the doctor keeps in this browser during the consult. It is sent nowhere and not printed. */
 export function Talked({ approvalKey, index }: { approvalKey: string; index: number }) {
   const on = read(useStored(TALKED_KEY), approvalKey);
