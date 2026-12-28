@@ -66,7 +66,7 @@ Catch the moment while it is fresh, and make it cost one tap. Kumusta keeps thos
 
 **The doctor's page**
 
-![A summary of the approved check-ins, and what to start with](docs/screenshots/doctor.png)
+![A summary of the approved check-ins, and in gold, what Ana wants to talk about](docs/screenshots/doctor.png)
 
 ## Patient and Doctor Promise
 
@@ -182,7 +182,7 @@ The server holds two small tables. Only the app server can reach them.
 ### Doctor side
 
 - **In short:** how many check-ins felt hard and which, how often the tap and the words differ, what came up, and the PHQ total.
-- **Start with this:** one quote with its day and event, and one question. "Why this?" opens the check-ins behind a question when there is more to see. Serious lines come first.
+- **What to start with:** one quote with its day and event, and one question. What the patient starred is gold and says "Ana wants to talk about this". Serious lines still come first. "Why this?" opens the check-ins behind a question when there is more to see.
 - Two more things to ask, every approved check-in, and how many were withheld.
 - "Talked about" ticks that stay in the doctor's browser, and a paper version to print.
 
