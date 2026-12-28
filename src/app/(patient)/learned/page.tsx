@@ -129,6 +129,8 @@ export default function Learned() {
   for (const l of leaving) list.splice(l.at, 0, { pattern: l.pattern, gone: true });
   const empty = list.every((l) => l.gone);
   const words = inHerWords(state);
+  // With check-ins here, an empty list after "Forget this" is the patient's choice, not too little to go on.
+  const forgot = state.entries.length > 0 && Object.values(state.learned).includes(null);
 
   const forget = (pattern: Pattern, at: number) => {
     update((s) => forgetPattern(s, pattern.id));
@@ -170,8 +172,8 @@ export default function Learned() {
             {/* Opens as the last sentence folds away, so what is below does not jump. */}
             <div className="fold" data-open={empty || undefined} aria-hidden={!empty || undefined}>
               <div className={empty ? "" : shut}>
-                <h3 className="pt-4 text-xl">Nothing yet</h3>
-                <p className="mt-1 pb-4 text-muted">After a few check-ins, what Kumusta notices shows up here.</p>
+                <h3 className="pt-4 text-xl">{forgot ? "All forgotten" : "Nothing yet"}</h3>
+                <p className="mt-1 pb-4 text-muted">{forgot ? "You asked Kumusta to forget these." : "After a few check-ins, what Kumusta notices shows up here."}</p>
               </div>
             </div>
           </div>

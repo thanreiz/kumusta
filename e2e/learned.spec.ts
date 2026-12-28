@@ -53,5 +53,7 @@ test("what Kumusta worked out reads as a guess, and forgetting everything leaves
     await item(page, id).getByRole("button", { name: "Forget this" }).click();
     await expect(item(page, id)).toHaveCount(0);
   }
-  await expect(page.getByRole("heading", { name: "Nothing yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All forgotten" })).toBeVisible();
+  await expect(page.getByText("You asked Kumusta to forget these.")).toBeVisible();
+  await expect(page.getByText("After a few check-ins")).toHaveCount(0);
 });

@@ -152,7 +152,7 @@ The server holds two small tables. Only the app server can reach them.
 
 ## How It Works
 
-1. **Check in.** After a calendar event Kumusta asks one question. Tap a face, add a line, or skip. "Check in anyway" works any time.
+1. **Check in.** After a calendar event Kumusta asks one question. Tap a face, add a line, or skip. When there is nothing to ask, "Check in anyway" works too.
 2. **Go a little deeper.** The follow-up depends on the event and the answer, with ready answers to tap or your own words.
 3. **End of day.** At 8 PM it offers, once, to go back to events skipped that day.
 4. **Review.** My notes shows what the doctor would see. Edit it, remove it, or mark what to talk about first.
@@ -183,7 +183,7 @@ The server holds two small tables. Only the app server can reach them.
 ### Safety
 
 - Words are checked in Taglish and English when they are saved, and also when they are left behind: Back, another tab, or Skip.
-- The safety screen has nothing on it but the hotline numbers and one question. No drawings and no motion.
+- The safety screen holds only the hotline numbers, what happens next and one question. No drawings and no motion.
 - The hotline bar is on the check-in, and on every page once something risky was heard.
 
 ### Security and privacy

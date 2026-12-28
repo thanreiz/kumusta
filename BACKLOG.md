@@ -24,8 +24,6 @@
 ## One connected story
 - nice-to-have: the doctor cannot send the patient a message. It needs a database change.
 - nice-to-have: "go home to Pasig" becomes "go home somewhere". The place is hidden, but it reads oddly.
-- should-fix: after the doctor finishes on two devices, approving again on the phone says "Sent to Dr. Lim." with no doctor connected.
-- nice-to-have: "Reset the demo" right after a safety screen keeps the lantern from smiling until the page is reloaded.
 - needs a clinician: a line from the safety screen can appear in the second starter, under one where tap and words differ. Decide whether it should come first.
 
 ## Hackathon polish
@@ -44,6 +42,16 @@
 - nice-to-have: the PHQ line in the doctor's summary shows its dates only when opened.
 - nice-to-have: the summary also counts "I wasn't alone" as being alone.
 - nice-to-have: notes opened after a session ended do not print.
+
+## Break test (2026-12-28)
+- nice-to-have: with 200% text at 360 px, the hotline and tabs take half the screen.
+- nice-to-have: `/api/cleanup` answers anyone. It only deletes expired rows.
+- should-fix: a double tap on "Skip" skips both setup questions.
+- should-fix: words left in a note row that was folded shut are checked only when leaving the page.
+- should-fix: text with a null character is refused by the live database and retried forever.
+- needs a clinician: "I took all my pills this week", "I cut myself shaving" and "I can't go on Friday" set off the safety flow.
+- needs a clinician: "why not kill myself" counts as risky, not serious.
+- needs a clinician: words such as "unalive" are not on the list.
 
 ## Roadmap
 - Voice notes in "Anything else you want Dr. Lim to know?": the patient records instead of typing, and gets the text and a short summary to edit before anything is shared. To settle first:
