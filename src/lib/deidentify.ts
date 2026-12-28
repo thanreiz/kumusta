@@ -30,7 +30,7 @@ const ambiguous = ["Mark", "Joy", "Grace", "Hope", "Rose", "Angel", "Love", "Art
 // Words that may follow "si", "ni", "kay" and friends without being a name.
 const notNames = new Set(
   ("a ang ako akong ko ka kayo siya sila kami tayo mo niya nila namin natin mga na ng sa at hindi di wala isa " +
-    "man nga din rin daw raw lang pa ba kasi parang sobra sobrang sarap ganda hirap bait saya lungkot init lamig " +
+    "man nga din rin daw raw lang pa ba kasi parang sobra sobrang sarap ganda hirap bigat bait saya lungkot init lamig " +
     "laki liit tagal bilis dami konti my the an his her their our your me us them him it this that some no " +
     "mama papa nanay tatay mom dad boss tita tito kuya ate lola lolo ex jowa doc dr dra sir maam mam " +
     // Function words that often follow "ni Tita" or "kay Mama".
@@ -43,8 +43,64 @@ const keep = new Set(
   ("I I'm Im Ako Doc Dr Dra Sir Ma'am Maam Mama Papa Nanay Tatay Mom Dad Boss Tita Tito Kuya Ate Lola Lolo Ninang Ninong " +
     "Monday Tuesday Wednesday Thursday Friday Saturday Sunday Lunes Martes Miyerkules Huwebes Biyernes Sabado Linggo " +
     "January February March July August September October November December Christmas Pasko Noche Buena Simbang " +
-    "New Year Year's Year’s God Lord MRT LRT CR OT HR WFH AI Netflix Grab Zoom Teams Slack Email Messenger Facebook Instagram TikTok").split(" "),
+    "New Year Year's Year’s God Lord MRT LRT CR OT HR WFH AI Netflix Grab Zoom Teams Slack Email Messenger Facebook Instagram TikTok " +
+    "OPD CPA ER ICU IT QA PE TV").split(" "),
 );
+
+// Words typed in capitals for stress. A name in capitals is still swapped.
+const stress = new Set(
+  "SO VERY TOO NOT NO NEVER ALWAYS REALLY SUPER SOBRA ALL EVERY JUST ONLY SAD TIRED HAPPY MAD ANGRY OKAY OK FINE BAD GOOD HATE LOVE WHY HOW WHAT NOW AGAIN".split(" "),
+);
+
+// Phones, emails, @handles and web addresses. Full-width characters are read as plain ones.
+const gap = "[ .\\-–]{0,3}";
+const contacts = new RegExp(
+  [
+    "[\\w.+-]+@[\\w-]+\\.[\\w.]+",
+    // mobile: +63 917 123 4567, (0917) 123 4567, 0917.123.4567
+    `(?:(?:\\(?\\+?63\\)?${gap}\\(?0?|\\(?0)9\\d{2}\\)?|(?<!\\d)9\\d{2}(?=[ .-]))${gap}\\d{3}${gap}\\d{4}`,
+    // landline, only with an area code: (02) 8123 4567
+    `(?:\\(0\\d{1,3}\\)|\\+63${gap}\\(?\\d{1,2}\\)?|(?<![\\d.,:/])0\\d{1,2}(?=[ -]))${gap}\\d{3,4}${gap}\\d{4}(?!\\d)`,
+    // "@jenrose_22", but not "@5pm" or "@home"
+    "(?<![\\p{L}\\p{N}._%+-])@(?!(?:\\d{1,2}(?::\\d\\d)?(?:am|pm)?|home|work|office|school)(?![\\p{L}\\p{N}_]))[\\p{L}\\p{N}_](?:[\\p{L}\\p{N}_.]*[\\p{L}\\p{N}_])?",
+    "(?:https?://|(?<![\\p{L}\\p{N}])www\\.)\\S*[^\\s.,;:!?)\"'”]",
+    // "facebook.com/jm", "bongsantos.com"
+    "(?<![\\p{L}\\p{N}@.-])(?:[a-z0-9-]+\\.){1,3}(?:(?:com|net|org|ph|me|ly|co|io|app|gg)/(?:\\S*[^\\s.,;:!?)\"'”])?|(?:com|net|org|ph)(?![\\p{L}\\p{N}]))",
+  ].join("|"),
+  "giu",
+);
+const narrow = (text: string) => text.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, " ");
+
+// "12 Mabini Street", "Barangay San Antonio"
+const address =
+  /(?<![\p{L}\p{N}])(?:\d{1,5}[A-Za-z]?,? +(?:\p{Lu}[\p{L}'’]* +){1,3}(?:Street|St\.|Avenue|Ave\.?|Road|Rd\.|Boulevard|Blvd\.?)|(?:[Bb]arangay|[Bb]rgy\.?) +(?:\d+|\p{Lu}[\p{L}'’]*(?: +\p{Lu}[\p{L}'’]*){0,2}))(?![\p{L}\p{N}])/gu;
+
+// At the start of a sentence a capital says nothing. What follows can: something only a person does,
+const does = /^ +(?:(?:also|just|even|suddenly|then|finally) +)?(?:(?:yelled|shouted) +at +me|texted +me|told +me|made +me|called|said|asked)(?!\p{L})/u;
+// or something a person has.
+const has =
+  /^['’]s +(?:party|mom|mum|dad|mother|father|parents|sister|brother|friend|boyfriend|girlfriend|husband|wife|family|baby|house|place|car|dog|birthday|wedding|message|messages|text|chat|post|comment|email|voice|face|attitude|mood)(?!\p{L})/u;
+// Words that can stand there without being a name. Words ending like "Sleeping" or "Loneliness" are not names either.
+const notPeople = new Set(
+  ("he she we they you it that this these those there here what who which when where why how someone somebody anyone anybody everyone " +
+    "everybody nobody nothing everything something people others another each both all some many most few none one the a an my our your his her their " +
+    "just never always also then finally suddenly even only still again literally actually basically earlier later yesterday today tonight tomorrow now last once " +
+    "and but so or because if yet not no yes okay work office school company team staff bank traffic rain weather music sleep stress life love money home mass church " +
+    "overtime class exam deadline report meeting christmas teacher professor prof manager supervisor client customer landlord doctor nurse therapist coworker " +
+    "officemate classmate friend neighbor driver guard mother father sister brother husband wife partner girlfriend boyfriend grandma grandpa auntie uncle cousin " +
+    "mum mommy daddy inay itay dinner lunch breakfast coffee commute standup party family kids anxiety memories pressure food siya sila kami tayo kayo ako ikaw wala walang lahat tao trabaho kanina kahapon pero kasi tapos nung yung ang si ni kay sina sabi").split(" "),
+);
+const notAPerson = (word: string) => keep.has(word) || stress.has(word) || notPeople.has(word.toLowerCase()) || /(?:ing|ness|tion|ment)$/i.test(word);
+
+// "I talked to Ana": after these, "to" leads to a person, not a place.
+const spokeTo = /(?<!\p{L})(?:talk(?:ed|ing|s)?|spoke|speak(?:ing)?|chat(?:ted|ting)?|vent(?:ed|ing)?|messaged|texted|said|wrote|reached out|opened up|complained) +to$/iu;
+
+// After "lola", "nanay" and the like, a lowercase word is often not a name: "si mama galit", "kay nanay tumawag".
+const notAName = new Set(
+  ("nasa andun nandito nandoon umuwi dito doon sinabi tinawag pinagalitan ayos mabait masungit busy sick matanda tulog gising may galit nagalit masaya malungkot pagod ay yata pala talaga wala meron mayroon gusto ayaw lagi palagi medyo sobrang grabe noong is was has had " +
+    "she he today yesterday again to in on for after before because then so we i last tonight buong nakita lasing").split(" "),
+);
+const verbLike = /^(?:nag|mag|pina|[bdghklpst]?um)/i;
 
 export type Part = { text: string; from?: string };
 type Hit = { start: number; end: number; label: string };
@@ -72,7 +128,9 @@ export function deidentify(text: string): Part[] {
     for (const m of text.matchAll(rule)) fn(m as RegExpExecArray);
   };
 
-  each(/[\w.+-]+@[\w-]+\.[\w.]+|(?:\+?63|0)9\d{2}[ -]?\d{3}[ -]?\d{4}/g, (m) => add(m.index, m[0], "a contact detail"));
+  // Same length as the text, so the places found in it are the places in the text.
+  for (const m of narrow(text).matchAll(contacts)) add(m.index, text.slice(m.index, m.index + m[0].length), "a contact detail");
+  each(address, (m) => add(m.index, m[0], PLACE));
   const place = (at: number, value: string) => {
     const before = text.slice(0, at);
     const word = ends.test(text.slice(at + value.length)) ? (dropped.exec(before) ?? stays.exec(before)) : null;
@@ -94,9 +152,12 @@ export function deidentify(text: string): Part[] {
   // "si jm", "ni Jenrose", "with Bartholomew"
   // Markers and kinship titles can be chained: "kasama si tita jenrose".
   const marker = "si|ni|kay|sina|nina|kina|kasama|with";
-  each(edge(`(?:${marker}) +(?:(?:${marker}|tita|tito|kuya|ate) +)*([\\p{L}'’]+)`, "giu"), (m) => {
+  const titles = "lola|lolo|nanay|tatay|ninang|ninong|sir|maam|ma'am|doc|dra";
+  each(edge(`(?:${marker}) +(?:(?:${marker}|tita|tito|kuya|ate|${titles}) +)*([\\p{L}'’]+)`, "giu"), (m) => {
     const word = m[1];
-    if (notNames.has(word.toLowerCase()) || new RegExp(`^(?:${marker})$`, "i").test(word)) return;
+    if (notNames.has(word.toLowerCase()) || keep.has(word) || stress.has(word) || new RegExp(`^(?:${marker})$`, "i").test(word)) return;
+    const behind = new RegExp(`(?:${titles}) +${word}$`, "i").test(m[0]);
+    if (behind && (notAName.has(word.toLowerCase()) || verbLike.test(word) || (/^(?:with|kasama) /i.test(m[0]) && !/^\p{Lu}/u.test(word)))) return;
     // after "with" and "kasama", only a capitalised word is taken as a name
     if (/^(?:with|kasama) +[\p{L}'’]+$/iu.test(m[0]) && !/^\p{Lu}/u.test(word)) return;
     add(m.index + m[0].length - word.length, word, FRIEND);
@@ -105,11 +166,17 @@ export function deidentify(text: string): Part[] {
   // Any other capitalised word in the middle of a sentence.
   each(new RegExp(`(?<![\\p{L}\\p{N}])${Word}`, "gu"), (m) => {
     const before = text.slice(0, m.index).trimEnd();
-    if (!before || /[.!?\n:(“"]$/.test(before) || keep.has(m[0])) return;
+    if (keep.has(m[0]) || stress.has(m[0])) return;
+    if (!before || /[.!?\n:(“"]$/.test(before)) {
+      const name = m[0].replace(/['’]s$/, "");
+      const after = text.slice(m.index + name.length);
+      if (!notAPerson(name) && (does.test(after) || has.test(after)) && !hits.some((h) => h.start <= m.index && h.end > m.index)) add(m.index, name, FRIEND);
+      return;
+    }
     if (m[0] === "Eve" && /(?:Christmas|New Year['’]?s)$/.test(before)) return;
     // A listed place was handled above.
     if (hits.some((h) => h.start <= m.index && h.end > m.index)) return;
-    if (/(?<!\p{L})(?:sa|in|at|to|from|taga)$/iu.test(before)) place(m.index, m[0]);
+    if (!spokeTo.test(before) && /(?<!\p{L})(?:sa|in|at|to|from|taga)$/iu.test(before)) place(m.index, m[0]);
     else add(m.index, m[0], FRIEND);
   });
 

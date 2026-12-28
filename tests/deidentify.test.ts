@@ -96,3 +96,199 @@ describe("places read as normal English", () => {
     expect(deidentify("friends in BGC").filter((p) => p.from)).toEqual([{ text: "somewhere", from: "in BGC" }]);
   });
 });
+
+describe("seed notes read exactly as before", () => {
+  it("keeps every event title", () => {
+    const changed = calendar.flatMap((e) => (swapped(e.title) === e.title ? [] : [[e.title, swapped(e.title)]]));
+    expect(changed).toEqual([
+      ["Lunch with Bea", "Lunch with a friend"],
+      ["Coffee with Migs", "Coffee with a friend"],
+      ["Lunch with Tita Liza", "Lunch with a friend"],
+      ["Get-together with friends in BGC", "Get-together with friends somewhere"],
+    ]);
+  });
+});
+
+describe("contact details", () => {
+  it.each([
+    "+63 917 123 4567",
+    "+63-917-123-4567",
+    "63 917 123 4567",
+    "+639171234567",
+    "09171234567",
+    "0917-123-4567",
+    "0917.123.4567",
+    "0917 1234567",
+    "(0917) 123 4567",
+    "(+63) 917 123 4567",
+    "917 123 4567",
+    "(02) 8123 4567",
+    "02-8123-4567",
+    "(032) 234 5678",
+    "+63 2 8123 4567",
+    "０９１７ １２３ ４５６７",
+    "＋６３９１７１２３４５６７",
+    "ana.reyes@gmail.com",
+    "@jenrose_22",
+    "@jm.santos",
+    "facebook.com/jenrose.delacruz",
+    "https://fb.com/jm.santos",
+    "www.instagram.com/bong",
+    "t.me/bong_22",
+    "bongsantos.com",
+  ])("removes %s whole", (contact) => {
+    expect(swapped(`reach me: ${contact} okay`)).toBe("reach me: a contact detail okay");
+  });
+
+  it("keeps the dot that ends the sentence", () => {
+    expect(swapped("Go to facebook.com/bong.")).toBe("Go to a contact detail.");
+  });
+
+  it.each([
+    "I slept at 3:30 and woke at 10:45",
+    "It was 12/28/2026, or 2026-12-28",
+    "Took 5-10 minutes",
+    "In 2026 it got worse, 2025-2026 too",
+    "I owe ₱1,500 and 12,000.50 more",
+    "We waited 8 123 times @ 5pm",
+    "See you @5pm",
+    "I was tired.me too",
+    "Grabe 100.5 ang lagnat",
+  ])("keeps plain numbers and text: %s", (t) => expect(swapped(t)).toBe(t));
+});
+
+describe("a name that starts a sentence", () => {
+  it.each([
+    ["Jenrose yelled at me today", "a friend yelled at me today"],
+    ["Precious made me cry", "a friend made me cry"],
+    ["Junjun texted me", "a friend texted me"],
+    ["Grace texted me", "a friend texted me"],
+    ["Joy called me", "a friend called me"],
+    ["Kyrie said no", "a friend said no"],
+    ["Dodong told me to stop", "a friend told me to stop"],
+    ["Bartholomew asked about it", "a friend asked about it"],
+    ["Jenrose also texted me", "a friend also texted me"],
+    ["I cried. Jenrose shouted at me", "I cried. a friend shouted at me"],
+    ["Jenrose's party was loud", "a friend's party was loud"],
+    ["Junjun’s mom was there", "a friend’s mom was there"],
+  ])("%s", (text, expected) => expect(swapped(text)).toBe(expected));
+
+  it.each([
+    "I called my mom",
+    "He said no",
+    "She told me",
+    "They asked again",
+    "Someone called",
+    "Everyone texted me",
+    "Nobody asked",
+    "People said things",
+    "Work made me tired",
+    "Traffic made me late",
+    "Mama called me",
+    "Boss yelled at me",
+    "Teacher asked me",
+    "Monday made me sad",
+    "Overtime made me cry",
+    "Sleeping made me feel better",
+    "Loneliness made me cry",
+    "Just called to check",
+    "Never said a word",
+    "Grace period ends today",
+    "Joy is hard to find",
+    "It's party time",
+    "Today's party was fine",
+    "Christmas party was loud",
+    "Mom's house is quiet",
+    "Work's been a lot",
+  ])("keeps: %s", (t) => expect(swapped(t)).toBe(t));
+});
+
+describe("a lowercase name behind a marker and a title", () => {
+  it.each([
+    ["si lola rosa", "si lola a friend"],
+    ["ni sir dodong", "ni sir a friend"],
+    ["kay nanay rosa", "kay nanay a friend"],
+    ["galit si ninang cora", "galit si ninang a friend"],
+  ])("%s", (text, expected) => expect(swapped(text)).toBe(expected));
+
+  it.each([
+    "si lola",
+    "kay nanay",
+    "Tinanong ni Tita kung kailan",
+    "si lola may sakit",
+    "si mama galit na naman",
+    "kay nanay tumawag ako",
+    "si sir nagalit",
+    "kay lola kanina",
+    "si nanay umiyak",
+    "si lola is sick",
+    "si mama nasa bahay",
+    "si papa umuwi na",
+    "kay nanay sinabi ko",
+    "si mama busy",
+  ])("keeps: %s", (t) => expect(swapped(t)).toBe(t));
+});
+
+describe("ordinary words that looked like names", () => {
+  it.each([
+    "I was SO tired",
+    "It was VERY loud and I am NOT okay",
+    "Meeting with HR",
+    "I prayed with God",
+    "I talked to HR",
+    "Kay bigat ng araw",
+    "The OPD line was long",
+  ])("keeps: %s", (t) => expect(swapped(t)).toBe(t));
+
+  it("still swaps a name typed in capitals", () => {
+    expect(swapped("I saw JENROSE today")).toBe("I saw a friend today");
+  });
+
+  it.each([
+    ["I talked to Ana", "I talked to a friend"],
+    ["I said sorry and spoke to Jenrose", "I said sorry and spoke to a friend"],
+    ["I opened up to Kyrie", "I opened up to a friend"],
+  ])("%s", (text, expected) => expect(swapped(text)).toBe(expected));
+});
+
+describe("street addresses", () => {
+  it.each([
+    ["I live at 12 Mabini Street, Barangay San Antonio", "I live at a place, a place"],
+    ["Meet at 45 Katipunan Ave. later", "Meet at a place later"],
+    ["Brgy. 176 is far", "a place is far"],
+  ])("%s", (text, expected) => expect(swapped(text)).toBe(expected));
+});
+
+describe("long repeated input", () => {
+  it.each(["a.", "0", "0 ", "+63 ", "(0", "@", "@a.", "Ab ", "Ab's ", "si lola ", "1 Ab ", "a-", "www.", "Barangay "])(
+    "stays fast: %j",
+    (unit) => {
+      const text = unit.repeat(280).slice(0, 280);
+      const from = performance.now();
+      swapped(text);
+      expect(performance.now() - from).toBeLessThan(200);
+    },
+  );
+});
+
+describe("words after a parent or a title stay", () => {
+  it.each([
+    "Dinner with Mama after work",
+    "I went with papa to church",
+    "Had lunch with mama tonight",
+    "I ate with nanay last night",
+    "kasama ko si lola buong araw",
+    "si papa lasing na naman",
+    "si mama nakita ko",
+    "with lola before mass",
+    "si nanay then left",
+    "kay tatay for help",
+  ])("keeps: %s", (t) => expect(swapped(t)).toBe(t));
+
+  it.each(["Dinner", "Lunch", "Breakfast", "Coffee", "Commute", "Standup", "Party", "Family", "Kids", "Anxiety", "Memories", "Pressure", "Food"])(
+    "keeps: %s made me sad",
+    (thing) => expect(swapped(`${thing} made me sad`)).toBe(`${thing} made me sad`),
+  );
+
+  it.each(["Stayed @home", "lunch @work", "nap @office", "tired @school"])("keeps: %s", (t) => expect(swapped(t)).toBe(t));
+});
