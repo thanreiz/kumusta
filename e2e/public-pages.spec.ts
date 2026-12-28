@@ -67,3 +67,15 @@ test("no screen calls itself a demo, and the old tour address still works", asyn
   }
   await expect(page).toHaveURL("/tour");
 });
+
+test("the tour shows the real screens, and starting needs no scrolling", async ({ page }) => {
+  await page.goto("/tour");
+  await expect(page.getByRole("button", { name: "Start as Ana" })).toBeInViewport({ ratio: 1 });
+  const pictures = page.locator("main img");
+  await expect(pictures).toHaveCount(3);
+  for (const picture of await pictures.all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
+  await expectFits(page);
+});

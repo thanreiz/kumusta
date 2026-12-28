@@ -14,7 +14,7 @@ describe("the hand-drawn pictures", () => {
   it("every picture that is used exists, and every file is used", () => {
     const used = new Set([...source.matchAll(/<Doodle name="([a-z-]+)"|"(green-[a-z]+)"/g)].map((m) => `${m[1] ?? m[2]}.svg`));
     expect([...used].sort()).toEqual(readdirSync(dir).sort());
-    expect(used.size).toBe(12);
+    expect(used.size).toBe(11);
   });
 
   it("files are small, use only our ink and green, filled with the page colour on dark green, and carry no script or outside link", () => {

@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import clumsy from "@/art/clumsy.svg";
-import greenBook from "@/art/green-book.svg";
 import greenDog from "@/art/green-dog.svg";
 import greenHeart from "@/art/green-heart.svg";
 import greenHello from "@/art/green-hello.svg";
@@ -17,7 +16,6 @@ import strolling from "@/art/strolling.svg";
 
 const doodles = {
   clumsy,
-  "green-book": greenBook,
   "green-dog": greenDog,
   "green-heart": greenHeart,
   "green-hello": greenHello,
