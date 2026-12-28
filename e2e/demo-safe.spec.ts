@@ -54,6 +54,7 @@ for (const size of sizes) {
     });
 
     test(`a double tap on Finish consult only asks, ${gap} ms at ${size.width}`, async ({ page }) => {
+      test.setTimeout(90_000); // the walk to the doctor page is slow on the CI machines
       await page.setViewportSize(size);
       await toDoctor(page);
       await doubleTap(page, button(page, "Finish consult"), gap);
