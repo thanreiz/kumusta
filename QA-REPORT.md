@@ -66,7 +66,8 @@ After deploying to https://kumusta-eight.vercel.app, the three demo moments ran 
 ## 2026-12-28: Break test
 
 - Five testers tried to break the live version (730e0dd): the demo path, safety, privacy, two devices, and the screens and claims. What they found and what was fixed is in `specs/demo-safe.md`; what is left is in BACKLOG.md.
-- On a production build: 898 unit tests, type check and lint pass. Of 366 end-to-end tests on emulated Android and iPhone at 360 px, 364 passed and 2 are skipped on Safari as before. The Learned test, which also failed now and then on the live version, now waits for a row to unfold.
+- On a production build: 898 unit tests, type check and lint pass. Of 370 end-to-end tests on emulated Android and iPhone at 360 px, 368 passed and 2 are skipped on Safari as before. The Learned test, which also failed now and then on the live version, now waits for a row to unfold.
 - The code review then found three mistakes in the fixes themselves: "take my life savings" raised an alert, "Movies made me cry" became "a friend made me cry", and "si lolo namatay" lost its verb. All three are fixed, and the numbers above are from after that.
+- Dr. Lim's first card was then redrawn so that nothing on it is said twice. It was looked at in Chromium at 1280 and 360 px with a short, a long, a missing and an unstarred note. The numbers above include it.
 - The demo path was walked at 360 px in Chromium and 1280 px in WebKit, with no console errors.
 - Not checked: a real phone, live AI, and the public site, which still has the version before this.

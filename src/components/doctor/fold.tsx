@@ -1,18 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Ease } from "@/components/ease";
 import { Button } from "@/components/ui";
 import { differing } from "@/lib/mismatch";
 import type { Tap } from "@/lib/state";
 
-/** The line, with the sentences that differ from the tap marked. `on` is for a ground that is gold or already green, where the mark must be white. */
+/** The line, with the sentences that differ from the tap marked. `on` is for a ground that is gold or already green, where a line under the words marks them. */
 export const Differs = ({ tap, line, on }: { tap: Tap; line: string; on?: boolean }) =>
   differing({ tap, line }).map((p, i) =>
     p.differs ? (
-      <mark key={i} className={`rounded-md box-decoration-clone px-1 text-ink transition-colors duration-300 ${on ? "bg-surface" : "bg-accent-soft"}`}>
-        {p.text}
-      </mark>
+      <Fragment key={i}>
+        <mark className={`text-ink ${on ? "bg-transparent underline decoration-accent decoration-[0.12em] underline-offset-[0.2em] [text-decoration-skip-ink:none]" : "rounded-md bg-accent-soft box-decoration-clone px-1"}`}>
+          {p.text.trimEnd()}
+        </mark>
+        {p.text.slice(p.text.trimEnd().length)}
+      </Fragment>
     ) : (
       p.text
     ),

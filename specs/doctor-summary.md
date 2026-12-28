@@ -6,7 +6,7 @@ A doctor with two minutes should not have to read everything. The page opens wit
 
 - **In short:** one title that counts the hard check-ins, then at most four lines: which felt hard, how often the tap and the words differ, what came up, and the mood question totals. A line with nothing to say is left out.
 - Each line opens the check-ins it counted.
-- **Start with this:** the first conversation starter, with the patient's words, "Talked about" and "Why this?". It is gold only when Ana starred it.
+- **Start with this:** the first conversation starter, with the patient's words, their day and event, the question and "Talked about". When Ana starred it, it is gold and its title is "Ana wants to talk about this". Nothing is said twice: "Why this?" is only there when it opens more than the card already shows.
 - Closed below: the other starters, and all shared check-ins.
 - "Please read this first" stays open and above the summary. Ana's own words stay open, right under it.
 - "Days with a check-in" is gone: the summary and the list say the same.

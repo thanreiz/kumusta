@@ -92,10 +92,9 @@ test("the demo path runs three times in a row in one browser", async ({ page }) 
     await test.step(`run ${run}`, async () => {
       await toDoctor(page);
       const lead = page.getByRole("region", { name: "Conversation starters" });
-      // No tick and no open "Why this?" left from the run before.
+      // No tick and nothing open left from the run before.
       await expect(lead.getByRole("button", { name: "Talked about" })).toHaveAttribute("aria-pressed", "false");
       await expect(page.locator("details[open]")).toHaveCount(0);
-      await lead.locator("summary").filter({ hasText: "Why this?" }).click();
       await expect(lead.getByText("Ana wants to talk about this")).toBeVisible();
       await lead.getByRole("button", { name: "Talked about" }).click();
       await button(page, "Finish consult").click();

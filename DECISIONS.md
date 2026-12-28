@@ -94,3 +94,4 @@ Five testers tried to break the live version. The fixes are in `specs/demo-safe.
 - A button that takes the place of the one just tapped does not react for half a second. The hotline numbers always do.
 - Names: a capitalised word that starts a sentence is replaced only when something a person does follows it ("yelled at me", "texted me"). Other names there can still be missed, so the patient still checks every line.
 - After a doctor is no longer connected, a new approval says "Not sent. No doctor is connected." until there is a new invite.
+- Dr. Lim's first card shows the starred check-in once: the star and "Ana wants to talk about this", the quote, its day and event, and the question. The sentence "They marked this as what they most want to talk about" is no longer on the screen there, because the star says it; Ana still approves it and it is still printed. "Why this?" is left out when it would open only the check-in already shown in full.
