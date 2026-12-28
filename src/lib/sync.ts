@@ -21,6 +21,11 @@ const CHECK_EVERY = 10_000;
 /** Kept, so a reload after the session ended does not read as if the patient took the notes back. */
 const ENDED_KEY = "kumusta:ended:v1";
 
+/** The connection to a doctor was lost. Only a new connection or a fresh start clears it, never a new approval. */
+export const LOST_KEY = "kumusta:lost:v1";
+
+export const clearLost = () => setStored(LOST_KEY, null);
+
 /** A short mark of a text, to compare it later without keeping it. */
 export function mark(text: string) {
   let hash = 0;
@@ -268,10 +273,12 @@ async function join() {
     forget(attempt.token);
     setStatus({ failed: false });
     setEnded(false);
+    clearLost();
     if (old && old.token !== token) void drop(old.token).catch(retryLater);
   } else {
     setStored(PENDING_KEY, null);
     forget(attempt.token);
+    setStored(LOST_KEY, "1");
     setStatus({ failed: true });
   }
 }
@@ -312,6 +319,8 @@ async function copy() {
       tellStatus();
     } else if (reply.status === "stale") writeLink({ ...now, rev: Math.max(now.rev, reply.rev) });
     else {
+      // Before the link goes, so the approval never reads as sent in between.
+      setStored(LOST_KEY, "1", true);
       writeLink(null);
       // What was approved is no longer with anyone, and the patient did not take it back.
       update((s) => ({ ...s, approval: null, everSent: false }));
@@ -430,6 +439,7 @@ export function leave() {
   const tokens = sessionTokens();
   queue(tokens);
   setStored(PENDING_KEY, null, true);
+  if (readLink()) setStored(LOST_KEY, "1", true);
   writeLink(null);
   sent = null;
   setStatus({ waiting: false, failed: false });
@@ -452,6 +462,7 @@ async function deleteEverything() {
   queue(sessionTokens());
   setStored(PENDING_KEY, null, true);
   setStored(INBOX_KEY, null, true);
+  setStored(LOST_KEY, null, true);
   writeLink(null);
   sent = null;
   resetState();

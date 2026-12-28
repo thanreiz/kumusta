@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approve, editLine, removeEntry, restoreEntry, reviewOpen, setTopic, shareable } from "@/lib/notes";
+import { approve, editLine, removeEntry, restoreEntry, reviewOpen, sendStatus, setTopic, shareable } from "@/lib/notes";
 import { toShared } from "@/lib/payload";
 import { makeStarters } from "@/lib/starters";
 import { initialState } from "@/lib/state";
@@ -56,6 +56,14 @@ describe("notes for the consult", () => {
     expect(editLine(s, "e02", "iba na").approval).toBeNull();
     expect(restoreEntry(removeEntry(s, "e02"), "e02").approval).toBeNull();
   });
+  it("never says sent after the connection was lost", () => {
+    const approved = approve(initialState(), []);
+    expect(sendStatus(approved, false, true)).toBe("lost");
+    expect(sendStatus(approved, false)).toBe("sent");
+    expect(sendStatus({ ...approved, approval: null }, false, true)).toBe("lost");
+    expect(sendStatus(initialState(), false, true)).toBe("unsent");
+  });
+
   it("editing a line still runs the safety check", () => {
     const s = editLine(s0, "e02", "magpapakamatay na ako");
     expect(s.alerts).toHaveLength(1);
