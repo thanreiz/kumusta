@@ -27,6 +27,8 @@ export type AppState = {
   asked: string[];
   muted: string[];
   crisis: { tier: "risky" | "serious"; eventId: string } | null;
+  /** The safety screen was answered once. The hotline stays in view from then on, also after a reload. */
+  heard: boolean;
   alerts: Log[];
   requests: Log[];
   removed: string[];
@@ -59,6 +61,7 @@ export function initialState(): AppState {
     asked: [],
     muted: [],
     crisis: null,
+    heard: false,
     alerts: [],
     requests: [],
     removed: [],

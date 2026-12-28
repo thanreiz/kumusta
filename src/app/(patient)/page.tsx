@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useContext, useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { Arcs, Logo, MoodFace } from "@/components/art";
 import { CheckinCard, Green, type Saved } from "@/components/checkin-card";
 import { DemoNext } from "@/components/demo-next";
@@ -10,7 +10,7 @@ import { DoctorLink } from "@/components/doctor-link";
 import { Heading } from "@/components/focus";
 import { Icon, eventIcon } from "@/components/icon";
 import { logoText, topRow } from "@/components/nav";
-import { Heard, SafetyReply } from "@/components/safety-reply";
+import { SafetyReply } from "@/components/safety-reply";
 import { Button, buttonClass, Card } from "@/components/ui";
 import { WeekStrip, words } from "@/components/week-strip";
 import { duePrompt, endOfDay, markAsked, newAnytimeId, nextEvent, openEvents, pickEvent, revisited } from "@/lib/checkin";
@@ -126,7 +126,7 @@ function ThatDay({ entries, reading, className, onRead, onClose }: { entries: En
 
 export default function Home() {
   const state = useAppState();
-  const afterSafety = useContext(Heard);
+  const afterSafety = !!state?.heard;
   const [message, setMessage] = useState("");
   // The check-in the patient started. Moving the clock puts it away.
   const [anytime, setAnytime] = useState<{ at: string; id: string } | null>(null);
@@ -312,7 +312,8 @@ export default function Home() {
             <Icon name="next" className="size-5" />
           </Link>
         ) : null}
-        {saved && !state.approval ? (
+        {/* From the saved check-in, so a reload does not lose the way on. */}
+        {!state.approval && state.entries.some((e) => e.at === state.now) ? (
           <DemoNext
             text="Skip ahead to the evening before the consult."
             action="Next: Ana’s notes"

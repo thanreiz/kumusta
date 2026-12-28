@@ -1,9 +1,9 @@
 "use client";
 
-import { useContext, useRef } from "react";
+import { useRef } from "react";
+import { useAppState } from "@/lib/store";
 import { useHeight } from "@/lib/use-height";
 import { Icon } from "./icon";
-import { Heard } from "./safety-reply";
 
 /** Stays at the bottom of the window. Put it after the page's main element. It says how tall it is, so focus never lands under it. */
 export function HotlineBanner() {
@@ -27,5 +27,5 @@ export function HotlineBanner() {
 
 /** For the patient screens other than the check-in: shown only after something risky was heard, because the reply there points to it. */
 export function HotlineIfHeard() {
-  return useContext(Heard) ? <HotlineBanner /> : null;
+  return useAppState()?.heard ? <HotlineBanner /> : null;
 }

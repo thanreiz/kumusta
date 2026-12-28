@@ -12,6 +12,7 @@ import { Heading } from "./focus";
 import { HotlineIfHeard } from "./hotline";
 import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
+import { useCheckOnLeave } from "./write-field";
 
 const screen = "slides mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 py-6";
 /** One answer as a grey row. */
@@ -46,6 +47,7 @@ function QuietQuestion() {
 function AboutQuestion() {
   useTop();
   const [words, setWords] = useState("");
+  const typed = useCheckOnLeave("about");
   const save = (text: string) => update((s) => setAbout(s, text));
   return (
     <main className={screen}>
@@ -60,7 +62,10 @@ function AboutQuestion() {
           rows={4}
           maxLength={MAX_LINE}
           value={words}
-          onChange={(e) => setWords(e.target.value)}
+          onChange={(e) => {
+            typed(e.target.value);
+            setWords(e.target.value);
+          }}
           className={fieldClass}
         />
         <p id="about-note" className="text-sm text-muted">

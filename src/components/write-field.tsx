@@ -7,6 +7,31 @@ import { endGlide } from "@/lib/use-glide";
 import { Icon } from "./icon";
 import { Button, fieldClass } from "./ui";
 
+/**
+ * New words are checked for risk when their field goes away, or the whole page does (a reload, a closed tab).
+ * Returns what to call with every change.
+ */
+export function useCheckOnLeave(topic: string, value = "") {
+  const words = useRef(value);
+  useEffect(() => {
+    let checked = words.current;
+    const check = () => {
+      const typed = words.current;
+      if (typed === checked) return;
+      checked = typed;
+      update((s) => leaveLine(s, topic, typed));
+    };
+    window.addEventListener("pagehide", check);
+    return () => {
+      window.removeEventListener("pagehide", check);
+      check();
+    };
+  }, [topic]);
+  return (typed: string) => {
+    words.current = typed;
+  };
+}
+
 type Props = {
   id: string;
   /** What the words are about, for the safety check: a check-in, "about" or "learned". */
@@ -31,14 +56,7 @@ type Props = {
  * However it goes away (Back, another tab, another question), new words in it are checked for risk.
  */
 export function WriteField({ id, topic, label, labelHidden, value, max, rows = 2, onChange, onBack, onSave, children }: Props) {
-  const words = useRef(value);
-  useEffect(() => {
-    const before = words.current;
-    return () => {
-      const typed = words.current;
-      if (typed !== before) update((s) => leaveLine(s, topic, typed));
-    };
-  }, [topic]);
+  const typed = useCheckOnLeave(topic, value);
 
   return (
     <div className="animate-[drop-in_300ms_var(--ease-out)]">
@@ -54,7 +72,7 @@ export function WriteField({ id, topic, label, labelHidden, value, max, rows = 2
         value={value}
         onChange={(e) => {
           endGlide();
-          words.current = e.target.value;
+          typed(e.target.value);
           onChange(e.target.value);
         }}
         className={`mt-1.5 resize-none ${fieldClass}`}
