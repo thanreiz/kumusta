@@ -11,6 +11,7 @@ import { FaceChoice, faceGrid } from "@/components/face-choice";
 import { Heading, focusOn } from "@/components/focus";
 import { Icon } from "@/components/icon";
 import { PageTop, topTag } from "@/components/page-top";
+import { Settle } from "@/components/settle";
 import { Button, IconHeading, buttonClass, unfold } from "@/components/ui";
 import { words } from "@/components/week-strip";
 import { WriteField } from "@/components/write-field";
@@ -18,10 +19,11 @@ import { MAX_LINE } from "@/lib/checkin";
 import { eventById } from "@/lib/events";
 import { allNotes, approve, consultAt, editLine, removeEntry, restoreEntry, reviewFrom, reviewOpen, sendStatus, setAbout, setTopic, shareable } from "@/lib/notes";
 import { toShared } from "@/lib/payload";
-import { DOCTOR, LINK_KEY } from "@/lib/session-types";
+import { clip, swapped } from "@/lib/deidentify";
+import { DOCTOR, LINK_KEY, MAX_SHARED_LINE, PENDING_KEY } from "@/lib/session-types";
 import type { AppState, Entry, Tap } from "@/lib/state";
 import { getState, update, useAppState, useStored } from "@/lib/store";
-import { connectionId, parseLink, useSyncStatus } from "@/lib/sync";
+import { LOST_KEY, connectionId, parseLink, useSyncStatus } from "@/lib/sync";
 import { useTop } from "@/lib/use-top";
 import { formatDay, formatWhen, weekday } from "@/lib/time";
 import { deleteScore } from "@/lib/phq";
@@ -35,32 +37,39 @@ const statusLines = {
   unsent: "Not sent yet.",
   sending: `Not sent yet. We can't reach our server, so we'll keep trying.`,
   sent: `Sent to ${DOCTOR}.`,
+  lost: "Not sent. No doctor is connected.",
   "taking-back": `Not taken back yet. This device is offline or can't reach our server, so ${DOCTOR} may still see the earlier notes.`,
   back: `Taken back. ${DOCTOR} can't see your notes until you send again.`,
 };
 
 /** Takes the page over right after sending, so the answer is in view without scrolling. */
-function Sent({ count, pending, waiting, onBack }: { count: number; pending: boolean; waiting: boolean; onBack: () => void }) {
+function Sent({ count, pending, waiting, lost, onBack }: { count: number; pending: boolean; waiting: boolean; lost: boolean; onBack: () => void }) {
   useTop();
   const router = useRouter();
   // The heart shows only once the server has the notes. The key brings the new drawing in when that happens.
-  const picture = waiting || pending ? "green-wait" : "green-heart";
+  const picture = lost || waiting || pending ? "green-wait" : "green-heart";
   return (
     <Stage key={picture} picture={picture} open={picture === "green-heart"}>
-      <Heading step={waiting ? "waiting" : pending ? "sending" : "sent"} className="text-3xl">
-        {waiting ? "Not sent yet." : pending ? "Sending…" : `Sent to ${DOCTOR}.`}
+      <Heading step={lost ? "lost" : waiting ? "waiting" : pending ? "sending" : "sent"} className="text-3xl">
+        {lost ? statusLines.lost : waiting ? "Not sent yet." : pending ? "Sending…" : `Sent to ${DOCTOR}.`}
       </Heading>
       <p className="max-w-[34ch] text-on-deep-muted">
-        {waiting
-          ? "We can't reach our server. Keep Kumusta open and we'll keep trying."
-          : pending
-            ? "Keep Kumusta open for a moment."
-            : `${count} ${count === 1 ? "check-in" : "check-ins"}, with names and places replaced. Change anything and it comes back to you.`}
+        {lost
+          ? "Your check-ins are still on this device. To connect, ask your doctor for a new invite."
+          : waiting
+            ? "We can't reach our server. Keep Kumusta open and we'll keep trying."
+            : pending
+              ? "Keep Kumusta open for a moment."
+              : `${count} ${count === 1 ? "check-in" : "check-ins"}, with names and places replaced. Change anything and it comes back to you.`}
       </p>
-      <DemoNext light text="Now be the doctor." action="Next: Dr. Lim’s page" onNext={() => router.push("/doctor")} />
-      <Button variant="ghost" onClick={onBack}>
-        Back to my notes
-      </Button>
+      {/* Where "Approve and send" just was. */}
+      <Settle>
+        {/* The demo's next step would show the notes as if a doctor had them. */}
+        {lost ? null : <DemoNext light text="Now be the doctor." action="Next: Dr. Lim’s page" onNext={() => router.push("/doctor")} />}
+        <Button variant="ghost" onClick={onBack}>
+          Back to my notes
+        </Button>
+      </Settle>
     </Stage>
   );
 }
@@ -221,6 +230,8 @@ function Note({ entry, removed, isTopic }: { entry: Entry; removed: boolean; isT
 
 function About({ text }: { text: string }) {
   const [draft, setDraft] = useState<string | null>(null);
+  // The same text `approve` sends.
+  const shared = clip(swapped(text), MAX_SHARED_LINE);
   return (
     <section aria-label="Anything else you want Dr. Lim to know?" className={card}>
       {/* The heading too: without its button it can take one line less. */}
@@ -241,7 +252,20 @@ function About({ text }: { text: string }) {
         </div>
         {draft === null ? (
           text ? (
-            <p className="mt-1 wrap-anywhere">{text}</p>
+            <>
+              <p className="mt-1 wrap-anywhere">{text}</p>
+              {shared === text ? null : (
+                <details className={`group mt-2 border-t border-line ${unfold}`}>
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium text-accent-strong [&::-webkit-details-marker]:hidden">
+                    Exact words Dr. Lim gets
+                    <Icon name="chevron" className="size-4 rotate-90 transition-transform duration-300 ease-out group-open:-rotate-90" />
+                  </summary>
+                  <ul className="text-sm wrap-anywhere">
+                    <li>{shared}</li>
+                  </ul>
+                </details>
+              )}
+            </>
           ) : null
         ) : (
           <div className="mt-2">
@@ -323,8 +347,10 @@ function NotesList({ state }: { state: AppState }) {
   const [justSent, setJustSent] = useState(false);
   const { waiting, unsaved, ended } = useSyncStatus();
   const linked = parseLink(useStored(LINK_KEY)) !== null;
-  // Until the server confirms the latest copy, nothing is called sent or taken back.
-  const status = sendStatus(state, linked && (waiting || !!unsaved));
+  const lost = useStored(LOST_KEY) === "1" && !linked;
+  const joining = Boolean(useStored(PENDING_KEY));
+  // Until the server confirms the latest copy, nothing is called sent or taken back. Nor before an accepted invite is joined.
+  const status = sendStatus(state, linked ? waiting || !!unsaved : joining && !!state.approval, lost);
   const approveButton = (
     <Button className="min-h-14 w-full px-3!" disabled={!open || draft.length === 0 || sending} onClick={send}>
       {sending ? null : <Icon name="send" className="size-5" />}
@@ -332,7 +358,7 @@ function NotesList({ state }: { state: AppState }) {
     </Button>
   );
 
-  if (justSent && state.approval) return <Sent count={state.approval.entries.length} waiting={status === "sending" && waiting} pending={status === "sending" && !waiting} onBack={() => setJustSent(false)} />;
+  if (justSent && state.approval) return <Sent count={state.approval.entries.length} waiting={status === "sending" && waiting} pending={status === "sending" && !waiting} lost={status === "lost"} onBack={() => setJustSent(false)} />;
 
   return (
     <main className="@container/screen flex flex-1 flex-col">

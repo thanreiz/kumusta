@@ -6,6 +6,7 @@ import { Opens } from "@/components/opens";
 import { CLOSED_KEY, fingerprint, useCare } from "@/lib/care";
 import { isMismatch } from "@/lib/mismatch";
 import { readFirst } from "@/lib/read-first";
+import { PATIENT } from "@/lib/session-types";
 import type { Approval } from "@/lib/state";
 import { setStored } from "@/lib/store";
 import { summarize } from "@/lib/summary";
@@ -83,11 +84,15 @@ export function Approved({ approval }: { approval: Approval }) {
           ) : null}
         </section>
         {first ? (
-          <section aria-label="Conversation starters" className={`min-w-0 p-5 pb-3 wide:p-7 wide:pb-4 ${starred ? "bg-gold-soft" : "bg-accent-soft"}`}>
-            <h2 className={`mb-3 flex items-center justify-between gap-3 ${small}`}>
-              Start with this
-              {starred ? <Icon name="star" filled className="size-6 text-accent" /> : null}
-            </h2>
+          <section aria-label="Conversation starters" className={`flex min-w-0 flex-col p-5 wide:p-7 ${starred ? "bg-gold-soft" : "bg-accent-soft"}`}>
+            {starred ? (
+              <h2 className="flex items-center gap-2 text-[0.9375rem] font-semibold text-accent-strong">
+                <Icon name="star" filled className="size-5 text-accent" />
+                {PATIENT} wants to talk about this
+              </h2>
+            ) : (
+              <h2 className={small}>Start with this</h2>
+            )}
             <Starter starter={first} index={0} lead {...starter} />
           </section>
         ) : null}

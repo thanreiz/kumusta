@@ -58,8 +58,9 @@ export function approve(s: AppState, starters: Starter[]): AppState {
   return { ...s, everSent: true, approval: { at: s.now, entries, starters, scores: s.scores.length ? latestScores(s.scores).map((x) => ({ id: x.id, at: x.at, form: x.form, total: total(x) })) : [], topicId: s.topicId, removedCount: s.entries.length - entries.length, about: clip(swapped(s.about ?? ""), MAX_SHARED_LINE) } };
 }
 
-/** What My notes says. `waiting`: the connected doctor page could not be reached yet. */
-export function sendStatus(s: AppState, waiting: boolean): "unsent" | "sending" | "sent" | "taking-back" | "back" {
+/** What My notes says. `waiting`: the connected doctor page could not be reached yet. `lost`: the connection is gone and there is no new one. */
+export function sendStatus(s: AppState, waiting: boolean, lost = false): "unsent" | "sending" | "sent" | "lost" | "taking-back" | "back" {
+  if (lost && (s.approval || s.everSent)) return "lost";
   if (s.approval) return waiting ? "sending" : "sent";
   if (!s.everSent) return "unsent";
   return waiting ? "taking-back" : "back";

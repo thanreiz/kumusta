@@ -95,6 +95,13 @@ describe("safety flow", () => {
     expect(s.alerts).toHaveLength(1);
     expect(s.crisis?.tier).toBe("serious");
   });
+  it("remembers that something was heard once it is answered, until a fresh start", () => {
+    const s = saveCheckin(fresh(), dinner.id, "hard", "hindi ko na kaya");
+    expect(fresh().heard).toBe(false);
+    expect(answerReachOut(s, false).heard).toBe(true);
+    expect(answerReachOut(s, true).heard).toBe(true);
+    expect(initialState().heard).toBe(false);
+  });
   it("stores no answer text in the alert log", () => {
     const s = saveCheckin(fresh(), dinner.id, "hard", "magpapakamatay na ako");
     expect(JSON.stringify(s.alerts)).not.toContain("magpapakamatay");

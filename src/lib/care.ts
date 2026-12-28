@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { DOCTOR_KEY, INBOX_KEY, POLL_MS, TOKEN, type CareReply, type Gone, type InviteReply } from "./session-types";
 import { initialState, type AppState, type Approval } from "./state";
 import { getState, setStored, subscribe as onPatientChange, update } from "./store";
-import { leave, mark, markEnded } from "./sync";
+import { clearLost, leave, mark, markEnded } from "./sync";
 
 /** `ready`: notes have arrived at least once, so their absence now means the patient changed them. */
 export type Session = { doctorToken: string; inviteToken: string; expiresAt: string; ready?: boolean };
@@ -188,6 +188,7 @@ export function restartDemo() {
   setStored(CLOSED_KEY, null);
   set({ session: null, ...fresh });
   leave();
+  clearLost();
   update(() => initialState());
 }
 

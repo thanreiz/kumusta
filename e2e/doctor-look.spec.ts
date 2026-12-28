@@ -85,6 +85,33 @@ test("the starred note is the one to start with", async ({ page }) => {
   await page.setViewportSize(computer);
   await ready(page);
   const first = page.getByRole("region", { name: "Conversation starters" });
-  await expect(first).toContainText("They marked this as what they most want to talk about");
+  await expect(first.getByRole("heading", { name: "Ana wants to talk about this" })).toBeVisible();
+  await expect(first.getByText("Start there?")).toBeVisible();
   await expect(first.getByRole("button", { name: "Talked about" })).toBeInViewport();
+});
+
+test("the starred note says everything once", async ({ page }) => {
+  await ready(page);
+  const first = page.getByRole("region", { name: "Conversation starters" });
+  for (const once of [/I cried in the restroom/, /wants to talk about this/, /Lunch with/]) await expect(first.getByText(once)).toHaveCount(1);
+  await expect(first).not.toContainText("They marked this");
+  await expect(first.getByText("Why this?")).toHaveCount(0);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectFits(page);
+    expect((await first.getByRole("button", { name: "Talked about" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("a starred check-in with no words still names its event", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: /^Okay/ }).click();
+  await page.goto("/notes");
+  await page.getByRole("button", { name: "Jump to the evening before" }).click();
+  await inNote(page.getByRole("region", { name: "Dinner", exact: true }), "Talk about this first");
+  await page.getByRole("button", { name: /^Approve and send/ }).click();
+  await page.getByRole("button", { name: "Next: Dr. Lim’s page" }).click();
+  const first = page.getByRole("region", { name: "Conversation starters" });
+  await expect(first.getByRole("heading", { name: "Ana wants to talk about this" })).toBeVisible();
+  await expect(first).toContainText("most want to talk about: Dinner.");
 });

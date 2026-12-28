@@ -6,6 +6,7 @@ import { Stage } from "@/components/art";
 import { Ease } from "@/components/ease";
 import { Heading } from "@/components/focus";
 import { Icon } from "@/components/icon";
+import { Settle } from "@/components/settle";
 import { Button, buttonClass } from "@/components/ui";
 import { createInvite } from "@/lib/care";
 import { PATIENT } from "@/lib/session-types";
@@ -22,19 +23,21 @@ export function Confirm({ action, question, quiet, run }: { action: string; ques
         {asking ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm font-semibold">{question}</p>
-            <Button
-              disabled={sending}
-              onClick={async () => {
-                setSending(true);
-                const done = await run();
-                setSending(false);
-                setFailed(!done);
-                setAsking(!done);
-              }}
-            >
-              <Icon name="trash" className="size-5" />
-              Yes, delete
-            </Button>
+            <Settle>
+              <Button
+                disabled={sending}
+                onClick={async () => {
+                  setSending(true);
+                  const done = await run();
+                  setSending(false);
+                  setFailed(!done);
+                  setAsking(!done);
+                }}
+              >
+                <Icon name="trash" className="size-5" />
+                Yes, delete
+              </Button>
+            </Settle>
             {/* Focus starts here, so a repeated Enter cannot delete. */}
             <Button variant="quiet" autoFocus onClick={() => (setAsking(false), setFailed(false))}>
               Not yet

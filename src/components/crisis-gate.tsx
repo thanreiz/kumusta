@@ -6,7 +6,8 @@ import { answerReachOut } from "@/lib/safety";
 import type { AppState } from "@/lib/state";
 import { getState, update, useAppState } from "@/lib/store";
 import { focusOn } from "./focus";
-import { Heard, SafetyAnswer } from "./safety-reply";
+import { SafetyAnswer } from "./safety-reply";
+import { Settle } from "./settle";
 import { Button, Card, HotlineNumbers, Screen } from "./ui";
 
 /** Takes over the patient screens whenever an answer looks risky. */
@@ -17,7 +18,6 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
   // The reply stays until the next action: anything that changes what is saved, or another page.
   const [asked, setAsked] = useState<{ answer: "yes" | "no"; after: AppState; path: string } | null>(null);
   if (asked && (asked.after !== state || asked.path !== path)) setAsked(null);
-  const [heard, setHeard] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,14 +29,11 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
 
   if (!crisis) {
     return (
-      <Heard value={heard}>
-        <SafetyAnswer value={asked?.answer ?? null}>{children}</SafetyAnswer>
-      </Heard>
+      <SafetyAnswer value={asked?.answer ?? null}>{children}</SafetyAnswer>
     );
   }
 
   const answer = (yes: boolean) => {
-    setHeard(true);
     update((s) => answerReachOut(s, yes));
     setAsked({ answer: yes ? "yes" : "no", after: getState(), path });
   };
@@ -53,14 +50,17 @@ export function CrisisGate({ children }: { children: React.ReactNode }) {
         <Card label="Reach out">
           <h2 className="text-lg">Want someone from <span className="whitespace-nowrap">E-Konsulta</span> to reach out?</h2>
           <p className="mt-1 text-sm text-muted">It&apos;s your choice. Either answer is okay.</p>
-          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
-            <Button variant="secondary" className="min-h-14" onClick={() => answer(true)}>
-              Yes, please
-            </Button>
-            <Button variant="secondary" className="min-h-14" onClick={() => answer(false)}>
-              Not now
-            </Button>
-          </div>
+          {/* The tap that opened this screen must not answer it too. */}
+          <Settle>
+            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
+              <Button variant="secondary" className="min-h-14" onClick={() => answer(true)}>
+                Yes, please
+              </Button>
+              <Button variant="secondary" className="min-h-14" onClick={() => answer(false)}>
+                Not now
+              </Button>
+            </div>
+          </Settle>
         </Card>
       </Screen>
     </div>

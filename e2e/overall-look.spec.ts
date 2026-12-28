@@ -80,35 +80,32 @@ test("the doctor sees the first starter with its face", async ({ page }) => {
 });
 
 test("the rectangle behind the tab slides to the next one", async ({ page }) => {
+  test.slow();
   await start(page);
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    // Slow it down, so it is caught on the way.
+    // It is stopped halfway as it starts, so the speed of the computer does not matter.
     await page.evaluate(() => {
       const animate = Element.prototype.animate;
-      Element.prototype.animate = function (frames, options) {
-        return animate.call(this, frames, this.matches("[data-mark]") ? { ...(options as object), duration: 3000 } : options);
+      Element.prototype.animate = function (...args) {
+        const a = animate.apply(this, args);
+        if (this.matches("[data-mark]")) {
+          a.pause();
+          a.currentTime = Number(a.effect!.getComputedTiming().duration) / 2;
+          (window as unknown as { slide: Animation }).slide = a;
+        }
+        return a;
       };
     });
     const nav = page.getByRole("navigation", { name: "Main" });
     const from = (await nav.getByRole("link", { name: "Check-in" }).boundingBox())!;
     const to = (await nav.getByRole("link", { name: "Learned" }).boundingBox())!;
-    // Looked at in the page itself, frame by frame.
-    await page.evaluate(() => {
-      const seen: number[] = [];
-      (window as unknown as { seen: number[] }).seen = seen;
-      const look = () => {
-        const mark = document.querySelector("nav [data-mark]");
-        if (mark) seen.push(mark.getBoundingClientRect().x);
-        requestAnimationFrame(look);
-      };
-      look();
-    });
     await nav.getByRole("link", { name: "Learned" }).click();
     const mark = nav.locator("[data-mark]");
     const x = async () => (await mark.boundingBox())?.x ?? NaN; // none for a moment while the tab changes
-    await expect.poll(() => page.evaluate(([from, to]) => (window as unknown as { seen: number[] }).seen.some((x) => x > from + 5 && x < to - 5), [from.x, to.x])).toBe(true);
+    await expect.poll(async () => ((await x()) > from.x + 5 && (await x()) < to.x - 5), { timeout: 20_000 }).toBe(true);
+    await page.evaluate(() => (window as unknown as { slide: Animation }).slide.play());
     await expect.poll(async () => Math.abs((await x()) - (await nav.getByRole("link", { name: "Learned" }).boundingBox())!.x), { timeout: 6000 }).toBeLessThan(1); // where the tab is now: bold text made it wider
     await expect(mark).toHaveCount(1);
   }
@@ -331,12 +328,16 @@ const followField = (page: Page, name: string) =>
       a.pause();
       return a;
     };
+    // The field fades in by CSS, which would be over before a slow computer has drawn two frames.
+    const hold = document.head.appendChild(document.createElement("style"));
+    hold.textContent = "* { animation-play-state: paused !important }";
     [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === name)!.click();
     const frame = () => new Promise(requestAnimationFrame);
     await frame();
     await frame();
     const moving = document.getAnimations().filter((a) => a.effect!.getComputedTiming().iterations !== Infinity);
     for (const a of moving) a.pause();
+    hold.remove();
     for (const time of [0, 60, 120, 180, 240, 300, 360]) {
       for (const a of moving) a.currentTime = time;
       seen.push(at());

@@ -160,6 +160,7 @@ test("a long word with no spaces wraps everywhere", async ({ page }) => {
   expect(await overflow(page), "sent").toBeLessThanOrEqual(0);
   await page.goto("/doctor");
   await expect(page.getByRole("region", { name: "Conversation starters" })).toBeVisible();
+  await openAll(page);
   await page.getByText("Why this?").first().click();
   expect(await overflow(page), "doctor").toBeLessThanOrEqual(0);
   await page.emulateMedia({ media: "print" });

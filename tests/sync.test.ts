@@ -296,6 +296,72 @@ describe("a session that ended", () => {
   });
 });
 
+describe("a lost connection", () => {
+  const approval = { at: "2026-01-01T00:00:00Z", entries: [], starters: [], scores: [], topicId: null, removedCount: 0, about: "" };
+  const lost = () => saved.has("kumusta:lost:v1");
+  const end = async () => {
+    linked();
+    reply = () => ({ status: "ended" });
+    const api = await load();
+    api.startSync();
+    await tick();
+    reply = ok;
+    return api;
+  };
+
+  test("is marked when the session ended, and a new approval does not clear it", async () => {
+    const { update } = await end();
+    update((s) => ({ ...s, approval }));
+    await tick();
+    expect(lost()).toBe(true);
+  });
+
+  test("is marked when a used invite fails to join", async () => {
+    saved.set(PENDING_KEY, INVITE);
+    reply = () => ({ status: "ended" });
+    const { startSync } = await load();
+    startSync();
+    await tick();
+    expect(lost()).toBe(true);
+  });
+
+  test("is marked when the patient leaves a doctor", async () => {
+    linked();
+    const { leave } = await load({ approval });
+    leave();
+    expect(lost()).toBe(true);
+  });
+
+  test("is not marked when there was no doctor to leave", async () => {
+    const { leave } = await load({ approval });
+    leave();
+    expect(lost()).toBe(false);
+  });
+
+  test("is cleared by a successful join", async () => {
+    const { setStored, getStored } = await end();
+    setStored(PENDING_KEY, INVITE);
+    await tick();
+    expect(getStored("kumusta:link:v1")).not.toBeNull();
+    expect(lost()).toBe(false);
+  });
+
+  test("is cleared when the data is deleted", async () => {
+    const { deleteMyData } = await end();
+    await deleteMyData();
+    expect(lost()).toBe(false);
+  });
+
+  test("is cleared by starting the demo again, also while still connected", async () => {
+    linked();
+    await load({ approval });
+    const { restartDemo } = await import("@/lib/care");
+    restartDemo();
+    await tick();
+    expect(lost()).toBe(false);
+  });
+});
+
 describe("a copy the server has not confirmed", () => {
   const approval = { at: "2026-01-01T00:00:00Z", entries: [], starters: [], scores: [], topicId: null, removedCount: 0, about: "" };
 

@@ -84,3 +84,14 @@ Ethan asked for this to be finished and merged unattended, so these were not sho
 - 2026-12-27: Learned puts good moments first and shows the check-ins behind every point, so the patient can judge it. Harder days are one card, so they are edited or forgotten together. An unmarked day is a plain dot and never reads as a missed day.
 - 2026-12-27: Dr. Lim's side has the same green top and cards as My notes, and no side panel. The question to ask is now darker and larger than the text around it; it is the last sentence of the approved text, never reworded. Gold means only what Ana starred, so words that differ from the tap are marked in green. "Finish consult" is always last. The staff log still holds only a time and a source, and an empty list says that Kumusta can miss things. The spec is `specs/doctor-look.md`.
 - 2026-12-27: The hotline bar is only on the check-in, not on the opener, the setup questions or the other tabs. Ethan found it repeated too often. Any risky line, on any page, still opens the safety screen with the numbers, and after that the bar stays on every page.
+
+## Break test (2026-12-28)
+
+Five testers tried to break the live version. The fixes are in `specs/demo-safe.md`.
+
+- Safety: more spellings and close wordings of phrases already on the list are caught, such as "i wanna die", "kill my self" and "diko na kaya". "Papatayin ko sarili ko" is the most serious tier, because it is a direct translation of a listed phrase. No tier changed for a phrase that was already caught. We chose more false alarms over a miss: "I'd rather die than eat ampalaya" now shows the hotline. The list still needs a clinician's review.
+- The hotline bar stays after a risky answer, also after a reload. "Start as Ana" and "Delete my data" clear it.
+- A button that takes the place of the one just tapped does not react for half a second. The hotline numbers always do.
+- Names: a capitalised word that starts a sentence is replaced only when something a person does follows it ("yelled at me", "texted me"). Other names there can still be missed, so the patient still checks every line.
+- After a doctor is no longer connected, a new approval says "Not sent. No doctor is connected." until there is a new invite.
+- Dr. Lim's first card shows the starred check-in once: the star and "Ana wants to talk about this", the quote, its day and event, and the question. The sentence "They marked this as what they most want to talk about" is no longer on the screen there, because the star says it; Ana still approves it and it is still printed. "Why this?" is left out when it would open only the check-in already shown in full.

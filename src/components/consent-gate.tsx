@@ -11,6 +11,7 @@ import { Stage } from "./art";
 import { DeletionScreen } from "./delete-data";
 import { Heading } from "./focus";
 import { Icon, type IconName } from "./icon";
+import { Settle } from "./settle";
 import { Button, buttonClass } from "./ui";
 
 const promises: { icon: IconName; title: string; body: string }[] = [
@@ -86,8 +87,10 @@ export function ConsentGate({ children }: { children: React.ReactNode }) {
                 </section>
               ))}
             </div>
-            {/* Not in the rising group, so it can be tapped at once. */}
-            <Button className="wide:min-h-14" onClick={() => update(acceptConsent)}>Okay, I understand</Button>
+            {/* Not in the rising group, so it is there at once. It takes the place of Start, so a double tap must not reach it. */}
+            <Settle>
+              <Button className="wide:min-h-14" onClick={() => update(acceptConsent)}>Okay, I understand</Button>
+            </Settle>
           </div>
         </main>
       </div>

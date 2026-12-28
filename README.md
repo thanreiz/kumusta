@@ -15,8 +15,8 @@
   <img alt="React" src="https://img.shields.io/badge/React_19-TypeScript-61DAFB?style=flat-square&logo=react&logoColor=white" />
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white" />
   <img alt="Vercel" src="https://img.shields.io/badge/Vercel-Deployed-000000?style=flat-square&logo=vercel&logoColor=white" />
-  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-402_tests-6DA544?style=flat-square&logo=vitest&logoColor=white" />
-  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-160_e2e_in_2_browsers-2EAD33?style=flat-square&logo=playwright&logoColor=white" />
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-898_tests-6DA544?style=flat-square&logo=vitest&logoColor=white" />
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-185_e2e_in_2_browsers-2EAD33?style=flat-square&logo=playwright&logoColor=white" />
   <img alt="CI" src="https://github.com/thanreiz/kumusta/actions/workflows/ci.yml/badge.svg?branch=main" />
   <img alt="Timezone" src="https://img.shields.io/badge/Timezone-Asia%2FManila-B4D3C4?style=flat-square&labelColor=143C2F" />
   <img alt="Licence" src="https://img.shields.io/badge/Licence-MIT-C9AB78?style=flat-square&labelColor=143C2F" />
@@ -152,7 +152,7 @@ The server holds two small tables. Only the app server can reach them.
 
 ## How It Works
 
-1. **Check in.** After a calendar event Kumusta asks one question. Tap a face, add a line, or skip. "Check in anyway" works any time.
+1. **Check in.** After a calendar event Kumusta asks one question. Tap a face, add a line, or skip. When there is nothing to ask, "Check in anyway" works too.
 2. **Go a little deeper.** The follow-up depends on the event and the answer, with ready answers to tap or your own words.
 3. **End of day.** At 8 PM it offers, once, to go back to events skipped that day.
 4. **Review.** My notes shows what the doctor would see. Edit it, remove it, or mark what to talk about first.
@@ -176,14 +176,14 @@ The server holds two small tables. Only the app server can reach them.
 ### Doctor side
 
 - **In short:** how many check-ins felt hard and which, how often the tap and the words differ, what came up, and the PHQ total.
-- **Start with this:** one quote and one question, with "Why this?" showing where it comes from. Serious lines come first.
+- **Start with this:** one quote with its day and event, and one question. "Why this?" opens the check-ins behind a question when there is more to see. Serious lines come first.
 - Two more things to ask, every approved check-in, and how many were withheld.
 - "Talked about" ticks that stay in the doctor's browser, and a paper version to print.
 
 ### Safety
 
 - Words are checked in Taglish and English when they are saved, and also when they are left behind: Back, another tab, or Skip.
-- The safety screen has nothing on it but the hotline numbers and one question. No drawings and no motion.
+- The safety screen holds only the hotline numbers, what happens next and one question. No drawings and no motion.
 - The hotline bar is on the check-in, and on every page once something risky was heard.
 
 ### Security and privacy
