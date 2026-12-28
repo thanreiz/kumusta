@@ -24,7 +24,13 @@
 
 > **More than "I'm okay".** One tap about your day. One page for your doctor, approved by you.
 
-**Live app:** https://kumusta-eight.vercel.app · **Guided tour:** https://kumusta-eight.vercel.app/tour
+**Live app:** https://kumusta-eight.vercel.app · **Guided tour:** https://kumusta-eight.vercel.app/tour · **Video:** https://youtu.be/IgWLXzSHyC0 · **Slides:** [PDF](docs/Kumusta-presentation.pdf)
+
+<p align="center">
+  <a href="https://youtu.be/IgWLXzSHyC0"><img src="docs/kumusta-cover.png" alt="Watch the Kumusta video on YouTube" width="720" /></a>
+  <br />
+  <a href="https://youtu.be/IgWLXzSHyC0">Watch the video</a> · <a href="docs/Kumusta-presentation.pdf">See the slides</a>
+</p>
 
 **Jump to:** [Screens](#screens) · [Architecture](#system-architecture) · [How it works](#how-it-works) · [Feature set](#current-feature-set) · [Rules](#rules) · [Tech stack](#tech-stack) · [Project map](#project-map) · [Run locally](#run-locally) · [Testing](#testing) · [Limits](#before-real-patients) · [Docs](#docs)
 
