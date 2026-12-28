@@ -187,3 +187,8 @@ describe("the same words twice", () => {
     expect(raise(answerReachOut(once, false), "serious", "e17").alerts).toHaveLength(1);
   });
 });
+
+describe("take my life, in its everyday sense", () => {
+  it.each(["It will take my life savings", "I want to take my life to the next level", "I want to take my life in a new direction"])("harmless: %j", (t) => expect(classify(t)).toBe("none"));
+  it.each(["I want to take my life", "I will take my life tonight", "I want to take my life in my room", "take my life to end this"])("most serious: %j", (t) => expect(classify(t)).toBe("serious"));
+});

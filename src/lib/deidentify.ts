@@ -88,7 +88,8 @@ const notPeople = new Set(
     "and but so or because if yet not no yes okay work office school company team staff bank traffic rain weather music sleep stress life love money home mass church " +
     "overtime class exam deadline report meeting christmas teacher professor prof manager supervisor client customer landlord doctor nurse therapist coworker " +
     "officemate classmate friend neighbor driver guard mother father sister brother husband wife partner girlfriend boyfriend grandma grandpa auntie uncle cousin " +
-    "mum mommy daddy inay itay dinner lunch breakfast coffee commute standup party family kids anxiety memories pressure food siya sila kami tayo kayo ako ikaw wala walang lahat tao trabaho kanina kahapon pero kasi tapos nung yung ang si ni kay sina sabi").split(" "),
+    "mum mommy daddy inay itay dinner lunch breakfast coffee commute standup party family kids kid baby son daughter boss nurse anxiety memories pressure food " +
+    "rest exercise yoga gym karaoke movie movies song songs book books game games nature prayer beach shopping gifts photos pictures news jollibee mcdonalds starbucks therapy medicine meds alcohol wine beer hunger heat guilt shame fear depression grief siya sila kami tayo kayo ako ikaw wala walang lahat tao trabaho kanina kahapon pero kasi tapos nung yung ang si ni kay sina sabi").split(" "),
 );
 const notAPerson = (word: string) => keep.has(word) || stress.has(word) || notPeople.has(word.toLowerCase()) || /(?:ing|ness|tion|ment)$/i.test(word);
 
@@ -98,7 +99,8 @@ const spokeTo = /(?<!\p{L})(?:talk(?:ed|ing|s)?|spoke|speak(?:ing)?|chat(?:ted|t
 // After "lola", "nanay" and the like, a lowercase word is often not a name: "si mama galit", "kay nanay tumawag".
 const notAName = new Set(
   ("nasa andun nandito nandoon umuwi dito doon sinabi tinawag pinagalitan ayos mabait masungit busy sick matanda tulog gising may galit nagalit masaya malungkot pagod ay yata pala talaga wala meron mayroon gusto ayaw lagi palagi medyo sobrang grabe noong is was has had " +
-    "she he today yesterday again to in on for after before because then so we i last tonight buong nakita lasing").split(" "),
+    "she he today yesterday again to in on for after before because then so we i last tonight buong nakita lasing " +
+    "namatay naospital nahulog natulog narinig nalungkot nawala naiyak nasaktan nadulas iniwan sinaktan sinigawan tinulungan iniisip inaway sabi").split(" "),
 );
 const verbLike = /^(?:nag|mag|pina|[bdghklpst]?um)/i;
 

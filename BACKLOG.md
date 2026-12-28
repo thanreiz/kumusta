@@ -52,6 +52,7 @@
 - needs a clinician: "I took all my pills this week", "I cut myself shaving" and "I can't go on Friday" set off the safety flow.
 - needs a clinician: "why not kill myself" counts as risky, not serious.
 - needs a clinician: words such as "unalive" are not on the list.
+- should-fix before real use: some names and details still reach the doctor: a name that starts a sentence in other wordings ("Jenrose is so mean"), a landline with no area code, and places that are not on the list. The patient sees every line first.
 
 ## Roadmap
 - Voice notes in "Anything else you want Dr. Lim to know?": the patient records instead of typing, and gets the text and a short summary to edit before anything is shared. To settle first:

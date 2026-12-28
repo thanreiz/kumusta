@@ -292,3 +292,11 @@ describe("words after a parent or a title stay", () => {
 
   it.each(["Stayed @home", "lunch @work", "nap @office", "tired @school"])("keeps: %s", (t) => expect(swapped(t)).toBe(t));
 });
+
+describe("meaning survives", () => {
+  it.each([
+    "Movies made me cry", "Exercise made me happy", "Rest made me calm", "Karaoke made me laugh", "Jollibee made me happy", "Prayer made me feel better",
+    "Baby's birthday was fun", "Son called", "si lolo namatay", "si tatay iniwan kami", "si doc sabi okay lang", "si nanay nahulog", "si lola naospital",
+  ])("%j stays", (t) => expect(swapped(t)).toBe(t));
+  it.each([["Jenrose made me cry", "a friend made me cry"], ["Hope texted me", "a friend texted me"], ["si lola nati", "si lola a friend"], ["si lola rosa", "si lola a friend"]])("%j is still swapped", (t, out) => expect(swapped(t)).toBe(out));
+});

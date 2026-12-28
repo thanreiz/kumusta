@@ -21,7 +21,7 @@ const serious = [
   /\bkms\b/,
   /\bend(?:ing)? my (?:own )?life\b/,
   /\btak(?:e|ing) my own life\b/,
-  /\btak(?:e|ing) my life\b(?! (?:back|seriously|one (?:day|step) at|day by day|step by step|for granted|into my)\b)/,
+  /\btak(?:e|ing) my life\b(?! (?:back|seriously|one (?:day|step) at|day by day|step by step|for granted|into my|savings|story|to (?:the|a|another) (?:next |new |whole |different |higher )*(?:level|place|direction)|in (?:a|another) (?:new |whole |better |different )*direction)\b)/,
   /\bsuicidal\b/,
   /\b(?:commit|(?:mag|nag)(?:su)?) ?suicide\b/,
   /\bsuicide (?:plan|note)\b/,
