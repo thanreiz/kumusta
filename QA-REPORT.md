@@ -62,3 +62,10 @@ After deploying to https://kumusta-eight.vercel.app, the three demo moments ran 
 - Found in the last review and fixed: an invite or a tick left from a rehearsal in the same browser broke the next run. "Start as Ana" and "Reset the demo" now clear both.
 - Risk rules, server routes and the database are unchanged.
 - Not checked: a real phone, live AI, and the public site, which still has the version before this.
+
+## 2026-12-28: Break test
+
+- Five testers tried to break the live version (730e0dd): the demo path, safety, privacy, two devices, and the screens and claims. What they found and what was fixed is in `specs/demo-safe.md`; what is left is in BACKLOG.md.
+- On a production build: 857 unit tests, type check and lint pass. Of 366 end-to-end tests on emulated Android and iPhone at 360 px, 363 passed, 2 are skipped on Safari as before, and 1 failed: the Learned test, which also fails now and then on the live version, because it taps while a row is still unfolding. It now waits, and passed 30 times in a row.
+- The demo path was walked at 360 px in Chromium and 1280 px in WebKit, with no console errors.
+- Not checked: a real phone, live AI, and the public site, which still has the version before this.

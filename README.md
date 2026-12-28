@@ -15,8 +15,8 @@
   <img alt="React" src="https://img.shields.io/badge/React_19-TypeScript-61DAFB?style=flat-square&logo=react&logoColor=white" />
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white" />
   <img alt="Vercel" src="https://img.shields.io/badge/Vercel-Deployed-000000?style=flat-square&logo=vercel&logoColor=white" />
-  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-402_tests-6DA544?style=flat-square&logo=vitest&logoColor=white" />
-  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-160_e2e_in_2_browsers-2EAD33?style=flat-square&logo=playwright&logoColor=white" />
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-857_tests-6DA544?style=flat-square&logo=vitest&logoColor=white" />
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-183_e2e_in_2_browsers-2EAD33?style=flat-square&logo=playwright&logoColor=white" />
   <img alt="CI" src="https://github.com/thanreiz/kumusta/actions/workflows/ci.yml/badge.svg?branch=main" />
   <img alt="Timezone" src="https://img.shields.io/badge/Timezone-Asia%2FManila-B4D3C4?style=flat-square&labelColor=143C2F" />
   <img alt="Licence" src="https://img.shields.io/badge/Licence-MIT-C9AB78?style=flat-square&labelColor=143C2F" />

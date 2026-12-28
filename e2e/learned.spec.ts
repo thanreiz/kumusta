@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectFits, start, watchConsole } from "./helpers";
+import { expectFits, start, watchConsole, settled } from "./helpers";
 
 const item = (page: Page, id: string) => page.locator(`[data-pattern="${id}"]`);
 
@@ -50,6 +50,8 @@ test("what Kumusta worked out reads as a guess, and forgetting everything leaves
   await expect(item(page, "days")).toContainText("may be harder for you");
   for (const id of ["friends", "family", "home", "days", "mismatch"]) {
     await item(page, id).locator("summary").click();
+    // The longest one is still unfolding when a robot taps.
+    await settled(page);
     await item(page, id).getByRole("button", { name: "Forget this" }).click();
     await expect(item(page, id)).toHaveCount(0);
   }
